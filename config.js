@@ -2,7 +2,7 @@ var _gzHost = String(window.location.hostname || '').toLowerCase();
 // Preview Workers use their own origin so API calls stay on the matching backend instead of leaking to production.
 var _gzDevWorker = _gzHost.endsWith('.workers.dev');
 window.GRABZONE_CONFIG = {
-  backendUrl: _gzDevWorker ? window.location.origin : "https://grabzone.nemesiseditzx984.workers.dev",
+  backendUrl: window.location.origin,
   storeName: "GRABZONE",
   tagline: "Grab What's Trending.",
   currency: "৳",
