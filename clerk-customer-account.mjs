@@ -168,7 +168,7 @@ export default{
    const detail=/^\/api\/customer\/account\/orders\/([^/]+)$/.exec(p);
    if(req.method==='GET'&&detail){
     const id=decodeURIComponent(detail[1]);const order=await one(env.DB,'SELECT id,order_number,subtotal,shipping_charge,total,status,created_at,public_tracking_id,tracking_number,tracking_url,tracking_provider,customer_name,division,district,upazila,address,payment_method,referral_discount,discount_amount,grabpoints_redeemed,grabpoints_discount,rewards_voucher_discount,mystery_discount FROM orders WHERE id=? AND clerk_user_id=? LIMIT 1',[id,payload.sub]);if(!order)return json({error:'Order not found.'},404);
-    const items=await q(env.DB,'SELECT id,product_id,product_name,image_url,quantity,unit_price,line_total,variation_options,variation_sku FROM order_items WHERE order_id=? ORDER BY id',[id]);return json({order,items});
+    const items=await q(env.DB,'SELECT id,product_id,product_name,image_url,quantity,unit_price,line_total FROM order_items WHERE order_id=? ORDER BY id',[id]);return json({order,items});
    }
    if(p==='/api/customer/account/rewards'&&req.method==='GET')return json(await wallet(env,account));
    if(p.startsWith('/api/customer/account/addresses'))return addressRoute(req,env,payload.sub,url);
