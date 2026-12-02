@@ -95,9 +95,11 @@ function renderBillboardFallback(){
   const root=document.getElementById("billboard");
   if(!root) return;
   root.innerHTML = `
-    <div class="gz-billboard-empty">
-      <span>GRABZONE</span>
-      <strong>Fresh deals are coming.</strong>
+    <div class="gz-billboard-empty" role="region" aria-label="GrabZone featured shopping">
+      <span>GRABZONE • BANGLADESH</span>
+      <strong>Shop your next favorite.</strong>
+      <p>Explore gadgets, fashion and everyday essentials with Cash on Delivery.</p>
+      <a href="#products" class="gz-billboard-fallback-cta">Explore products <span aria-hidden="true">→</span></a>
     </div>
   `;
   root.classList.add("is-empty");
