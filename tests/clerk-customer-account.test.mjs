@@ -49,6 +49,16 @@ test('new authenticated orders attach Clerk user ID while guest COD remains opti
   assert.ok(worker.includes('if(!clerkAuth){const pin=String(a.p_pin||"")'));
 });
 
+test('checkout attaches a Clerk session to new customer orders when available', async () => {
+  const [checkoutBridge, d1Client, stable] = await Promise.all([
+    read('clerk-checkout-bridge.js'), read('d1-client.js'), read('marketplace-stable-entry.mjs'),
+  ]);
+  assert.ok(checkoutBridge.includes('window.gzClerkCustomerToken=async'));
+  assert.ok(d1Client.includes('create_public_order'));
+  assert.ok(d1Client.includes('await window.gzClerkCustomerToken()'));
+  assert.ok(stable.includes('data-grabzone-clerk-checkout'));
+});
+
 test('customer account and legacy GrabPoints entry use the same Clerk login', async () => {
   const [page, js, link, rewards] = await Promise.all([
     read('account.html'), read('customer-account.js'), read('grabzone-customer-account-link.js'), read('rewards.js'),
