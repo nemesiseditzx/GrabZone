@@ -5,24 +5,24 @@ const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{stat
 const now=()=>new Date().toISOString();
 const text=(v)=>String(v??'').trim();
 const emailNorm=(v)=>text(v).toLowerCase();
-const legacyPhone=(v)=>{let s=text(v).replace(/\\D/g,'');if(s.startsWith('00880'))s=s.slice(2);if(s.startsWith('880'))s='0'+s.slice(3);if(s.length===10&&s.startsWith('1'))s='0'+s;return s};
+const legacyPhone=(v)=>{let s=text(v).replace(/\D/g,'');if(s.startsWith('00880'))s=s.slice(2);if(s.startsWith('880'))s='0'+s.slice(3);if(s.length===10&&s.startsWith('1'))s='0'+s;return s};
 const b64url=(s)=>{const t=String(s).replace(/-/g,'+').replace(/_/g,'/');return atob(t+'='.repeat((4-t.length%4)%4))};
 const decodePart=(s)=>JSON.parse(new TextDecoder().decode(Uint8Array.from(b64url(s),c=>c.charCodeAt(0))));
-const bearer=(req)=>{const h=req.headers.get('Authorization')||'';if(/^Bearer\\s+/i.test(h))return h.replace(/^Bearer\\s+/i,'').trim();for(const c of(req.headers.get('Cookie')||'').split(';')){const [k,...v]=c.trim().split('=');if(k==='__session')return decodeURIComponent(v.join('='))}return''};
-const allowedParties=(env)=>String(env.CLERK_AUTHORIZED_PARTIES||'https://grabzone.tech,https://www.grabzone.tech').split(',').map(x=>x.trim().replace(/\\/$/,'')).filter(Boolean);
+const bearer=(req)=>{const h=req.headers.get('Authorization')||'';if(/^Bearer\s+/i.test(h))return h.replace(/^Bearer\s+/i,'').trim();for(const c of(req.headers.get('Cookie')||'').split(';')){const [k,...v]=c.trim().split('=');if(k==='__session')return decodeURIComponent(v.join('='))}return''};
+const allowedParties=(env)=>String(env.CLERK_AUTHORIZED_PARTIES||'https://grabzone.tech,https://www.grabzone.tech').split(',').map(x=>x.trim().replace(/\/$/,'')).filter(Boolean);
 let jwksCache={expires:0,keys:[],source:''};
 const userCache=new Map();
 const schemaCache=new WeakMap();
 class CustomerError extends Error{constructor(message,status=400){super(message);this.status=status}}
 export async function verifyClerkSession(req,env){
  const token=bearer(req);if(!token)throw new CustomerError('Sign in required.',401);
- const issuer=text(env.CLERK_ISSUER).replace(/\\/$/,'');if(!issuer)throw new CustomerError('Clerk issuer is not configured on the Worker.',503);
+ const issuer=text(env.CLERK_ISSUER).replace(/\/$/,'');if(!issuer)throw new CustomerError('Clerk issuer is not configured on the Worker.',503);
  let head,payload,signature;
  try{const parts=token.split('.');if(parts.length!==3)throw Error('bad token');head=decodePart(parts[0]);payload=decodePart(parts[1]);signature=Uint8Array.from(b64url(parts[2]),c=>c.charCodeAt(0))}catch{throw new CustomerError('Invalid session token.',401)}
  if(head.alg!=='RS256'||!head.kid)throw new CustomerError('Unsupported session token.',401);
  const time=Math.floor(Date.now()/1000);
  if(payload.iss!==issuer||!payload.sub||!String(payload.sub).startsWith('user_')||Number(payload.exp)<=time||Number(payload.nbf||0)>time+30)throw new CustomerError('Session expired or invalid.',401);
- if(payload.azp&&!allowedParties(env).includes(String(payload.azp).replace(/\\/$/,'')))throw new CustomerError('Session origin is not allowed.',401);
+ if(payload.azp&&!allowedParties(env).includes(String(payload.azp).replace(/\/$/,'')))throw new CustomerError('Session origin is not allowed.',401);
  let keys=jwksCache.keys;
  const jwksUrl=text(env.CLERK_JWKS_URL)||issuer+'/.well-known/jwks.json';
  if(Date.now()>jwksCache.expires||jwksCache.source!==jwksUrl||!keys.some(k=>k.kid===head.kid)){
@@ -128,13 +128,13 @@ async function ordersList(env,sub,page=1){
  return{orders:rows,total:Number(count?.total||0),page,per_page:limit};
 }
 async function addressRoute(req,env,sub,url){
- const path=url.pathname.replace('/api/customer/account/addresses','').replace(/\\/$/,'');
+ const path=url.pathname.replace('/api/customer/account/addresses','').replace(/\/$/,'');
  if(req.method==='GET'&&!path){return json({addresses:await q(env.DB,'SELECT * FROM customer_addresses WHERE clerk_user_id=? ORDER BY is_default DESC,created_at DESC',[sub])})}
  if(req.method==='POST'&&!path){
   let b={};try{b=await req.json()}catch{}
   const name=text(b.recipient_name),phone=legacyPhone(b.phone),division=text(b.division),district=text(b.district),upazila=text(b.upazila),address=text(b.address),label=text(b.label)||'Home';
   if(!name||!phone||!division||!district||!address)return json({error:'Recipient, phone, division, district and address are required.'},400);
-  if(!/^01[3-9]\\d{8}$/.test(phone))return json({error:'Enter a valid Bangladesh phone number.'},400);
+  if(!/^01[3-9]\d{8}$/.test(phone))return json({error:'Enter a valid Bangladesh phone number.'},400);
   if(address.length>500||name.length>100||label.length>40)return json({error:'Address details are too long.'},400);
   const count=Number((await one(env.DB,'SELECT COUNT(*) total FROM customer_addresses WHERE clerk_user_id=?',[sub]))?.total||0);if(count>=10)return json({error:'You can save up to 10 addresses.'},400);
   const id=crypto.randomUUID(),t=now(),isDefault=!!b.is_default||count===0;
@@ -142,7 +142,7 @@ async function addressRoute(req,env,sub,url){
   await env.DB.prepare('INSERT INTO customer_addresses(id,clerk_user_id,label,recipient_name,phone,division,district,upazila,address,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,sub,label,name,phone,division,district,upazila,address,isDefault?1:0,t,t).run();
   return json({ok:true,address:await one(env.DB,'SELECT * FROM customer_addresses WHERE id=? AND clerk_user_id=?',[id,sub])},201);
  }
- const id=decodeURIComponent(path.replace(/^\\//,''));if(!id)return json({error:'Address ID is required.'},400);
+ const id=decodeURIComponent(path.replace(/^\//,''));if(!id)return json({error:'Address ID is required.'},400);
  const owned=await one(env.DB,'SELECT id FROM customer_addresses WHERE id=? AND clerk_user_id=?',[id,sub]);if(!owned)return json({error:'Address not found.'},404);
  if(req.method==='DELETE'){await env.DB.prepare('DELETE FROM customer_addresses WHERE id=? AND clerk_user_id=?').bind(id,sub).run();return json({ok:true})}
  if(req.method==='PATCH'){let b={};try{b=await req.json()}catch{}if(b.is_default){const t=now();await env.DB.prepare('UPDATE customer_addresses SET is_default=0,updated_at=? WHERE clerk_user_id=?').bind(t,sub).run();await env.DB.prepare('UPDATE customer_addresses SET is_default=1,updated_at=? WHERE id=? AND clerk_user_id=?').bind(t,id,sub).run();return json({ok:true})}return json({error:'Unsupported address update.'},400)}
@@ -165,7 +165,7 @@ export default{
    if(req.method==='GET'&&p==='/api/customer/account/orders'){
     const page=Math.max(1,Math.min(100,parseInt(url.searchParams.get('page')||'1',10)||1));return json(await ordersList(env,payload.sub,page));
    }
-   const detail=/^\\/api\\/customer\\/account\\/orders\\/([^/]+)$/.exec(p);
+   const detail=/^\/api\/customer\/account\/orders\/([^/]+)$/.exec(p);
    if(req.method==='GET'&&detail){
     const id=decodeURIComponent(detail[1]);const order=await one(env.DB,'SELECT id,order_number,subtotal,shipping_charge,total,status,created_at,public_tracking_id,tracking_number,tracking_url,tracking_provider,customer_name,division,district,upazila,address,payment_method,referral_discount,discount_amount,grabpoints_redeemed,grabpoints_discount,rewards_voucher_discount,mystery_discount FROM orders WHERE id=? AND clerk_user_id=? LIMIT 1',[id,payload.sub]);if(!order)return json({error:'Order not found.'},404);
     const items=await q(env.DB,'SELECT id,product_id,product_name,image_url,quantity,unit_price,line_total,variation_options,variation_sku FROM order_items WHERE order_id=? ORDER BY id',[id]);return json({order,items});
