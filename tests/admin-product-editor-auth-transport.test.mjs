@@ -22,5 +22,6 @@ test('admin product editor uses the shared authenticated API transport', async (
   assert.match(editor, /apiRequest\(target,\{method,headers:\{'Content-Type':'application\/json'\}/);
   assert.doesNotMatch(editor, /fetch\(['"]\/api\/vendor\/admin\//);
   assert.doesNotMatch(editor, /fetch\(target,/);
-  assert.match(adminHtml, /admin-product-editor-mirror\.js\?v=20261202-authtransport1/);
+  assert.match(editor, /const productSection=\$\('#tab-products'\)\|\|\$\('#products'\);if\(productSection\)window\.scrollTo/);
+  assert.match(adminHtml, /admin-product-editor-mirror\.js\?v=20261202-authtransport2-scrollguard/);
 });
