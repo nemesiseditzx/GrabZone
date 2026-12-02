@@ -158,6 +158,17 @@ if(req.method==='GET'||req.method==='HEAD'){
   }
 }
 const finish=async x=>inject(x,req);
+// The homepage is a static index asset. Resolve "/" to the concrete asset path
+// before routing through the API/vendor handlers. With "/" in Wrangler's
+// run_worker_first list, passing the original root Request to ASSETS.fetch can
+// re-enter the worker asset fallback and surface as an uncaught GET / 500.
+if((p==='/'||p==='/index.html')&&(req.method==='GET'||req.method==='HEAD')){
+ if(!env.ASSETS)return json({error:'Static assets binding is not configured.'},500);
+ const assetUrl=new URL('/index.html',req.url);
+ const assetReq=new Request(assetUrl.toString(),req);
+ try{return finish(await env.ASSETS.fetch(assetReq))}
+ catch(err){console.error('Homepage static asset fetch failed',err);return json({error:'Homepage asset could not be loaded.'},500)}
+}
 if(p==='/account'||p==='/account/'){
  const target=new URL('/account.html',req.url);
  return finish(await env.ASSETS.fetch(new Request(target.toString(),req)));
