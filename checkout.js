@@ -604,6 +604,23 @@ async function submit(e){
     b.disabled=false;b.textContent='Confirm Order';
   }
 }
+function setupClerkPrefill(){
+ const form=$('checkoutForm');if(!form||typeof window.gzClerkCustomerPrefill!=='function'||$('gzClerkPrefillWrap'))return;
+ const wrap=document.createElement('div');wrap.id='gzClerkPrefillWrap';wrap.className='field';wrap.style.cssText='padding:14px;border:1px solid #f2d7c4;border-radius:14px;background:#fff8f2;margin-bottom:18px';
+ const button=document.createElement('button');button.type='button';button.className='dark-btn';button.textContent='Load my saved GrabZone details';button.style.cssText='width:100%;background:#f47721;color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800;cursor:pointer';
+ const note=document.createElement('small');note.style.cssText='display:block;margin-top:7px;color:#777';note.textContent='Sign in to your GrabZone account to fill your profile and saved delivery address.';
+ wrap.append(button,note);form.insertBefore(wrap,form.querySelector('.field')||form.firstChild);
+ const applyAddress=(addr,force=false)=>{
+  if(!addr)return;
+  const set=(id,value)=>{const el=$(id);if(el&&value&&(force||!String(el.value||'').trim()))el.value=value};
+  set('customerPhone',addr.phone);
+  const div=$('division');if(div&&addr.division&&(force||!div.value)&&[...div.options].some(o=>o.value===addr.division)){div.value=addr.division;updatePickerText('division');onDivisionChange()}
+  const district=$('district');if(district&&addr.district&&(force||!district.value)&&[...district.options].some(o=>o.value===addr.district)){district.value=addr.district;updatePickerText('district');onDistrictChange()}
+  const upazila=$('upazila');if(upazila&&addr.upazila&&(force||!upazila.value)&&[...upazila.options].some(o=>o.value===addr.upazila)){upazila.value=addr.upazila;updatePickerText('upazila')}
+  set('address',addr.address);render();renderDeliveryEta();
+ };
+ button.addEventListener('click',async()=>{button.disabled=true;button.textContent='Loading…';note.textContent='Checking your Clerk customer session…';try{const data=await window.gzClerkCustomerPrefill();if(!data){note.innerHTML='Please <a href="/account" style="color:#f47721;font-weight:800">sign in to your GrabZone account</a> first.';return}const p=data.profile||{};if(p.name&&!$('customerName').value.trim())$('customerName').value=p.name;if(p.email&&!$('customerEmail').value.trim())$('customerEmail').value=p.email;if(p.phone&&!$('customerPhone').value.trim())$('customerPhone').value=p.phone;const addresses=Array.isArray(data.addresses)?data.addresses:[];if(addresses.length){let picker=$('gzSavedAddressSelect');if(!picker){const field=document.createElement('div');field.className='field';field.innerHTML='<label for="gzSavedAddressSelect">Saved delivery address</label><select id="gzSavedAddressSelect" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px"><option value="">Choose a saved address</option></select>';wrap.insertAdjacentElement('afterend',field);picker=$('gzSavedAddressSelect');picker.addEventListener('change',()=>{const addr=addresses.find(a=>a.id===picker.value);if(addr)applyAddress(addr,true)})}picker.innerHTML='<option value="">Choose a saved address</option>'+addresses.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.label||'Address')+' — '+esc(a.district||a.division||'')+(a.is_default?' (Default)':'')+'</option>').join('');const selected=addresses.find(a=>a.is_default)||addresses[0];picker.value=selected.id;applyAddress(selected,false)}note.textContent='Your verified account details were loaded. Check the address and order details before placing the COD order.';render()}catch(e){note.textContent=e.message||'Could not load your saved account details.'}finally{button.disabled=false;button.textContent='Load my saved GrabZone details'}});
+}
 loadGlobalShipping().then(()=>{try{render();renderDeliveryEta()}catch{}}).catch(()=>{});
 document.addEventListener('DOMContentLoaded',async()=>{
   $('checkoutForm')?.addEventListener('submit',submit);
@@ -636,6 +653,6 @@ document.addEventListener('DOMContentLoaded',async()=>{
   $('grabpointsOptIn')?.addEventListener('change',()=>{const on=$('grabpointsOptIn').checked;const m=$('grabpointsMsg');if(m&&!on&&rewardsVoucherState.code)m.textContent='Your reward voucher can still be used; this checkbox only controls earning GP on this order.';render()});
 
   $('referralCode')?.addEventListener('input',()=>{referralState={code:'',discount:0};$('referralMessage').textContent='Enter the code and press Apply.';render()});
-  loadMystery();await loadGrabPointsSettings();await loadLocations();await loadSite();await hydrate();await loadMarketplaceShipping();render();
+  loadMystery();await loadGrabPointsSettings();await loadLocations();setupClerkPrefill();await loadSite();await hydrate();await loadMarketplaceShipping();render();
 });
 })();

@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+test('customer account routes and CORS preflight are wired in the stable Worker', async () => {
+  const stable = await read('marketplace-stable-entry.mjs');
+  assert.ok(stable.includes("import customerAccount from './clerk-customer-account.mjs'"));
+  assert.ok(stable.includes("if(p.startsWith('/api/customer/account/'))"));
+  assert.ok(stable.includes("if(req.method==='OPTIONS')return gzPreflight(req,env)"));
+  assert.ok(stable.includes("new URL('/account.html',req.url)"));
+});
+
+test('Clerk session verification validates RS256, issuer, expiry, and authorized party', async () => {
+  const auth = await read('clerk-customer-account.mjs');
+  assert.ok(auth.includes("head.alg!=='RS256'"));
+  assert.ok(auth.includes("payload.iss!==issuer"));
+  assert.ok(auth.includes("Number.isFinite(Number(payload.exp))"));
+  assert.ok(auth.includes("allowedParties(env)"));
+  assert.ok(auth.includes("crypto.subtle.verify('RSASSA-PKCS1-v1_5'"));
+  assert.ok(auth.includes("CLERK_SECRET_KEY"));
+  assert.ok(!auth.includes("sk_live_"));
+});
+
+test('customer account links existing rewards records without resetting balances', async () => {
+  const auth = await read('clerk-customer-account.mjs');
+  assert.ok(auth.includes('CREATE TABLE IF NOT EXISTS customer_accounts'));
+  assert.ok(auth.includes('CREATE TABLE IF NOT EXISTS customer_addresses'));
+  assert.ok(auth.includes('CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_rewards_phone_unique'));
+  assert.ok(auth.includes('async function provisionRewardsMember'));
+  assert.ok(auth.includes('FROM customer_points WHERE phone'));
+  assert.ok(auth.includes('FROM grabpoints_ledger WHERE phone'));
+  assert.ok(auth.includes('FROM rewards_members WHERE'));
+  assert.ok(auth.includes('verified email and phone match different GrabPoints accounts'));
+  assert.ok(auth.includes('UPDATE orders SET clerk_user_id=?'));
+  assert.ok(auth.includes('rewards_vouchers'));
+  assert.ok(auth.includes('referral_code:referralCode,referrals'));
+});
+
+test('new authenticated orders attach Clerk user ID while guest COD remains optional', async () => {
+  const worker = await read('worker.mjs');
+  assert.ok(worker.includes("import { verifyClerkSession } from './clerk-customer-account.mjs'"));
+  assert.ok(worker.includes('async function rpc(env,fn,a,isAdmin,req)'));
+  assert.ok(worker.includes('rpc(env,p.fn,p.args||{},!!s,req)'));
+  assert.ok(worker.includes('let clerkUserId=null;if(req){try{clerkUserId=(await verifyClerkSession(req,env)).sub}catch{}}'));
+  assert.ok(worker.includes('"id","clerk_user_id","order_no"'));
+  assert.ok(worker.includes('ALTER TABLE orders ADD COLUMN clerk_user_id TEXT'));
+  assert.ok(worker.includes('if(!clerkAuth){const pin=String(a.p_pin||"")'));
+});
+
+test('checkout attaches a Clerk session to new customer orders when available', async () => {
+  const [checkoutBridge, d1Client, stable, checkout] = await Promise.all([
+    read('clerk-checkout-bridge.js'), read('d1-client.js'), read('marketplace-stable-entry.mjs'), read('checkout.js'),
+  ]);
+  assert.ok(checkoutBridge.includes('window.gzClerkCustomerToken=sessionToken'));
+  assert.ok(d1Client.includes('create_public_order'));
+  assert.ok(d1Client.includes('await window.gzClerkCustomerToken()'));
+  assert.ok(stable.includes('data-grabzone-clerk-checkout'));
+  assert.ok(checkout.includes('setupClerkPrefill'));
+  assert.ok(checkout.includes('gzClerkCustomerPrefill'));
+  assert.ok(checkout.includes('gzSavedAddressSelect'));
+});
+
+test('customer account and legacy GrabPoints entry use the same Clerk login', async () => {
+  const [page, js, link, rewards] = await Promise.all([
+    read('account.html'), read('customer-account.js'), read('grabzone-customer-account-link.js'), read('rewards.js'),
+  ]);
+  assert.ok(page.includes('customer-account.js'));
+  assert.ok(page.includes('gzAccountDashboard'));
+  assert.ok(js.includes('mountSignIn'));
+  assert.ok(js.includes('mountSignUp'));
+  assert.ok(js.includes('mountUserProfile'));
+  assert.ok(js.includes('data-clerk-publishable-key'));
+  assert.ok(js.includes('window.__internal_ClerkUICtor'));
+  assert.ok(js.includes("Authorization:'Bearer '+t"));
+  assert.ok(js.includes('gzRedeemForm'));
+  assert.ok(js.includes("clerkRewardsRpc('rewards_redeem'"));
+  assert.ok(link.includes("link.href='/account'"));
+  assert.ok(rewards.includes("window.location.href='/account?tab=grabpoints'"));
+  assert.ok(!page.includes('sk_live_')&&!js.includes('sk_live_')&&!link.includes('sk_live_'));
+});

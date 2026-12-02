@@ -36,5 +36,5 @@ test('failed variation-image update restores the previous selected image', () =>
 
 test('admin loads the updated product editor script cache version', () => {
   const admin = read('admin.html');
-  assert.match(admin, /admin-product-editor-mirror\.js\?v=20261010-bugfix2/);
+  assert.match(admin, /admin-product-editor-mirror\.js\?v=20261202-authtransport2-scrollguard/);
 });
