@@ -12,23 +12,33 @@ function notify(message,type='error'){
  const toast=document.createElement('div');toast.setAttribute('role',type==='error'?'alert':'status');toast.textContent=String(message||'Something went wrong.');toast.style.cssText='padding:13px 15px;border-radius:12px;background:'+(type==='error'?'#991b1b':'#166534')+';color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.18);font:600 13px/1.45 system-ui,sans-serif;pointer-events:auto';root.appendChild(toast);window.setTimeout(()=>toast.remove(),4500);
 }
 const state={products:[],editing:null,files:[],mainIndex:0,variationOptions:[],variations:[],variationLoading:false,categories:[]};
+// Use the same authenticated Worker transport as the rest of the admin panel.
+// Plain fetch omits the gz_d1_admin_token bearer and causes protected endpoints
+// to return 401 even while the admin UI appears signed in.
+const API_BASE=String(window.GRABZONE_CONFIG?.backendUrl||'').replace(/\/+$/,'')||location.origin;
+async function apiRequest(path,options={}){
+ const url=new URL(path,API_BASE);
+ const transport=window.gzAuthFetch||fetch;
+ return transport(url.href,{...options,credentials:'include',cache:'no-store'});
+}
+
 async function api(path,opt={}){const method=(opt.method||'GET').toUpperCase();const url=new URL(path,location.origin);
   const body=opt.body?JSON.parse(opt.body):null;
   if(path.startsWith('/api/vendor/categories')){
-    const r=await fetch('/api/vendor/admin/categories',{credentials:'include',cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||`Request failed (${r.status})`);return d;
+    const r=await apiRequest('/api/vendor/admin/categories');const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||`Request failed (${r.status})`);return d;
   }
   if(path.startsWith('/api/vendor/variations')){
     const pid=url.searchParams.get('product_id')||body?.product_id||'';
     const parts=url.pathname.split('/').filter(Boolean);const last=parts[parts.length-1]||'';const variationId=last&&last!=='variations'?last:'';
     const target=variationId?('/api/marketplace/admin/variations/'+encodeURIComponent(variationId)+'?product_id='+encodeURIComponent(pid)):('/api/marketplace/admin/variations?product_id='+encodeURIComponent(pid));
-    const r=await fetch(target,{method,credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+    const r=await apiRequest(target,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
     const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||`Request failed (${r.status})`);return d;
   }
   if(path.startsWith('/api/vendor/products')){
     const target='/api/vendor/admin/products';
     let payload=body||{};
     if(method==='POST'&&!payload.vendor_id){
-      const vr=await fetch('/api/vendor/admin/vendors',{credentials:'include',cache:'no-store'});
+      const vr=await apiRequest('/api/vendor/admin/vendors');
       const vd=await vr.json().catch(()=>({}));
       if(!vr.ok)throw Error(vd.error||`Could not load vendors (${vr.status})`);
       const official=(vd.vendors||[]).find(v=>String(v.slug||'').toLowerCase()==='grabzone')
@@ -36,7 +46,7 @@ async function api(path,opt={}){const method=(opt.method||'GET').toUpperCase();c
       if(!official?.id)throw Error('Official GrabZone vendor was not found. Product was not created.');
       payload={...payload,vendor_id:official.id};
     }
-    const r=await fetch(target,{method,credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},body:method==='GET'?undefined:JSON.stringify(payload)});
+    const r=await apiRequest(target,{method,headers:{'Content-Type':'application/json'},body:method==='GET'?undefined:JSON.stringify(payload)});
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw Error(d.error||d.detail||`Product request failed (${r.status})`);
     return d;
