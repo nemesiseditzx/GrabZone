@@ -162,7 +162,7 @@ if(p==='/account'||p==='/account/'){
  const target=new URL('/account.html',req.url);
  return finish(await env.ASSETS.fetch(new Request(target.toString(),req)));
 }
-if(p.startsWith('/api/customer/account/'))return finish(await customerAccount.fetch(req,env));
+if(p.startsWith('/api/customer/account/')){if(p!=='/api/customer/account/config'){const schemaReq=new Request(new URL('/api/d1',req.url).toString(),{method:'GET',headers:{Accept:'application/json'}});const schemaRes=await legacyWorker.fetch(schemaReq,env,ctx);if(!schemaRes.ok)return finish(schemaRes)}return finish(await customerAccount.fetch(req,env));}
 const cleanSurveyPath=async()=>{
  const m=/^\/feedback-surveys\/([^/]+)\/?$/i.exec(p);
  if(!m||(req.method!=='GET'&&req.method!=='HEAD'))return null;
