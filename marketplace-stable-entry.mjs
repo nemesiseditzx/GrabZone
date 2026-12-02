@@ -1,4 +1,5 @@
 import googleOAuth from './google-oauth.mjs';
+import { gzApplyCors, gzPreflight } from './cors-policy.mjs';
 import legacyApiBridge from './legacy-api-bridge.mjs';
 import legacyWorker from './worker.mjs';
 import app from './admin-vendor-capabilities-wrapper.mjs';
