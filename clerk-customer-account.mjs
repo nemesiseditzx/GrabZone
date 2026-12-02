@@ -21,7 +21,7 @@ export async function verifyClerkSession(req,env){
  try{const parts=token.split('.');if(parts.length!==3)throw Error('bad token');head=decodePart(parts[0]);payload=decodePart(parts[1]);signature=Uint8Array.from(b64url(parts[2]),c=>c.charCodeAt(0))}catch{throw new CustomerError('Invalid session token.',401)}
  if(head.alg!=='RS256'||!head.kid)throw new CustomerError('Unsupported session token.',401);
  const time=Math.floor(Date.now()/1000);
- if(payload.iss!==issuer||!payload.sub||!String(payload.sub).startsWith('user_')||Number(payload.exp)<=time||Number(payload.nbf||0)>time+30)throw new CustomerError('Session expired or invalid.',401);
+ if(payload.iss!==issuer||!payload.sub||!String(payload.sub).startsWith('user_')||!Number.isFinite(Number(payload.exp))||Number(payload.exp)<=time||Number(payload.nbf||0)>time+30)throw new CustomerError('Session expired or invalid.',401);
  if(payload.azp&&!allowedParties(env).includes(String(payload.azp).replace(/\/$/,'')))throw new CustomerError('Session origin is not allowed.',401);
  let keys=jwksCache.keys;
  const jwksUrl=text(env.CLERK_JWKS_URL)||issuer+'/.well-known/jwks.json';
