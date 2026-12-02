@@ -217,4 +217,4 @@ async function gzFinalize(req,env,res){
     return res;
   }
 }
-export default{async fetch(req,env,ctx){return gzFinalize(req,env,await gzRoute(req,env,ctx))}};
+export default{async fetch(req,env,ctx){const res=await gzFinalize(req,env,await gzRoute(req,env,ctx));return gzApplyCors(res,req,env)}};

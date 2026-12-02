@@ -40,7 +40,9 @@ export function gzOriginAllowed(origin, env) {
 export function gzApplyCors(res, req, env) {
   const h = new Headers(res.headers);
   const origin = (req && req.headers && req.headers.get('Origin')) || '';
-  h.append('Vary', 'Origin');
+  const vary = String(h.get('Vary') || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (!vary.some(x => x.toLowerCase() === 'origin')) vary.push('Origin');
+  h.set('Vary', vary.join(', '));
   if (origin && gzOriginAllowed(origin, env)) {
     h.set('Access-Control-Allow-Origin', origin);
     h.set('Access-Control-Allow-Credentials', 'true');
