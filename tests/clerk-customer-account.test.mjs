@@ -57,7 +57,9 @@ test('checkout attaches a Clerk session to new customer orders when available', 
   assert.ok(d1Client.includes('create_public_order'));
   assert.ok(d1Client.includes('await window.gzClerkCustomerToken()'));
   assert.ok(stable.includes('data-grabzone-clerk-checkout'));
-  assert.ok(checkout.includes('setupClerkPrefill'));\n  assert.ok(checkout.includes('gzClerkCustomerPrefill'));\n  assert.ok(checkout.includes('gzSavedAddressSelect'));
+  assert.ok(checkout.includes('setupClerkPrefill'));
+  assert.ok(checkout.includes('gzClerkCustomerPrefill'));
+  assert.ok(checkout.includes('gzSavedAddressSelect'));
 });
 
 test('customer account and legacy GrabPoints entry use the same Clerk login', async () => {
