@@ -7,7 +7,7 @@
 - Admin and vendor authentication remain separate.
 - Guest COD checkout remains available and unchanged.
 - New orders attach the verified Clerk `user_id` when a Clerk session is present. Orders created before account linking are claimed only after Clerk verifies the customer's email or phone.
-- Existing phone-keyed GrabPoints balances and rewards-member records are linked, not recreated or reset.
+- Existing phone-keyed GrabPoints balances and rewards-member records are linked, not recreated or reset. If a customer has verified email and phone but no legacy rewards member, a member record and referral code are provisioned under their Clerk identity.
 
 ## Clerk application setup
 
@@ -45,7 +45,7 @@ A verified identity that matches more than one legacy rewards member, or a walle
 - Invalid signature, wrong issuer, expired token, and unauthorized `azp` are rejected
 - Missing Worker Clerk configuration fails closed for account APIs; guest checkout still works
 - Existing verified email/phone links the matching GrabPoints account exactly once
-- Existing points balance, ledger history, member tier override, and cashback rate remain unchanged
+- Existing points balance, ledger history, member tier override, cashback rate, vouchers, and referral history remain unchanged\n- New customer referral codes apply through the Clerk account and the same pending referral workflow\n- GrabPoints voucher redemption works through Clerk session authentication; the legacy PIN login is no longer the customer-facing entry point
 - Conflicting legacy accounts return a support message and do not move points
 - New authenticated COD order stores Clerk user ID; guest order remains unlinked
 - Verified legacy orders are claimed once; another customer's order cannot be read by ID
