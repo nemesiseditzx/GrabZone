@@ -185,6 +185,21 @@ async function addressRoute(req,env,sub,url){
  if(req.method==='PATCH'){let b={};try{b=await req.json()}catch{}if(b.is_default){const t=now();await env.DB.prepare('UPDATE customer_addresses SET is_default=0,updated_at=? WHERE clerk_user_id=?').bind(t,sub).run();await env.DB.prepare('UPDATE customer_addresses SET is_default=1,updated_at=? WHERE id=? AND clerk_user_id=?').bind(t,id,sub).run();return json({ok:true})}return json({error:'Unsupported address update.'},400)}
  return json({error:'Method not allowed.'},405);
 }
+async function applyReferral(req,env,account,sub){
+ let b={};try{b=await req.json()}catch{}
+ const code=text(b.code).toUpperCase().replace(/\\s+/g,'');
+ if(!code)return json({error:'Enter a referral code.'},400);
+ if(!account?.rewards_member_id)return json({error:'Verify your email and phone in Clerk to activate your GrabPoints account before applying a referral code.'},409);
+ const own=await one(env.DB,'SELECT id FROM rewards_members WHERE id=?',[account.rewards_member_id]);
+ if(!own)return json({error:'Your GrabPoints member record is not ready.'},409);
+ const inviter=await one(env.DB,'SELECT mrc.member_id,rm.id FROM member_referral_codes mrc JOIN rewards_members rm ON rm.id=mrc.member_id WHERE upper(mrc.code)=? LIMIT 1',[code]);
+ if(!inviter)return json({error:'Referral code is invalid.'},400);
+ if(inviter.id===account.rewards_member_id)return json({error:'You cannot use your own referral code.'},400);
+ const existing=await one(env.DB,'SELECT id,referral_code,status FROM member_referrals WHERE referred_member_id=? LIMIT 1',[account.rewards_member_id]);
+ if(existing){if(String(existing.referral_code).toUpperCase()===code)return json({ok:true,already_applied:true,code});return json({error:'A referral code has already been applied to this account.'},409)}
+ await env.DB.prepare("INSERT OR IGNORE INTO member_referrals(id,referrer_member_id,referred_member_id,referral_code,status,created_at) VALUES(?,?,?,?,'pending',?)").bind(crypto.randomUUID(),inviter.id,account.rewards_member_id,code,now()).run();
+ return json({ok:true,code});
+}
 export default{
  async fetch(req,env){
   const url=new URL(req.url),p=url.pathname;
@@ -208,6 +223,7 @@ export default{
     const items=await q(env.DB,'SELECT id,product_id,product_name,image_url,quantity,unit_price,line_total FROM order_items WHERE order_id=? ORDER BY id',[id]);return json({order,items});
    }
    if(p==='/api/customer/account/rewards'&&req.method==='GET')return json(await wallet(env,account));
+   if(p==='/api/customer/account/referral'&&req.method==='POST')return applyReferral(req,env,account,payload.sub);
    if(p.startsWith('/api/customer/account/addresses'))return addressRoute(req,env,payload.sub,url);
    return json({error:'Not found.'},404);
   }catch(e){return json({error:e.message||'Customer account request failed.'},e.status||500)}
