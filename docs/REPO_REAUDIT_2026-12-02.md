@@ -27,7 +27,7 @@ PR #46 is now draft and must not be merged as-is.
 - Restored the feedback survey API and clean slug route wiring in the Worker entry, added the required Wrangler `run_worker_first` route and linked survey cards to stable slugs. Fixed the survey route's previous early use of `finish` before its initialization.
 - Cached survey schema setup per D1 binding, added supporting survey indexes, and changed survey analytics to SQL aggregates rather than loading every response timestamp into memory.
 
-PR #47 is based directly on main, not on the diverged vendor branch. It ports the variation matrix implementation while preserving main's auth, checkout and Worker contracts. It includes bounded matrix expansion, atomic rebuild, option-link repair, duplicate active-row repair, and regression tests. Its CI is the merge gate; no production D1/R2 migration or live data mutation has been performed in this audit.
+PR #47 was based directly on main, not on the diverged vendor branch, and merged on 2026-12-02 as `730285b8c0215d1c389d7fc907cf61dbd77ba522`. It ports the variation matrix implementation while preserving main's auth, checkout and Worker contracts. It includes bounded matrix expansion, atomic rebuild, option-link repair, duplicate active-row repair, and regression tests. CI run `46976338613` passed, including regression tests and Wrangler dry-run. Cloudflare Worker deployment run `46976476363` passed. No production D1/R2 migration or live data mutation was performed from this chat.
 
 ## Open branch/PR reconciliation
 
