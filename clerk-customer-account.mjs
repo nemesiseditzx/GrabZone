@@ -10,7 +10,7 @@ const b64url=(s)=>{const t=String(s).replace(/-/g,'+').replace(/_/g,'/');return 
 const decodePart=(s)=>JSON.parse(new TextDecoder().decode(Uint8Array.from(b64url(s),c=>c.charCodeAt(0))));
 const bearer=(req)=>{const h=req.headers.get('Authorization')||'';if(/^Bearer\\s+/i.test(h))return h.replace(/^Bearer\\s+/i,'').trim();for(const c of(req.headers.get('Cookie')||'').split(';')){const [k,...v]=c.trim().split('=');if(k==='__session')return decodeURIComponent(v.join('='))}return''};
 const allowedParties=(env)=>String(env.CLERK_AUTHORIZED_PARTIES||'https://grabzone.tech,https://www.grabzone.tech').split(',').map(x=>x.trim().replace(/\\/$/,'')).filter(Boolean);
-let jwksCache={expires:0,keys:[]};
+let jwksCache={expires:0,keys:[],source:''};
 const userCache=new Map();
 const schemaCache=new WeakMap();
 class CustomerError extends Error{constructor(message,status=400){super(message);this.status=status}}
@@ -24,13 +24,14 @@ export async function verifyClerkSession(req,env){
  if(payload.iss!==issuer||!payload.sub||!String(payload.sub).startsWith('user_')||Number(payload.exp)<=time||Number(payload.nbf||0)>time+30)throw new CustomerError('Session expired or invalid.',401);
  if(payload.azp&&!allowedParties(env).includes(String(payload.azp).replace(/\\/$/,'')))throw new CustomerError('Session origin is not allowed.',401);
  let keys=jwksCache.keys;
- if(Date.now()>jwksCache.expires||!keys.some(k=>k.kid===head.kid)){
-  const url=text(env.CLERK_JWKS_URL)||issuer+'/.well-known/jwks.json';
+ const jwksUrl=text(env.CLERK_JWKS_URL)||issuer+'/.well-known/jwks.json';
+ if(Date.now()>jwksCache.expires||jwksCache.source!==jwksUrl||!keys.some(k=>k.kid===head.kid)){
+  const url=jwksUrl;
   const response=await fetch(url,{headers:{Accept:'application/json'},cf:{cacheTtl:600,cacheEverything:true}});
   if(!response.ok)throw new CustomerError('Could not load Clerk verification keys.',503);
   const data=await response.json();keys=Array.isArray(data.keys)?data.keys:[];
   if(!keys.length)throw new CustomerError('Clerk verification keys are unavailable.',503);
-  jwksCache={keys,expires:Date.now()+10*60*1000};
+  jwksCache={keys,expires:Date.now()+10*60*1000,source:url};
  }
  const jwk=keys.find(k=>k.kid===head.kid&&k.kty==='RSA'&&k.use!=='enc');
  if(!jwk)throw new CustomerError('Session signing key is not recognized.',401);
@@ -107,7 +108,7 @@ async function resolveAccount(req,env,payload){
 }
 async function wallet(env,account){
  const phone=legacyPhone(account?.rewards_phone||'');if(!phone)return{linked:false,points:0,total_earned:0,total_redeemed:0,tier:'Member',cashback_percent:0,history:[]};
- const points=await one(env.DB,'SELECT points,total_earned,total_redeemed,updated_at FROM customer_points WHERE phone=?',[phone])||{points:0,total_earned:0,total_redeemed:0};
+ const pointsRow=await one(env.DB,'SELECT points,total_earned,total_redeemed,updated_at FROM customer_points WHERE phone=?',[phone]);const points=pointsRow||{points:0,total_earned:0,total_redeemed:0};
  const member=account.rewards_member_id?await one(env.DB,'SELECT id,phone,status,tier_override FROM rewards_members WHERE id=?',[account.rewards_member_id]):await one(env.DB,'SELECT id,phone,status,tier_override FROM rewards_members WHERE phone=?',[phone]);
  const tiers=await q(env.DB,'SELECT tier,min_points,cashback_percent,discount_percent FROM membership_tiers ORDER BY min_points ASC');
  const cutoff=new Date(Date.now()-365*24*60*60*1000).toISOString();
@@ -118,7 +119,7 @@ async function wallet(env,account){
  else for(const tier of tiers)if(earned>=Number(tier.min_points||0))current=tier;
  const next=tiers.find(x=>Number(x.min_points)>Number(current.min_points||0));
  const history=await q(env.DB,'SELECT id,order_id,points,type,reference,reason,balance_after,created_at FROM grabpoints_ledger WHERE phone=? ORDER BY created_at DESC LIMIT 10',[phone]);
- return{linked:!!(points||member),points:Number(points.points||0),total_earned:Number(points.total_earned||0),total_redeemed:Number(points.total_redeemed||0),qualifying_points:earned,tier:current.tier||'Member',tier_override:member?.tier_override||null,cashback_percent:Number(current.cashback_percent??current.discount_percent??0),next_tier:next?.tier||current.tier||'Member',points_to_next:next?Math.max(0,Number(next.min_points)-earned):0,history};
+ return{linked:!!(pointsRow||member),points:Number(points.points||0),total_earned:Number(points.total_earned||0),total_redeemed:Number(points.total_redeemed||0),qualifying_points:earned,tier:current.tier||'Member',tier_override:member?.tier_override||null,cashback_percent:Number(current.cashback_percent??current.discount_percent??0),next_tier:next?.tier||current.tier||'Member',points_to_next:next?Math.max(0,Number(next.min_points)-earned):0,history};
 }
 async function ordersList(env,sub,page=1){
  const limit=20,offset=(page-1)*limit;
@@ -166,7 +167,7 @@ export default{
    }
    const detail=/^\\/api\\/customer\\/account\\/orders\\/([^/]+)$/.exec(p);
    if(req.method==='GET'&&detail){
-    const id=decodeURIComponent(detail[1]);const order=await one(env.DB,'SELECT * FROM orders WHERE id=? AND clerk_user_id=? LIMIT 1',[id,payload.sub]);if(!order)return json({error:'Order not found.'},404);
+    const id=decodeURIComponent(detail[1]);const order=await one(env.DB,'SELECT id,order_number,subtotal,shipping_charge,total,status,created_at,public_tracking_id,tracking_number,tracking_url,tracking_provider,customer_name,division,district,upazila,address,payment_method,referral_discount,discount_amount,grabpoints_redeemed,grabpoints_discount,rewards_voucher_discount,mystery_discount FROM orders WHERE id=? AND clerk_user_id=? LIMIT 1',[id,payload.sub]);if(!order)return json({error:'Order not found.'},404);
     const items=await q(env.DB,'SELECT id,product_id,product_name,image_url,quantity,unit_price,line_total,variation_options,variation_sku FROM order_items WHERE order_id=? ORDER BY id',[id]);return json({order,items});
    }
    if(p==='/api/customer/account/rewards'&&req.method==='GET')return json(await wallet(env,account));
