@@ -92,7 +92,7 @@ async function rewardSecret(env){
 }
 async function digestHex(value){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(value))))].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function provisionRewardsMember(profile,env){
- if(!profile.email_verified||!profile.email||!profile.phone_verified||!profile.phone||!/^01[3-9]\\d{8}$/.test(profile.phone))return null;
+ if(!profile.email_verified||!profile.email||!profile.phone_verified||!profile.phone||!/^01[3-9]\d{8}$/.test(profile.phone))return null;
  const prior=await one(env.DB,'SELECT id,phone,email,status,tier_override FROM rewards_members WHERE phone=? OR lower(email)=? LIMIT 1',[profile.phone,profile.email]);
  if(prior)return prior;
  const id=crypto.randomUUID(),memberId='GP-'+crypto.randomUUID().replace(/-/g,'').slice(0,8).toUpperCase();
