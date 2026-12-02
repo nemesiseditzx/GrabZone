@@ -623,7 +623,6 @@ function setupClerkPrefill(){
 }
 loadGlobalShipping().then(()=>{try{render();renderDeliveryEta()}catch{}}).catch(()=>{});
 document.addEventListener('DOMContentLoaded',async()=>{
-  setupClerkPrefill();
   $('checkoutForm')?.addEventListener('submit',submit);
   $('division')?.addEventListener('change',onDivisionChange);
   $('applyReferralBtn')?.addEventListener('click',applyReferral);
@@ -654,6 +653,6 @@ document.addEventListener('DOMContentLoaded',async()=>{
   $('grabpointsOptIn')?.addEventListener('change',()=>{const on=$('grabpointsOptIn').checked;const m=$('grabpointsMsg');if(m&&!on&&rewardsVoucherState.code)m.textContent='Your reward voucher can still be used; this checkbox only controls earning GP on this order.';render()});
 
   $('referralCode')?.addEventListener('input',()=>{referralState={code:'',discount:0};$('referralMessage').textContent='Enter the code and press Apply.';render()});
-  loadMystery();await loadGrabPointsSettings();await loadLocations();await loadSite();await hydrate();await loadMarketplaceShipping();render();
+  loadMystery();await loadGrabPointsSettings();await loadLocations();setupClerkPrefill();await loadSite();await hydrate();await loadMarketplaceShipping();render();
 });
 })();
