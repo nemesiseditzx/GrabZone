@@ -122,7 +122,7 @@ async function resolveAccount(req,env,payload){
  await ensureCustomerSchema(env);
  const profile=await clerkProfile(payload.sub,env),db=env.DB;
  const current=await one(db,'SELECT * FROM customer_accounts WHERE clerk_user_id=?',[payload.sub]);
- let member=await matchLegacyRewards(profile,env);if(!member)member=await provisionRewardsMember(profile,env);
+ let member=await matchLegacyRewards(profile,env);if(!member&&current?.rewards_member_id)member=await one(db,'SELECT id,phone,email,status,tier_override FROM rewards_members WHERE id=? LIMIT 1',[current.rewards_member_id]);if(!member)member=await provisionRewardsMember(profile,env);
  if(current?.rewards_member_id&&member&&current.rewards_member_id!==member.id)throw new CustomerError('This Clerk account is already linked to a different GrabPoints member.',409);
  const ownerChecks=[];
  if(profile.email_verified&&profile.email)ownerChecks.push(await one(db,'SELECT clerk_user_id FROM customer_accounts WHERE verified_email=? AND clerk_user_id<>? LIMIT 1',[profile.email,payload.sub]));
