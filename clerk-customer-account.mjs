@@ -187,7 +187,7 @@ async function addressRoute(req,env,sub,url){
 }
 async function applyReferral(req,env,account,sub){
  let b={};try{b=await req.json()}catch{}
- const code=text(b.code).toUpperCase().replace(/\\s+/g,'');
+ const code=text(b.code).toUpperCase().replace(/\s+/g,'');
  if(!code)return json({error:'Enter a referral code.'},400);
  if(!account?.rewards_member_id)return json({error:'Verify your email and phone in Clerk to activate your GrabPoints account before applying a referral code.'},409);
  const own=await one(env.DB,'SELECT id FROM rewards_members WHERE id=?',[account.rewards_member_id]);
