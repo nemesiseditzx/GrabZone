@@ -26,7 +26,7 @@ test('Clerk session verification checks RS256 signature, issuer, expiry, and aut
 test('customer account data uses Clerk identity and preserves existing phone-keyed rewards tables', async () => {
   const auth = await read('clerk-customer-account.mjs');
   assert.match(auth, /CREATE TABLE IF NOT EXISTS customer_accounts/);
-  assert.match(auth, /CREATE TABLE IF NOT EXISTS customer_addresses/);
+  assert.match(auth, /CREATE TABLE IF NOT EXISTS customer_addresses/);\n  assert.match(auth, /async function provisionRewardsMember/);\n  assert.match(auth, /CREATE TABLE IF NOT EXISTS rewards_vouchers/);\n  assert.match(auth, /referral_code:referralCode,referrals/);
   assert.match(auth, /CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_rewards_phone_unique/);
   assert.match(auth, /FROM customer_points WHERE phone/);
   assert.match(auth, /FROM grabpoints_ledger WHERE phone/);
