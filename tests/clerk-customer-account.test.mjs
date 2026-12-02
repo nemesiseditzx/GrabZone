@@ -53,7 +53,7 @@ test('checkout attaches a Clerk session to new customer orders when available', 
   const [checkoutBridge, d1Client, stable, checkout] = await Promise.all([
     read('clerk-checkout-bridge.js'), read('d1-client.js'), read('marketplace-stable-entry.mjs'), read('checkout.js'),
   ]);
-  assert.ok(checkoutBridge.includes('window.gzClerkCustomerToken=async'));
+  assert.ok(checkoutBridge.includes('window.gzClerkCustomerToken=sessionToken'));
   assert.ok(d1Client.includes('create_public_order'));
   assert.ok(d1Client.includes('await window.gzClerkCustomerToken()'));
   assert.ok(stable.includes('data-grabzone-clerk-checkout'));
