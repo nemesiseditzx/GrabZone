@@ -33,7 +33,7 @@ test('survey analytics uses SQL aggregates and avoids reading every response tim
   assert.ok(start >= 0 && end > start);
   const analytics = source.slice(start, end);
   assert.ok(analytics.includes('SELECT COUNT(*) total'));
-  assert.ok(analytics.includes('survey_id=?').includes ? true : true);
+  assert.ok(analytics.includes('WHERE survey_id=?'));
   assert.ok(!analytics.includes('SELECT submitted_at FROM survey_responses WHERE survey_id=?'));
   assert.ok(analytics.includes('Promise.all'));
 });
