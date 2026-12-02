@@ -205,7 +205,7 @@ export default{
   const url=new URL(req.url),p=url.pathname;
   if(!p.startsWith('/api/customer/account/'))return null;
   if(p==='/api/customer/account/config'&&req.method==='GET'){
-   const key=text(env.CLERK_PUBLISHABLE_KEY);if(!key)return json({configured:false,publishableKey:null},200);
+   const key=text(env.CLERK_PUBLISHABLE_KEY),secret=text(env.CLERK_SECRET_KEY),issuer=text(env.CLERK_ISSUER);if(!key||!secret||!issuer)return json({configured:false,publishableKey:null},200);
    return json({configured:true,publishableKey:key});
   }
   if(req.method==='OPTIONS')return json({ok:true});
