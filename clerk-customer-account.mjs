@@ -78,6 +78,39 @@ async function ensureCustomerSchema(env){
   ];for(const sql of statements){try{await env.DB.prepare(sql).run()}catch(err){if(!sql.startsWith('ALTER TABLE orders ADD COLUMN clerk_user_id'))throw err}}
  })().catch(err=>{schemaCache.delete(env.DB);throw err});schemaCache.set(env.DB,p)}return p;
 }
+async function rewardSecret(env){
+ const configured=text(env.REWARDS_AUTH_SECRET||env.D1_AUTH_SECRET||env.GRABZONE_ADMIN_PASSWORD);
+ if(configured)return configured;
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS rewards_auth_config(id INTEGER PRIMARY KEY CHECK(id=1),secret TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)').run();
+ const saved=await one(env.DB,'SELECT secret FROM rewards_auth_config WHERE id=1');
+ if(saved?.secret)return String(saved.secret);
+ const generated=crypto.randomUUID()+crypto.randomUUID()+crypto.randomUUID(),t=now();
+ await env.DB.prepare('INSERT OR IGNORE INTO rewards_auth_config(id,secret,created_at,updated_at) VALUES(1,?,?,?)').bind(generated,t,t).run();
+ const row=await one(env.DB,'SELECT secret FROM rewards_auth_config WHERE id=1');
+ if(row?.secret)return String(row.secret);
+ throw new CustomerError('GrabPoints account setup could not initialize.',503);
+}
+async function digestHex(value){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(value))))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function provisionRewardsMember(profile,env){
+ if(!profile.email_verified||!profile.email||!profile.phone_verified||!profile.phone)return null;
+ const prior=await one(env.DB,'SELECT id,phone,email,status,tier_override FROM rewards_members WHERE phone=? OR lower(email)=? LIMIT 1',[profile.phone,profile.email]);
+ if(prior)return prior;
+ const id=crypto.randomUUID(),memberId='GP-'+crypto.randomUUID().replace(/-/g,'').slice(0,8).toUpperCase();
+ const salt=crypto.randomUUID()+crypto.randomUUID(),pin=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');
+ const pinHash=await digestHex(salt+'|'+pin),secret=await rewardSecret(env),raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(secret));
+ const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+ const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(pin)));
+ let binary='';for(const b of new Uint8Array([...iv,...cipher]))binary+=String.fromCharCode(b);
+ const encrypted=btoa(binary),t=now(),name=profile.name||'GrabZone Customer';
+ await env.DB.prepare("INSERT OR IGNORE INTO rewards_members(id,member_id,name,phone,email,pin_hash,pin_salt,pin_encrypted,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?, 'Active',?,?)").bind(id,memberId,name,profile.phone,profile.email,pinHash,salt,encrypted,t,t).run();
+ const member=await one(env.DB,'SELECT id,phone,email,status,tier_override FROM rewards_members WHERE phone=? OR lower(email)=? LIMIT 1',[profile.phone,profile.email]);
+ if(!member)return null;
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS member_referral_codes(code TEXT PRIMARY KEY,member_id TEXT NOT NULL UNIQUE,created_at TEXT NOT NULL)').run();
+ const code='GZ'+crypto.randomUUID().replace(/-/g,'').slice(0,8).toUpperCase();
+ await env.DB.prepare('INSERT OR IGNORE INTO member_referral_codes(code,member_id,created_at) VALUES(?,?,?)').bind(code,member.id,t).run();
+ await env.DB.prepare('INSERT OR IGNORE INTO customer_points(phone,points,total_earned,total_redeemed,updated_at) VALUES(?,0,0,0,?)').bind(profile.phone,t).run();
+ return member;
+}
 async function matchLegacyRewards(profile,env){
  const matches=new Map();
  if(profile.email_verified&&profile.email){for(const m of await q(env.DB,'SELECT id,phone,email,status,tier_override FROM rewards_members WHERE lower(email)=? LIMIT 2',[profile.email]))matches.set(m.id,m)}
@@ -89,7 +122,7 @@ async function resolveAccount(req,env,payload){
  await ensureCustomerSchema(env);
  const profile=await clerkProfile(payload.sub,env),db=env.DB;
  const current=await one(db,'SELECT * FROM customer_accounts WHERE clerk_user_id=?',[payload.sub]);
- const member=await matchLegacyRewards(profile,env);
+ let member=await matchLegacyRewards(profile,env);if(!member)member=await provisionRewardsMember(profile,env);
  if(current?.rewards_member_id&&member&&current.rewards_member_id!==member.id)throw new CustomerError('This Clerk account is already linked to a different GrabPoints member.',409);
  const ownerChecks=[];
  if(profile.email_verified&&profile.email)ownerChecks.push(await one(db,'SELECT clerk_user_id FROM customer_accounts WHERE verified_email=? AND clerk_user_id<>? LIMIT 1',[profile.email,payload.sub]));
@@ -119,7 +152,10 @@ async function wallet(env,account){
  else for(const tier of tiers)if(earned>=Number(tier.min_points||0))current=tier;
  const next=tiers.find(x=>Number(x.min_points)>Number(current.min_points||0));
  const history=await q(env.DB,'SELECT id,order_id,points,type,reference,reason,balance_after,created_at FROM grabpoints_ledger WHERE phone=? ORDER BY created_at DESC LIMIT 10',[phone]);
- return{linked:!!(pointsRow||member),points:Number(points.points||0),total_earned:Number(points.total_earned||0),total_redeemed:Number(points.total_redeemed||0),qualifying_points:earned,tier:current.tier||'Member',tier_override:member?.tier_override||null,cashback_percent:Number(current.cashback_percent??current.discount_percent??0),next_tier:next?.tier||current.tier||'Member',points_to_next:next?Math.max(0,Number(next.min_points)-earned):0,history};
+ const vouchers=member?await q(env.DB,'SELECT code,points_redeemed,value,status,expires_at,used_at,used_order_id,created_at FROM rewards_vouchers WHERE member_id=? ORDER BY created_at DESC LIMIT 30',[member.id]):[];
+ const referralCode=member?(await one(env.DB,'SELECT code FROM member_referral_codes WHERE member_id=? LIMIT 1',[member.id]))?.code||null:null;
+ const referrals=member?await q(env.DB,'SELECT status,created_at,qualified_at,rewarded_at,reward_points FROM member_referrals WHERE referrer_member_id=? ORDER BY created_at DESC LIMIT 50',[member.id]):[];
+ return{linked:!!(pointsRow||member),points:Number(points.points||0),total_earned:Number(points.total_earned||0),total_redeemed:Number(points.total_redeemed||0),qualifying_points:earned,tier:current.tier||'Member',tier_override:member?.tier_override||null,cashback_percent:Number(current.cashback_percent??current.discount_percent??0),next_tier:next?.tier||current.tier||'Member',points_to_next:next?Math.max(0,Number(next.min_points)-earned):0,history,vouchers,referral_code:referralCode,referrals};
 }
 async function ordersList(env,sub,page=1){
  const limit=20,offset=(page-1)*limit;
