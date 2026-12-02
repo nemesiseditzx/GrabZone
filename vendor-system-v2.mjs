@@ -173,7 +173,7 @@ if(req.method==='POST'){
   const old=byKey.get(key),id=old?.id||crypto.randomUUID();
   if(old){
    // Keep the original ID, SKU, stock, price, image and Disabled state.
-   statements.push(e.DB.prepare('UPDATE product_variations SET updated_at=? WHERE id=?').bind(t,id));
+   statements.push(e.DB.prepare("UPDATE product_variations SET status=CASE WHEN status='Disabled' THEN 'Available' ELSE status END,updated_at=? WHERE id=?").bind(t,id));
   }else{
    statements.push(e.DB.prepare('INSERT INTO product_variations(id,product_id,sku,regular_price,sale_price,old_price,stock,stock_mode,low_stock_threshold,image_url,status,min_qty,max_qty,options_key,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,pid,'',defaultPrice,null,null,0,'untracked',5,'','Available',1,null,key,t,t));
   }
