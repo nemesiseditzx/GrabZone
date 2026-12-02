@@ -23,6 +23,8 @@ PR #46 is now draft and must not be merged as-is.
 
 ## Current focused remediation
 
+- Ported the mainline public variation endpoint to batch option-value, variation-option and image hydration in bounded chunks of 80 IDs, replacing N+1 reads. Added a per-D1-binding WeakMap cache for shipping schema initialization, with retry after failure. Added regression tests for both.
+
 PR #47 is based directly on main, not on the diverged vendor branch. It ports the variation matrix implementation while preserving main's auth, checkout and Worker contracts. It includes bounded matrix expansion, atomic rebuild, option-link repair, duplicate active-row repair, and regression tests. Its CI is the merge gate; no production D1/R2 migration or live data mutation has been performed in this audit.
 
 ## Open branch/PR reconciliation
