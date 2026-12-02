@@ -16,10 +16,16 @@ test('public variation endpoint batches option values, links and images in bound
   assert.ok(!handler.includes('WHERE vo.variation_id=?'));
   assert.ok(!handler.includes('WHERE variation_id=? ORDER BY sort_order,id'));
   assert.ok(!handler.includes('SELECT * FROM option_values WHERE option_id=?'));
+  assert.match(source, /const publicVariationSchemaSetup = new WeakMap\(\)/);
+  assert.ok(source.includes('await ensurePublicVariationSchema(e)'));
 });
 
 test('shipping schema setup is cached per D1 binding and retries after an initialization failure', () => {
   assert.match(source, /const shippingSettingSetup = new WeakMap\(\)/);
+  const worker = readFileSync(new URL('../worker.mjs', import.meta.url), 'utf8');
+  assert.match(worker, /const shippingSettingSetup = new WeakMap\(\)/);
+  assert.match(worker, /shippingSettingSetup\.get\(env\.DB\)/);
+  assert.match(worker, /shippingSettingSetup\.delete\(env\.DB\)/);
   assert.match(source, /let setup=shippingSettingSetup\.get\(e\.DB\)/);
   assert.match(source, /shippingSettingSetup\.set\(e\.DB,setup\)/);
   assert.match(source, /shippingSettingSetup\.delete\(e\.DB\)/);
