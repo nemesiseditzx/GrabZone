@@ -71,6 +71,7 @@ document.head.appendChild(galleryNavStyle);
 
 let sb = null;
 let allProducts = [];
+let productLoadError = null;
 let activeCategory = "All";
 let activeProductPage = 1;
 let lastProductFilterKey = null;
@@ -922,12 +923,15 @@ async function loadProducts() {
     .eq("published", true);
 
   if (error) {
+    productLoadError = String(error.message || "Product API request failed.");
     console.error("Products error:", error);
     allProducts = [];
+    window.__grabzoneProducts = [];
     renderProducts();
     return;
   }
 
+  productLoadError = null;
   const products = data || [];
 
   /*
@@ -1177,10 +1181,19 @@ ${flashActive ? '<div class="gz-flash-sale" data-flash-end="'+escAttr(product.fl
     document.getElementById("empty");
 
   if (empty) {
-    empty.classList.toggle(
-      "hidden",
-      filtered.length > 0
-    );
+    empty.classList.toggle("hidden", filtered.length > 0);
+    if (productLoadError) {
+      empty.removeAttribute("data-i18n");
+      empty.innerHTML = '<p>Products could not load. The storefront API or database may be unavailable.</p><button type="button" id="gzRetryProducts" style="margin-top:10px;padding:10px 16px;border:0;border-radius:10px;background:#111;color:#fff;font-weight:800;cursor:pointer">Retry</button>';
+      empty.querySelector("#gzRetryProducts")?.addEventListener("click", () => {
+        const retry = empty.querySelector("#gzRetryProducts");
+        if (retry) { retry.disabled = true; retry.textContent = "Loading…"; }
+        loadProducts();
+      }, { once: true });
+    } else {
+      empty.setAttribute("data-i18n", "noProducts");
+      empty.textContent = document.documentElement.lang === "bn" ? "কোনো পণ্য পাওয়া যায়নি।" : "No products found.";
+    }
   }
 
   renderCategories();
