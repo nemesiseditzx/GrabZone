@@ -46,11 +46,8 @@ function parseBenefits(value){
      if(Array.isArray(arr))return arr.map(clean).filter(Boolean);
    }catch{}
  }
- raw=raw.replace(/<br\s*\/?>(?=.)/gi,'
-').replace(/\u2028|\u2029/g,'
-');
- let parts=raw.split(/(?:
-+|;|(?<!\d)\|)/).map(clean).filter(Boolean);
+ raw=raw.replace(/<br\s*\/?>(?=.)/gi,'\n').replace(/\u2028|\u2029/g,'\n');
+ let parts=raw.split(/(?:\n+|;|(?<!\d)\|)/).map(clean).filter(Boolean);
  if(parts.length<=1)return parts;
  const repaired=[];
  for(const part of parts){
