@@ -27,21 +27,21 @@ PR #46 is now draft and must not be merged as-is.
 - Restored the feedback survey API and clean slug route wiring in the Worker entry, added the required Wrangler `run_worker_first` route and linked survey cards to stable slugs. Fixed the survey route's previous early use of `finish` before its initialization.
 - Cached survey schema setup per D1 binding, added supporting survey indexes, and changed survey analytics to SQL aggregates rather than loading every response timestamp into memory.
 
-PR #47 is based directly on main, not on the diverged vendor branch. It ports the variation matrix implementation while preserving main's auth, checkout and Worker contracts. It includes bounded matrix expansion, atomic rebuild, option-link repair, duplicate active-row repair, and regression tests. Its CI is the merge gate; no production D1/R2 migration or live data mutation has been performed in this audit.
+PR #47 was based directly on main, not on the diverged vendor branch, and merged on 2026-12-02 as `730285b8c0215d1c389d7fc907cf61dbd77ba522`. It ports the variation matrix implementation while preserving main's auth, checkout and Worker contracts. It includes bounded matrix expansion, atomic rebuild, option-link repair, duplicate active-row repair, and regression tests. CI run `46976338613` passed, including regression tests and Wrangler dry-run. Cloudflare Worker deployment run `46976476363` passed. No production D1/R2 migration or live data mutation was performed from this chat.
 
 ## Open branch/PR reconciliation
 
-The compare endpoint was run against current main. These are commit/file divergence signals, not approval to merge:
+The compare endpoint was re-run after PR #47 merged into main. These are commit/file divergence signals, not approval to merge:
 
 | Candidate | Ahead | Behind | Review decision |
 |---|---:|---:|---|
-| vendor-system-dev / PR #44 | 352 | 74 | Do not bulk merge; audit each feature/file |
-| full renovation / PR #32 | 195 | 63 | Large stale branch; port tested fixes only |
-| checkout reliability / PR #34 | 236 | 63 | Large stale branch; port selected checkout fixes only |
-| platform API reliability / PR #40 | 23 | 74 | Review targeted D1/query/auth fixes |
-| variation link integrity / PR #39 | 13 | 74 | Review with variation matrix tests |
-| public variation batching / PR #38 | 23 | 74 | Review performance changes and query correctness |
-| mobile UI / PR #11 | 1 | 555 | Target is vendor-system-dev; main mobile slice already merged separately |
+| vendor-system-dev / PR #44 | 352 | 75 | Do not bulk merge; audit each feature/file |
+| full renovation / PR #32 | 195 | 64 | Large stale branch; port tested fixes only |
+| checkout reliability / PR #34 | 236 | 64 | Large stale branch; port selected checkout fixes only |
+| platform API reliability / PR #40 | 23 | 75 | Review targeted D1/query/auth fixes |
+| variation link integrity / PR #39 | 13 | 75 | Review with variation matrix tests |
+| public variation batching / PR #38 | 23 | 75 | Review performance changes and query correctness |
+| mobile UI / PR #11 | 1 | 556 | Target is vendor-system-dev; main mobile slice already merged separately |
 | shipping schema cache / PR #29 | 1 | 67 | Review one-file change against current schema |
 | survey analytics / PR #28 | 1 | 67 | Review one-file query change |
 | marketplace variation query / PR #27 | 1 | 67 | Review one-file query change |
