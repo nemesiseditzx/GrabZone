@@ -71,7 +71,8 @@ test('customer account and legacy GrabPoints entry use the same Clerk login', as
   assert.ok(js.includes('mountSignIn'));
   assert.ok(js.includes('mountSignUp'));
   assert.ok(js.includes('mountUserProfile'));
-  assert.ok(js.includes('data-clerk-publishable-key'));\n  assert.ok(js.includes('window.__internal_ClerkUICtor'));
+  assert.ok(js.includes('data-clerk-publishable-key'));
+  assert.ok(js.includes('window.__internal_ClerkUICtor'));
   assert.ok(js.includes("Authorization:'Bearer '+t"));
   assert.ok(js.includes('gzRedeemForm'));
   assert.ok(js.includes("clerkRewardsRpc('rewards_redeem'"));
