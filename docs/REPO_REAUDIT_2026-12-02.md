@@ -31,17 +31,17 @@ PR #47 was based directly on main, not on the diverged vendor branch, and merged
 
 ## Open branch/PR reconciliation
 
-The compare endpoint was run against current main. These are commit/file divergence signals, not approval to merge:
+The compare endpoint was re-run after PR #47 merged into main. These are commit/file divergence signals, not approval to merge:
 
 | Candidate | Ahead | Behind | Review decision |
 |---|---:|---:|---|
-| vendor-system-dev / PR #44 | 352 | 74 | Do not bulk merge; audit each feature/file |
-| full renovation / PR #32 | 195 | 63 | Large stale branch; port tested fixes only |
-| checkout reliability / PR #34 | 236 | 63 | Large stale branch; port selected checkout fixes only |
-| platform API reliability / PR #40 | 23 | 74 | Review targeted D1/query/auth fixes |
-| variation link integrity / PR #39 | 13 | 74 | Review with variation matrix tests |
-| public variation batching / PR #38 | 23 | 74 | Review performance changes and query correctness |
-| mobile UI / PR #11 | 1 | 555 | Target is vendor-system-dev; main mobile slice already merged separately |
+| vendor-system-dev / PR #44 | 352 | 75 | Do not bulk merge; audit each feature/file |
+| full renovation / PR #32 | 195 | 64 | Large stale branch; port tested fixes only |
+| checkout reliability / PR #34 | 236 | 64 | Large stale branch; port selected checkout fixes only |
+| platform API reliability / PR #40 | 23 | 75 | Review targeted D1/query/auth fixes |
+| variation link integrity / PR #39 | 13 | 75 | Review with variation matrix tests |
+| public variation batching / PR #38 | 23 | 75 | Review performance changes and query correctness |
+| mobile UI / PR #11 | 1 | 556 | Target is vendor-system-dev; main mobile slice already merged separately |
 | shipping schema cache / PR #29 | 1 | 67 | Review one-file change against current schema |
 | survey analytics / PR #28 | 1 | 67 | Review one-file query change |
 | marketplace variation query / PR #27 | 1 | 67 | Review one-file query change |
