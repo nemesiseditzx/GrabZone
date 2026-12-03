@@ -169,7 +169,11 @@ if((p==='/'||p==='/index.html')&&(req.method==='GET'||req.method==='HEAD')){
  catch(err){console.error('Homepage asset fetch failed',err);return json({error:'Homepage asset could not be loaded.'},500)}
 }
 if(p==='/account'||p==='/account/'){
- const target=new URL('/account.html',req.url);
+ // Cloudflare Assets resolves clean URLs such as /account to account.html.
+ // Fetching account.html explicitly can canonical-redirect back to /account,
+ // which re-enters this Worker and creates ERR_TOO_MANY_REDIRECTS.
+ // Ask the Assets binding for the clean URL and normalize the trailing slash.
+ const target=new URL(req.url);target.pathname='/account';
  return finish(await env.ASSETS.fetch(new Request(target.toString(),req)));
 }
 if(p.startsWith('/api/customer/account/')){if(p!=='/api/customer/account/config'){const schemaReq=new Request(new URL('/api/d1',req.url).toString(),{method:'GET',headers:{Accept:'application/json'}});const schemaRes=await legacyWorker.fetch(schemaReq,env,ctx);if(!schemaRes.ok)return finish(schemaRes)}return finish(await customerAccount.fetch(req,env));}
