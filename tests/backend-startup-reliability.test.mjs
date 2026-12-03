@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const worker = await readFile(new URL('../worker.mjs', import.meta.url), 'utf8');
+const client = await readFile(new URL('../d1-client.js', import.meta.url), 'utf8');
+const store = await readFile(new URL('../store.js', import.meta.url), 'utf8');
+const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+
+test('public storefront table reads bypass full schema bootstrap on cold isolates', () => {
+  assert.ok(worker.includes('const publicTableRead=p.type==="table"&&String(p.action||"select")==="select"&&PUBLIC_TABLES.has'));
+  assert.ok(worker.includes('if(!publicTableRead)await ensureSchema(env)'));
+});
+
+test('health endpoint checks a real D1 query, not only the binding object', () => {
+  assert.ok(worker.includes('if(p==="/api/health"){try{await q(env,"SELECT 1 AS ok")'));
+  assert.ok(worker.includes('D1 health check failed'));
+});
+
+test('storefront backend request is bounded and does not automatically issue duplicate retry', () => {
+  assert.ok(client.includes('retryable?15000:20000'));
+  assert.ok(!client.includes('const max=retryable?2:1'));
+  assert.ok(!client.includes('350);continue'));
+});
+
+test('homepage starts the catalogue boot once and offers explicit retry on failure', () => {
+  assert.ok(store.includes('document.addEventListener(\n  "DOMContentLoaded"'));
+  assert.equal((store.match(/\n\s*load\(\);/g) || []).length, 1);
+  assert.ok(store.includes('id="gzRetryProducts"'));
+});
+
+test('homepage cache key points at the single-attempt D1 client', () => {
+  assert.ok(index.includes('d1-client.js?v=20261203-singleattempt2'));
+});
