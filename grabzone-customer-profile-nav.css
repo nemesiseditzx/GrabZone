@@ -1,4 +1,5 @@
 /* GrabZone customer profile + mobile dock */
+.header-actions{position:relative}
 .gz-header-cart{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
 .gz-cart-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#f47721;color:#fff;font-size:11px;font-weight:900}
 .gz-profile-trigger{position:relative;display:flex;align-items:center;gap:9px;min-height:42px;padding:5px 12px 5px 6px;border:1px solid #e5e5e5;border-radius:999px;background:#fff;color:#171717;font-size:12px;font-weight:800;white-space:nowrap}
@@ -32,6 +33,6 @@
  .gz-mobile-nav-item:active,.gz-mobile-nav-item:hover{color:#171717}
  .gz-mobile-nav-icon{position:relative;display:grid;place-items:center;width:28px;height:25px;font-size:22px;line-height:1;color:#222}
  .gz-mobile-nav-icon b{position:absolute;top:-5px;right:-9px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#f47721;color:#fff;font-size:9px;font-weight:900}
- .gz-mobile-profile-icon{font-size:20px}
+ .gz-mobile-profile-icon{font-size:20px}.gz-mobile-profile-icon img{width:25px;height:25px;border-radius:50%;object-fit:cover}
 }
 @media(prefers-reduced-motion:reduce){.gz-profile-menu{transition:none}}
