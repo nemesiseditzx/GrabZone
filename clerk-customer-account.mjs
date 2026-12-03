@@ -12,6 +12,8 @@ const bearer=(req)=>{const h=req.headers.get('Authorization')||'';if(/^Bearer\s+
 const allowedParties=(env)=>String(env.CLERK_AUTHORIZED_PARTIES||'https://grabzone.tech,https://www.grabzone.tech').split(',').map(x=>x.trim().replace(/\/$/,'')).filter(Boolean);
 let jwksCache={expires:0,keys:[],source:''};
 const userCache=new Map();
+const accountResolutionCache=new Map();
+const ACCOUNT_RESOLUTION_CACHE_MS=12000;
 const schemaCache=new WeakMap();
 class CustomerError extends Error{constructor(message,status=400){super(message);this.status=status}}
 export async function verifyClerkSession(req,env){
@@ -120,6 +122,7 @@ async function matchLegacyRewards(profile,env){
 }
 async function resolveAccount(req,env,payload){
  await ensureCustomerSchema(env);
+ const cached=accountResolutionCache.get(payload.sub);if(cached&&cached.until>Date.now())return cached.value;accountResolutionCache.delete(payload.sub);
  const profile=await clerkProfile(payload.sub,env),db=env.DB;
  const current=await one(db,'SELECT * FROM customer_accounts WHERE clerk_user_id=?',[payload.sub]);
  let member=await matchLegacyRewards(profile,env);if(!member&&current?.rewards_member_id)member=await one(db,'SELECT id,phone,email,status,tier_override FROM rewards_members WHERE id=? LIMIT 1',[current.rewards_member_id]);if(!member)member=await provisionRewardsMember(profile,env);
@@ -138,7 +141,8 @@ async function resolveAccount(req,env,payload){
  if(profile.email_verified&&profile.email)await db.prepare('UPDATE orders SET clerk_user_id=? WHERE clerk_user_id IS NULL AND lower(email)=?').bind(payload.sub,profile.email).run();
  if(profile.phone_verified&&profile.phone)await db.prepare('UPDATE orders SET clerk_user_id=? WHERE clerk_user_id IS NULL AND phone=?').bind(payload.sub,profile.phone).run();
  const account=await one(db,'SELECT * FROM customer_accounts WHERE clerk_user_id=?',[payload.sub]);
- return{profile,account};
+ const value={profile,account};accountResolutionCache.set(payload.sub,{value,until:Date.now()+ACCOUNT_RESOLUTION_CACHE_MS});if(accountResolutionCache.size>500)accountResolutionCache.delete(accountResolutionCache.keys().next().value);
+ return value;
 }
 async function wallet(env,account){
  const phone=legacyPhone(account?.rewards_phone||'');
