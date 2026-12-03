@@ -9,7 +9,7 @@ test('customer account routes and CORS preflight are wired in the stable Worker'
   assert.ok(stable.includes("import customerAccount from './clerk-customer-account.mjs'"));
   assert.ok(stable.includes("if(p.startsWith('/api/customer/account/'))"));
   assert.ok(stable.includes("if(req.method==='OPTIONS')return gzPreflight(req,env)"));
-  assert.ok(stable.includes("new URL('/customer-account',req.url)"));
+  assert.ok(stable.includes("target.pathname='/customer-account'"));
   assert.ok(stable.includes("status:302"));
   const config = await read('wrangler.jsonc');
   assert.ok(!config.includes('"/customer-account"'));
