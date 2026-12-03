@@ -967,7 +967,8 @@ function renderProducts() {
     String(activeCategory || "All")
       .trim()
       .toLowerCase();
-  const filterKey = query + "\\u0000" + selectedCategory;
+  const sortMode = document.getElementById("gzProductSort")?.value || "relevance";
+  const filterKey = query + "\\u0000" + selectedCategory + "\\u0000" + sortMode;
   if (filterKey !== lastProductFilterKey) { activeProductPage = 1; lastProductFilterKey = filterKey; }
 
   /*
@@ -1099,6 +1100,15 @@ function renderProducts() {
       (searchableText.includes(query) || gzBanglaMatch(searchableText) || gzFuzzyMatch(searchableText))
     );
   });
+
+  /* Keep default relevance order; apply only explicitly requested deterministic sorts. */
+  if (sortMode === "price-low") {
+    filtered.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+  } else if (sortMode === "price-high") {
+    filtered.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+  } else if (sortMode === "name") {
+    filtered.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" }));
+  }
 
   const pageSize = 20;
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
