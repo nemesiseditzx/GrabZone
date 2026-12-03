@@ -77,3 +77,11 @@
  .gz-account-mobile-dock a[aria-current="page"] .gz-account-dock-icon{color:#f47721!important}
  body:has(.gz-account-mobile-dock){padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
 }
+
+/* In-place mobile account panel: keep the parent storefront and bottom dock visible. */
+.gz-profile-panel{position:fixed!important;inset:0 0 calc(64px + env(safe-area-inset-bottom))!important;z-index:99999!important;display:flex!important;flex-direction:column!important;min-width:0!important;background:#fff!important;box-shadow:0 12px 45px rgba(0,0,0,.12)!important}
+.gz-profile-panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;flex:0 0 54px!important;min-height:54px!important;padding:0 16px!important;border-bottom:1px solid #e8e8e8!important;background:#fff!important;color:#171717!important}
+.gz-profile-panel-head strong{font-size:16px!important;font-weight:850!important}
+.gz-profile-panel-head button{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;border:0!important;border-radius:50%!important;background:#f3f3f3!important;color:#171717!important;font-size:27px!important;line-height:1!important}
+.gz-profile-panel iframe{display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;min-height:0!important;border:0!important;background:#fff!important}
+body.gz-profile-panel-open{overflow:hidden!important}
