@@ -2,6 +2,7 @@ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:
 const b64url=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 const decodePart=s=>JSON.parse(new TextDecoder().decode(b64url(s)));
 const clean=(v,n=160)=>String(v??'').trim().slice(0,n);
+const normalizePhone=v=>{let d=String(v||'').replace(/\\D/g,'');if(d.startsWith('00880'))d=d.slice(2);if(d.startsWith('8801')&&d.length===13)d=d.slice(3);if(d.length===10&&d.startsWith('1'))d='0'+d;return d;};
 let jwksCache=null,jwksAt=0;
 async function getJwks(issuer){
   if(jwksCache&&Date.now()-jwksAt<5*60*1000)return jwksCache;
@@ -75,21 +76,75 @@ async function syncCustomer(env,user){
   return {email:p.email,email_verified:p.emailVerified,phone:p.phone,phone_verified:p.phoneVerified,first_name:clean(user.first_name),last_name:clean(user.last_name),image_url:clean(user.image_url,1000),role,dashboard};
 }
 async function accountData(env,profile){
+  const email=profile.email_verified?String(profile.email||'').trim():'';
+  const phone=profile.phone_verified?normalizePhone(profile.phone):'';
+  let rewardsMember=null,points=null;
+  if(email||phone){
+    try{
+      const rewards=(await env.DB.prepare(`SELECT m.id,m.member_id,m.name,m.phone,m.email,m.status,m.tier_override,m.created_at
+        FROM rewards_members m WHERE (?<>'' AND lower(m.email)=lower(?)) OR (?<>'' AND replace(replace(replace(replace(m.phone,'+',''),' ',''),'-',''),'(', '')=?)
+        ORDER BY CASE WHEN ?<>'' AND lower(m.email)=lower(?) THEN 0 ELSE 1 END LIMIT 1`).bind(email,email,phone,phone,email,email).all()).results?.[0];
+      if(rewards)rewardsMember=rewards;
+    }catch{}
+  }
+  const pointsPhone=normalizePhone(rewardsMember?.phone||profile.phone);
+  if((profile.phone_verified&&phone)||rewardsMember){
+    try{
+      const row=(await env.DB.prepare('SELECT points,total_earned,total_redeemed FROM customer_points WHERE phone=? LIMIT 1').bind(pointsPhone).all()).results?.[0];
+      points=row?{points:Number(row.points||0),total_earned:Number(row.total_earned||0),total_redeemed:Number(row.total_redeemed||0)}:{points:0,total_earned:0,total_redeemed:0};
+    }catch{}
+  }
   let orders=[];
-  if(profile.email_verified||profile.phone_verified){
-    const email=profile.email_verified?profile.email:'',phone=profile.phone_verified?profile.phone:'';
+  if(email||phone||rewardsMember){
+    const linkedPhone=phone||normalizePhone(rewardsMember?.phone);
     orders=(await env.DB.prepare(`SELECT order_number,status,total,created_at,public_tracking_id
-      FROM orders WHERE (?<>'' AND lower(email)=lower(?)) OR (?<>'' AND phone=?)
-      ORDER BY created_at DESC LIMIT 50`).bind(email,email,phone,phone).all()).results||[];
+      FROM orders WHERE (?<>'' AND lower(email)=lower(?)) OR (?<>'' AND replace(replace(replace(replace(phone,'+',''),' ',''),'-',''),'(', '')=?)
+      ORDER BY created_at DESC LIMIT 50`).bind(email,email,linkedPhone,linkedPhone).all()).results||[];
   }
-  let points=null;
-  if(profile.phone_verified&&profile.phone){
-    try{const row=(await env.DB.prepare('SELECT points,total_earned,total_redeemed FROM customer_points WHERE phone=? LIMIT 1').bind(profile.phone).all()).results?.[0];points=row?{points:Number(row.points||0),total_earned:Number(row.total_earned||0),total_redeemed:Number(row.total_redeemed||0)}:{points:0,total_earned:0,total_redeemed:0}}catch{}
-  }
-  return {profile,orders,points};
+  return {profile,rewards_member:rewardsMember,orders,points};
 }
-export default {fetch:async(req,env)=>{
+async function adminMembers(req,env,adminSession){
+  if(!adminSession)return json({error:'Unauthorized.'},401);
+  if(req.method!=='GET')return json({error:'Method not allowed'},405);
+  if(!env.DB||!env.CLERK_SECRET_KEY)return json({error:'Customer directory is not configured.'},503);
+  try{
+    const url=new URL(req.url),userId=clean(url.searchParams.get('user_id'),160);
+    if(userId){
+      const user=await clerkUser(env,userId),p=verifiedPrimary(user);
+      const profile={clerk_user_id:user.id,email:p.email,email_verified:p.emailVerified,phone:p.phone,phone_verified:p.phoneVerified,first_name:clean(user.first_name),last_name:clean(user.last_name),image_url:clean(user.image_url,1000),created_at:new Date(Number(user.created_at||Date.now())).toISOString()};
+      const data=await accountData(env,profile);
+      return json({ok:true,customer:{...data}});
+    }
+    let offset=0,total=Infinity,users=[];
+    while(offset<total&&offset<5000){
+      const r=await fetch('https://api.clerk.com/v1/users?limit=500&offset='+offset+'&order_by=-created_at',{headers:{Authorization:'Bearer '+env.CLERK_SECRET_KEY,Accept:'application/json'},cache:'no-store'});
+      if(!r.ok)throw new Error('Clerk customer directory lookup failed');
+      const page=await r.json(),batch=Array.isArray(page)?page:(page.data||[]);
+      total=Array.isArray(page)?batch.length:Number(page.total_count||batch.length);
+      users.push(...batch);offset+=batch.length;if(!batch.length)break;
+    }
+    const rewards=(await env.DB.prepare(`SELECT m.id,m.member_id,m.name,m.phone,m.email,m.status,m.tier_override,m.created_at,
+      COALESCE(p.points,0) points,COALESCE(p.total_earned,0) total_earned,COALESCE(p.total_redeemed,0) total_redeemed
+      FROM rewards_members m LEFT JOIN customer_points p ON p.phone=m.phone ORDER BY m.created_at DESC`).all()).results||[];
+    const used=new Set();
+    const customers=users.map(user=>{
+      const p=verifiedPrimary(user),phone=normalizePhone(p.phone),email=p.email.toLowerCase();
+      let reward=null;
+      if(p.phoneVerified&&phone)reward=rewards.find(m=>!used.has(m.id)&&normalizePhone(m.phone)===phone)||null;
+      if(!reward&&p.emailVerified&&email)reward=rewards.find(m=>!used.has(m.id)&&String(m.email||'').toLowerCase()===email)||null;
+      if(reward)used.add(reward.id);
+      return {clerk_user_id:user.id,name:[clean(user.first_name),clean(user.last_name)].filter(Boolean).join(' ')||p.email||'GrabZone Customer',
+        email:p.email,email_verified:p.emailVerified,phone:p.phone,phone_verified:p.phoneVerified,image_url:clean(user.image_url,1000),
+        created_at:new Date(Number(user.created_at||Date.now())).toISOString(),rewards_member:reward,
+        points:Number(reward?.points||0),total_earned:Number(reward?.total_earned||0),total_redeemed:Number(reward?.total_redeemed||0),
+        rewards_linked:!!reward,account_type:'Clerk account'};
+    });
+    return json({ok:true,total:customers.length,customers});
+  }catch(err){console.error('Admin customer directory failed',err);return json({error:'Customer directory could not be loaded.'},502)}
+}
+export default {fetch:async(req,env,adminSession=null)=>{
   const path=new URL(req.url).pathname;
+  if(path==='/api/admin/grabzone-members')return adminMembers(req,env,adminSession);
   if(path!=='/api/customer/account')return null;
   if(!['GET','PATCH'].includes(req.method))return json({error:'Method not allowed'},405);
   if(!env.DB||!env.CLERK_SECRET_KEY||!env.CLERK_ISSUER)return json({error:'Customer authentication is not configured.'},503);
