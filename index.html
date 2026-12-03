@@ -1024,6 +1024,16 @@
             autocomplete="off"
           >
 
+          <label class="gz-sort-control">
+            <span class="sr-only">Sort products</span>
+            <select id="gzProductSort" aria-label="Sort products" onchange="renderProducts()">
+              <option value="relevance">Relevance</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+              <option value="name">Name: A to Z</option>
+            </select>
+          </label>
+
           <div
             id="categories"
             class="chips"
