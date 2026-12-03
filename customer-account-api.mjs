@@ -126,7 +126,12 @@ async function adminMembers(req,env,adminSession){
     const rewards=(await env.DB.prepare(`SELECT m.id,m.member_id,m.name,m.phone,m.email,m.status,m.tier_override,m.created_at,
       COALESCE(p.points,0) points,COALESCE(p.total_earned,0) total_earned,COALESCE(p.total_redeemed,0) total_redeemed
       FROM rewards_members m LEFT JOIN customer_points p ON p.phone=m.phone ORDER BY m.created_at DESC`).all()).results||[];
-    const pointRows=(await env.DB.prepare('SELECT phone,points,total_earned,total_redeemed FROM customer_points').all()).results||[];
+    const phones=[...new Set(users.filter(user=>verifiedPrimary(user).phoneVerified).map(user=>normalizePhone(verifiedPrimary(user).phone)).filter(Boolean))];
+    const pointRows=[];
+    for(let i=0;i<phones.length;i+=90){
+      const chunk=phones.slice(i,i+90),marks=chunk.map(()=>'?').join(',');
+      pointRows.push(...((await env.DB.prepare(`SELECT phone,points,total_earned,total_redeemed FROM customer_points WHERE phone IN (${marks})`).bind(...chunk).all()).results||[]));
+    }
     const used=new Set();
     const customers=users.map(user=>{
       const p=verifiedPrimary(user),phone=normalizePhone(p.phone),email=p.email.toLowerCase();
