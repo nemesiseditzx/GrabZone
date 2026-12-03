@@ -54,7 +54,7 @@ test('storefront script parses and marketplace catalogue is the homepage primary
   assert.ok(store.includes('/api/marketplace/products?limit=500'));
   assert.ok(store.includes('async function renderDetail()'));
   assert.ok(store.includes('/api/marketplace/products?ids='));
-  assert.ok(store.includes('if (sb) await loadSettings();'));
+  assert.ok(store.includes('const settingsPromise = sb ? loadSettings()'));
   assert.ok(store.includes('if (document.getElementById("products")) await loadProducts();'));
   assert.match(store, /let images = null;\n\s+if \(sb\)/);
   assert.ok(!store.includes('productLoadError = null;\\\\nlet productLoadPromise'));
