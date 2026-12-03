@@ -1,0 +1,112 @@
+const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
+const b64url=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const decodePart=s=>JSON.parse(new TextDecoder().decode(b64url(s)));
+const clean=(v,n=160)=>String(v??'').trim().slice(0,n);
+let jwksCache=null,jwksAt=0;
+async function getJwks(issuer){
+  if(jwksCache&&Date.now()-jwksAt<5*60*1000)return jwksCache;
+  const r=await fetch(issuer+'/.well-known/jwks.json',{headers:{Accept:'application/json'},cf:{cacheTtl:300,cacheEverything:true}});
+  if(!r.ok)throw new Error('Clerk JWKS unavailable');
+  const data=await r.json();
+  if(!Array.isArray(data.keys))throw new Error('Invalid Clerk JWKS');
+  jwksCache=data.keys;jwksAt=Date.now();return jwksCache;
+}
+async function verifyClerkToken(req,env){
+  const auth=req.headers.get('Authorization')||'';
+  const token=/^Bearer\s+(.+)$/i.exec(auth)?.[1]?.trim();
+  if(!token)return null;
+  const issuer=String(env.CLERK_ISSUER||'').trim().replace(/\/$/,'');
+  if(!issuer||!env.CLERK_SECRET_KEY)return null;
+  const parts=token.split('.');
+  if(parts.length!==3)return null;
+  try{
+    const head=decodePart(parts[0]),claims=decodePart(parts[1]);
+    if(head.alg!=='RS256'||!head.kid||!claims.sub)return null;
+    if(String(claims.iss||'').replace(/\/$/,'')!==issuer)return null;
+    const now=Math.floor(Date.now()/1000);
+    if(!Number.isFinite(Number(claims.exp))||Number(claims.exp)<=now)return null;
+    if(claims.nbf&&Number(claims.nbf)>now+30)return null;
+    const allowed=String(env.CLERK_AUTHORIZED_PARTIES||'').split(',').map(x=>x.trim()).filter(Boolean);
+    if(claims.azp&&allowed.length&&!allowed.includes(String(claims.azp)))return null;
+    const keys=await getJwks(issuer),jwk=keys.find(k=>k.kid===head.kid&&k.kty==='RSA');
+    if(!jwk)return null;
+    const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+    const valid=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,b64url(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]));
+    return valid?claims:null;
+  }catch{return null}
+}
+async function clerkUser(env,id){
+  const r=await fetch('https://api.clerk.com/v1/users/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+env.CLERK_SECRET_KEY,Accept:'application/json'},cache:'no-store'});
+  if(!r.ok)throw new Error('Clerk user lookup failed');
+  return r.json();
+}
+function verifiedPrimary(user){
+  const email=user.email_addresses?.find(x=>x.id===user.primary_email_address_id)||null;
+  const phone=user.phone_numbers?.find(x=>x.id===user.primary_phone_number_id)||null;
+  return {
+    email:email?.email_address||'',
+    emailVerified:email?.verification?.status==='verified',
+    phone:phone?.phone_number||'',
+    phoneVerified:phone?.verification?.status==='verified'
+  };
+}
+async function syncCustomer(env,user){
+  const p=verifiedPrimary(user),email=p.emailVerified?p.email:'',phone=p.phoneVerified?p.phone:'';
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_accounts(
+    clerk_user_id TEXT PRIMARY KEY,email TEXT,phone TEXT,first_name TEXT,last_name TEXT,image_url TEXT,
+    created_at TEXT NOT NULL,updated_at TEXT NOT NULL
+  )`).run();
+  const now=new Date().toISOString();
+  await env.DB.prepare(`INSERT INTO customer_accounts(clerk_user_id,email,phone,first_name,last_name,image_url,created_at,updated_at)
+    VALUES(?,?,?,?,?,?,?,?)
+    ON CONFLICT(clerk_user_id) DO UPDATE SET email=excluded.email,phone=excluded.phone,first_name=excluded.first_name,last_name=excluded.last_name,image_url=excluded.image_url,updated_at=excluded.updated_at`)
+    .bind(user.id,email,phone,clean(user.first_name),clean(user.last_name),clean(user.image_url,1000),now,now).run();
+  let role='customer',dashboard='/account.html';
+  if(email){
+    try{
+      const v=(await env.DB.prepare(`SELECT vu.id,v.status vendor_status,vu.status user_status FROM vendor_users vu JOIN vendors v ON v.id=vu.vendor_id WHERE lower(vu.email)=lower(?) LIMIT 1`).bind(email).all()).results?.[0];
+      if(v&&String(v.vendor_status).toLowerCase()==='active'&&String(v.user_status).toLowerCase()==='active'){role='vendor';dashboard='/vendor-login.html'}
+    }catch{}
+    try{
+      const a=(await env.DB.prepare('SELECT id FROM admin_users WHERE lower(email)=lower(?) LIMIT 1').bind(email).all()).results?.[0];
+      if(a){role='admin';dashboard='/admin.html'}
+    }catch{}
+  }
+  return {email:p.email,email_verified:p.emailVerified,phone:p.phone,phone_verified:p.phoneVerified,first_name:clean(user.first_name),last_name:clean(user.last_name),image_url:clean(user.image_url,1000),role,dashboard};
+}
+async function accountData(env,profile){
+  let orders=[];
+  if(profile.email_verified||profile.phone_verified){
+    const email=profile.email_verified?profile.email:'',phone=profile.phone_verified?profile.phone:'';
+    orders=(await env.DB.prepare(`SELECT order_number,status,total,created_at,public_tracking_id
+      FROM orders WHERE (?<>'' AND lower(email)=lower(?)) OR (?<>'' AND phone=?)
+      ORDER BY created_at DESC LIMIT 50`).bind(email,email,phone,phone).all()).results||[];
+  }
+  let points=null;
+  if(profile.phone_verified&&profile.phone){
+    try{const row=(await env.DB.prepare('SELECT points,total_earned,total_redeemed FROM customer_points WHERE phone=? LIMIT 1').bind(profile.phone).all()).results?.[0];points=row?{points:Number(row.points||0),total_earned:Number(row.total_earned||0),total_redeemed:Number(row.total_redeemed||0)}:{points:0,total_earned:0,total_redeemed:0}}catch{}
+  }
+  return {profile,orders,points};
+}
+export default {fetch:async(req,env)=>{
+  const path=new URL(req.url).pathname;
+  if(path!=='/api/customer/account')return null;
+  if(!['GET','PATCH'].includes(req.method))return json({error:'Method not allowed'},405);
+  if(!env.DB||!env.CLERK_SECRET_KEY||!env.CLERK_ISSUER)return json({error:'Customer authentication is not configured.'},503);
+  const claims=await verifyClerkToken(req,env);
+  if(!claims)return json({error:'Your session is invalid or expired. Please sign in again.'},401);
+  try{
+    let user=await clerkUser(env,claims.sub);
+    if(req.method==='PATCH'){
+      const body=await req.json().catch(()=>({}));
+      const first_name=clean(body.first_name,80),last_name=clean(body.last_name,80);
+      if(!first_name)return json({error:'First name is required.'},400);
+      const r=await fetch('https://api.clerk.com/v1/users/'+encodeURIComponent(claims.sub),{method:'PATCH',headers:{Authorization:'Bearer '+env.CLERK_SECRET_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({first_name,last_name})});
+      if(!r.ok)return json({error:'Profile could not be updated. Please try again.'},502);
+      user=await r.json();
+    }
+    const profile=await syncCustomer(env,user);
+    const data=await accountData(env,profile);
+    return json({ok:true,...data});
+  }catch(err){console.error('Customer account API failed',err);return json({error:'Account information could not be loaded.'},500)}
+}};
