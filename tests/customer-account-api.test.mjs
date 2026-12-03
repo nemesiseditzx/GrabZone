@@ -26,3 +26,18 @@ test('rejects malformed bearer tokens before database access',async()=>{
   });
   assert.equal(response.status,401);
 });
+
+test('protects the GrabZone Members directory with an admin session',async()=>{
+  const response=await customerAccount.fetch(request('/api/admin/grabzone-members'),{DB:{}},null);
+  assert.equal(response.status,401);
+});
+
+test('rejects unsupported customer directory methods for admins',async()=>{
+  const response=await customerAccount.fetch(request('/api/admin/grabzone-members','POST'),{DB:{}},{id:'admin-1'});
+  assert.equal(response.status,405);
+});
+
+test('reports missing Clerk directory configuration to authenticated admins',async()=>{
+  const response=await customerAccount.fetch(request('/api/admin/grabzone-members'),{DB:{}},{id:'admin-1'});
+  assert.equal(response.status,503);
+});
