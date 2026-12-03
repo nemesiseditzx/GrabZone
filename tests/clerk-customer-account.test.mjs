@@ -9,10 +9,13 @@ test('customer account routes and CORS preflight are wired in the stable Worker'
   assert.ok(stable.includes("import customerAccount from './clerk-customer-account.mjs'"));
   assert.ok(stable.includes("if(p.startsWith('/api/customer/account/'))"));
   assert.ok(stable.includes("if(req.method==='OPTIONS')return gzPreflight(req,env)"));
-  assert.ok(stable.includes("target.pathname='/customer-account'"));
-  assert.ok(stable.includes("status:302"));
+  assert.ok(!stable.includes("target.pathname='/customer-account'"));
+  assert.ok(stable.includes("served directly by Cloudflare Assets"));
   const config = await read('wrangler.jsonc');
-  assert.ok(!config.includes('"/customer-account"'));
+  const routes = config.match(/"run_worker_first"\\s*:\s*\\[([\\s\\S]*?)\\]/)?.[1] || '';
+  assert.ok(!routes.includes('"/account"'));
+  assert.ok(!routes.includes('"/account/"'));
+  assert.ok(config.includes('serve account.html directly at /account'));
 });
 
 test('Clerk session verification validates RS256, issuer, expiry, and authorized party', async () => {
