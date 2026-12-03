@@ -2,7 +2,7 @@ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:
 const b64url=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 const decodePart=s=>JSON.parse(new TextDecoder().decode(b64url(s)));
 const clean=(v,n=160)=>String(v??'').trim().slice(0,n);
-const normalizePhone=v=>{let d=String(v||'').replace(/\\D/g,'');if(d.startsWith('00880'))d=d.slice(2);if(d.startsWith('8801')&&d.length===13)d=d.slice(3);if(d.length===10&&d.startsWith('1'))d='0'+d;return d;};
+const normalizePhone=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00880'))d=d.slice(2);if(d.startsWith('8801')&&d.length===13)d=d.slice(3);if(d.length===10&&d.startsWith('1'))d='0'+d;return d;};
 let jwksCache=null,jwksAt=0;
 async function getJwks(issuer){
   if(jwksCache&&Date.now()-jwksAt<5*60*1000)return jwksCache;
@@ -82,7 +82,7 @@ async function accountData(env,profile){
   if(email||phone){
     try{
       const rewards=(await env.DB.prepare(`SELECT m.id,m.member_id,m.name,m.phone,m.email,m.status,m.tier_override,m.created_at
-        FROM rewards_members m WHERE (?<>'' AND lower(m.email)=lower(?)) OR (?<>'' AND replace(replace(replace(replace(m.phone,'+',''),' ',''),'-',''),'(', '')=?)
+        FROM rewards_members m WHERE (?<>'' AND lower(m.email)=lower(?)) OR (?<>'' AND m.phone=?)
         ORDER BY CASE WHEN ?<>'' AND lower(m.email)=lower(?) THEN 0 ELSE 1 END LIMIT 1`).bind(email,email,phone,phone,email,email).all()).results?.[0];
       if(rewards)rewardsMember=rewards;
     }catch{}
@@ -98,7 +98,7 @@ async function accountData(env,profile){
   if(email||phone||rewardsMember){
     const linkedPhone=phone||normalizePhone(rewardsMember?.phone);
     orders=(await env.DB.prepare(`SELECT order_number,status,total,created_at,public_tracking_id
-      FROM orders WHERE (?<>'' AND lower(email)=lower(?)) OR (?<>'' AND replace(replace(replace(replace(phone,'+',''),' ',''),'-',''),'(', '')=?)
+      FROM orders WHERE (?<>'' AND lower(email)=lower(?)) OR (?<>'' AND phone=?)
       ORDER BY created_at DESC LIMIT 50`).bind(email,email,linkedPhone,linkedPhone).all()).results||[];
   }
   return {profile,rewards_member:rewardsMember,orders,points};
