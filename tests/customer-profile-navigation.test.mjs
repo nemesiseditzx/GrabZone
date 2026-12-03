@@ -113,9 +113,12 @@ test('customer D1 client uses a single bounded read request', () => {
   assert.doesNotMatch(client, /\[408,425,429,500,502,503,504\]/);
 });
 
-test('storefront catalogue startup waits briefly for D1 and prevents concurrent duplicate loads', () => {
+test('storefront catalogue uses marketplace API first and bounded legacy fallback without duplicate loads', () => {
   assert.match(store, /let productLoadPromise = null/);
   assert.match(store, /if \(productLoadPromise\) return productLoadPromise/);
-  assert.match(store, /bounded startup wait/);
-  assert.match(store, /could not connect\. Check your connection and retry/);
+  assert.match(store, /\/api\/marketplace\/products\?limit=500/);
+  assert.match(store, /Marketplace catalogue unavailable; trying the legacy public catalogue/);
+  assert.match(store, /for \(let i = 0; i < 20 && !sb; i\+\+\)/);
+  assert.match(store, /if \(sb\) await loadSettings\(\)/);
+  assert.doesNotMatch(store, /if \(!sb\) \{[\s\S]{0,220}return;[\s\S]{0,100}await loadProducts\(\)/);
 });
