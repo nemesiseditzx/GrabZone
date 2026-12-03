@@ -141,10 +141,13 @@ async function resolveAccount(req,env,payload){
  return{profile,account};
 }
 async function wallet(env,account){
- const phone=legacyPhone(account?.rewards_phone||'');if(!phone)return{linked:false,points:0,total_earned:0,total_redeemed:0,tier:'Member',cashback_percent:0,history:[]};
+ const phone=legacyPhone(account?.rewards_phone||'');
+ const tiers=await q(env.DB,'SELECT tier,min_points,cashback_percent,discount_percent,benefits FROM membership_tiers ORDER BY min_points ASC');
+ const tierList=tiers.map(t=>({tier:t.tier,min_points:Number(t.min_points||0),cashback_percent:Number(t.cashback_percent??t.discount_percent??0),benefits:String(t.benefits||'')}));
+ if(!phone)return{linked:false,points:0,total_earned:0,total_redeemed:0,tier:'Member',cashback_percent:0,qualifying_points:0,next_tier:tierList[1]?.tier||'Member',points_to_next:tierList[1]?.min_points||0,tiers:tierList,history:[],vouchers:[],referrals:[]};
  const pointsRow=await one(env.DB,'SELECT points,total_earned,total_redeemed,updated_at FROM customer_points WHERE phone=?',[phone]);const points=pointsRow||{points:0,total_earned:0,total_redeemed:0};
  const member=account.rewards_member_id?await one(env.DB,'SELECT id,phone,status,tier_override FROM rewards_members WHERE id=?',[account.rewards_member_id]):await one(env.DB,'SELECT id,phone,status,tier_override FROM rewards_members WHERE phone=?',[phone]);
- const tiers=await q(env.DB,'SELECT tier,min_points,cashback_percent,discount_percent FROM membership_tiers ORDER BY min_points ASC');
+
  const cutoff=new Date(Date.now()-365*24*60*60*1000).toISOString();
  const earnedRow=await one(env.DB,'SELECT COALESCE(SUM(qualifying_points),0) earned FROM grabpoints_ledger WHERE phone=? AND created_at>=?',[phone,cutoff]);
  const earned=Math.max(0,Number(earnedRow?.earned||0));
@@ -156,7 +159,7 @@ async function wallet(env,account){
  const vouchers=member?await q(env.DB,'SELECT code,points_redeemed,value,status,expires_at,used_at,used_order_id,created_at FROM rewards_vouchers WHERE member_id=? ORDER BY created_at DESC LIMIT 30',[member.id]):[];
  const referralCode=member?(await one(env.DB,'SELECT code FROM member_referral_codes WHERE member_id=? LIMIT 1',[member.id]))?.code||null:null;
  const referrals=member?await q(env.DB,'SELECT status,created_at,qualified_at,rewarded_at,reward_points FROM member_referrals WHERE referrer_member_id=? ORDER BY created_at DESC LIMIT 50',[member.id]):[];
- return{linked:!!(pointsRow||member),can_redeem:!!member&&String(member.status||'Active').toLowerCase()==='active',points:Number(points.points||0),total_earned:Number(points.total_earned||0),total_redeemed:Number(points.total_redeemed||0),qualifying_points:earned,tier:current.tier||'Member',tier_override:member?.tier_override||null,cashback_percent:Number(current.cashback_percent??current.discount_percent??0),next_tier:next?.tier||current.tier||'Member',points_to_next:next?Math.max(0,Number(next.min_points)-earned):0,history,vouchers,referral_code:referralCode,referrals};
+ return{linked:!!(pointsRow||member),can_redeem:!!member&&String(member.status||'Active').toLowerCase()==='active',points:Number(points.points||0),total_earned:Number(points.total_earned||0),total_redeemed:Number(points.total_redeemed||0),qualifying_points:earned,tier:current.tier||'Member',tier_override:member?.tier_override||null,cashback_percent:Number(current.cashback_percent??current.discount_percent??0),next_tier:next?.tier||current.tier||'Member',points_to_next:next?Math.max(0,Number(next.min_points)-earned):0,tiers:tierList,history,vouchers,referral_code:referralCode,referrals};
 }
 async function ordersList(env,sub,page=1){
  const limit=20,offset=(page-1)*limit;
