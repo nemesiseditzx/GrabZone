@@ -111,7 +111,46 @@ async function accountData(env,profile){
       FROM orders WHERE (?<>'' AND lower(email)=lower(?)) OR (?<>'' AND phone=?)
       ORDER BY created_at DESC LIMIT 50`).bind(email,email,linkedPhone,linkedPhone).all()).results||[];
   }
-  return {profile,rewards_member:rewardsMember,orders,points};
+  const rewardsPhone=normalizePhone(rewardsMember?.phone||profile.phone);
+  let history=[],vouchers=[],tiers=[],tierEarned=0;
+  if(rewardsPhone){
+    try{
+      history=(await env.DB.prepare(`SELECT points,type,reference,reason,qualifying_points,created_at
+        FROM grabpoints_ledger WHERE phone=? ORDER BY created_at DESC LIMIT 100`).bind(rewardsPhone).all()).results||[];
+    }catch{}
+    try{
+      vouchers=(await env.DB.prepare(`SELECT code,points_redeemed,value,status,expires_at,used_at,created_at
+        FROM rewards_vouchers WHERE phone=? ORDER BY created_at DESC LIMIT 30`).bind(rewardsPhone).all()).results||[];
+    }catch{}
+    try{
+      tierEarned=Number((await env.DB.prepare(`SELECT COALESCE(SUM(qualifying_points),0) total
+        FROM grabpoints_ledger WHERE phone=? AND created_at>=datetime('now','-12 months')`).bind(rewardsPhone).all()).results?.[0]?.total||0);
+    }catch{}
+  }
+  try{
+    tiers=(await env.DB.prepare('SELECT tier,min_points,cashback_percent,discount_percent,benefits FROM membership_tiers ORDER BY min_points ASC').all()).results||[];
+  }catch{}
+  const tierOverride=String(rewardsMember?.tier_override||'').trim();
+  const eligible=tiers.filter(t=>Number(t.min_points||0)<=tierEarned);
+  const currentTier=tierOverride||eligible[eligible.length-1]?.tier||tiers[0]?.tier||'Member';
+  const currentTierRow=tiers.find(t=>String(t.tier).toLowerCase()===String(currentTier).toLowerCase())||tiers[0]||null;
+  const nextTier=tiers.find(t=>Number(t.min_points||0)>tierEarned)||null;
+  const rewards={
+    member_id:rewardsMember?.member_id||null,
+    status:rewardsMember?.status||null,
+    joined_at:rewardsMember?.created_at||null,
+    tier:currentTier,
+    tier_override:tierOverride||null,
+    tier_earned_12m:Math.max(0,tierEarned),
+    next_tier:nextTier?.tier||null,
+    next_tier_min_points:nextTier?Number(nextTier.min_points||0):null,
+    next_tier_remaining:nextTier?Math.max(0,Number(nextTier.min_points||0)-tierEarned):0,
+    cashback_percent:Number(currentTierRow?.cashback_percent??currentTierRow?.discount_percent??0),
+    benefits:currentTierRow?.benefits||'',
+    history,
+    vouchers
+  };
+  return {profile,rewards_member:rewardsMember,orders,points,rewards};
 }
 async function adminMembers(req,env,adminSession){
   if(!adminSession)return json({error:'Unauthorized.'},401);
