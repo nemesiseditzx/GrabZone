@@ -42,3 +42,11 @@ test('account receipt popup is responsive, accessible, and print-focused', () =>
   assert.match(accountHtml, /@media\(max-width:560px\)[\s\S]*?\.gz-ac-modal-panel/);
   assert.match(accountHtml, /@media print[\s\S]*?gz-ac-receipt/);
 });
+
+
+test('voucher list is compact initially and supports View all / Show fewer', () => {
+  assert.match(accountJs, /vouchers\.slice\(0,5\)/);
+  assert.match(accountJs, /data-vouchers-toggle/);
+  assert.match(accountJs, /View all '\+vouchers\.length\+' vouchers/);
+  assert.match(accountJs, /vouchersExpanded=!vouchersExpanded/);
+});
