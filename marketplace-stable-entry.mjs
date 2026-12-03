@@ -168,13 +168,8 @@ if((p==='/'||p==='/index.html')&&(req.method==='GET'||req.method==='HEAD')){
  try{return finish(await env.ASSETS.fetch(new Request(req.url,req)))}
  catch(err){console.error('Homepage asset fetch failed',err);return json({error:'Homepage asset could not be loaded.'},500)}
 }
-if(p==='/account'||p==='/account/'){
- // /account is Worker-first and its account.html asset canonicalizes back to
- // /account, causing a redirect loop. Redirect to a separate clean asset URL
- // that is intentionally not in run_worker_first.
- const target=new URL(req.url);target.pathname='/customer-account';
- return new Response(null,{status:302,headers:{Location:target.toString(),'Cache-Control':'no-store'}});
-}
+// /account is served directly by Cloudflare Assets from account.html.
+ // Do not redirect it to /customer-account: that path is not the shared buyer dashboard.
 if(p.startsWith('/api/customer/account/')){if(p!=='/api/customer/account/config'){const schemaReq=new Request(new URL('/api/d1',req.url).toString(),{method:'GET',headers:{Accept:'application/json'}});const schemaRes=await legacyWorker.fetch(schemaReq,env,ctx);if(!schemaRes.ok)return finish(schemaRes)}return finish(await customerAccount.fetch(req,env));}
 const cleanSurveyPath=async()=>{
  const m=/^\/feedback-surveys\/([^/]+)\/?$/i.exec(p);
