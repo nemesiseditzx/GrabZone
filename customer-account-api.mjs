@@ -2,6 +2,16 @@ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:
 const b64url=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 const decodePart=s=>JSON.parse(new TextDecoder().decode(b64url(s)));
 const clean=(v,n=160)=>String(v??'').trim().slice(0,n);
+function clerkIssuer(env){
+  const configured=String(env.CLERK_ISSUER||'').trim().replace(/\/$/,'');
+  if(configured)return configured;
+  const key=String(env.CLERK_PUBLISHABLE_KEY||'pk_test_cmFyZS1lbGVwaGFudC02NDY3LmNsZXJrLmFjY291bnRzLmRldiQ').trim(),encoded=key.split('_')[2];
+  if(!encoded)return '';
+  try{
+    const domain=atob(encoded.replace(/-/g,'+').replace(/_/g,'/')).replace(/\$+$/,'').trim();
+    return /^[a-z0-9.-]+$/i.test(domain)?'https://'+domain:'';
+  }catch{return ''}
+}
 const normalizePhone=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00880'))d=d.slice(2);if(d.startsWith('8801')&&d.length===13)d=d.slice(3);if(d.length===10&&d.startsWith('1'))d='0'+d;return d;};
 let jwksCache=null,jwksAt=0;
 async function getJwks(issuer){
@@ -16,7 +26,7 @@ async function verifyClerkToken(req,env){
   const auth=req.headers.get('Authorization')||'';
   const token=/^Bearer\s+(.+)$/i.exec(auth)?.[1]?.trim();
   if(!token)return null;
-  const issuer=String(env.CLERK_ISSUER||'').trim().replace(/\/$/,'');
+  const issuer=clerkIssuer(env);
   if(!issuer||!env.CLERK_SECRET_KEY)return null;
   const parts=token.split('.');
   if(parts.length!==3)return null;
@@ -158,7 +168,7 @@ export default {fetch:async(req,env,adminSession=null)=>{
   if(path==='/api/admin/grabzone-members')return adminMembers(req,env,adminSession);
   if(path!=='/api/customer/account')return null;
   if(!['GET','PATCH'].includes(req.method))return json({error:'Method not allowed'},405);
-  if(!env.DB||!env.CLERK_SECRET_KEY||!env.CLERK_ISSUER)return json({error:'Customer authentication is not configured.'},503);
+  if(!env.DB||!env.CLERK_SECRET_KEY||!clerkIssuer(env))return json({error:'Customer authentication is not configured. The Worker needs its Clerk backend secret key.'},503);
   const claims=await verifyClerkToken(req,env);
   if(!claims)return json({error:'Your session is invalid or expired. Please sign in again.'},401);
   try{

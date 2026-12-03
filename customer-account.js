@@ -58,25 +58,39 @@ function addHeaderAccount(clerk){
  if(!header)return;
  let slot=header.querySelector('.header-actions,.gh-header-actions,.mp-header-actions,.mp-actions');
  if(!slot){slot=document.createElement('div');slot.className='gz-account-header-slot';header.appendChild(slot)}
- if(!slot.querySelector('[data-gz-account-link]')){
-  const a=document.createElement('a');a.href='/account.html';a.dataset.gzAccountLink='1';a.className='gz-account-header-link';a.innerHTML='<span class="gz-account-avatar">♙</span><span class="gz-account-label">Sign in</span>';slot.appendChild(a);
+ let control=slot.querySelector('[data-gz-account-control]');
+ if(!control){
+  control=document.createElement('div');control.className='gz-account-control';control.dataset.gzAccountControl='1';
+  control.innerHTML='<a href="/account.html" data-gz-account-link="1" class="gz-account-header-link"><span class="gz-account-avatar">♙</span><span class="gz-account-label">Sign in</span></a><button type="button" class="gz-account-menu-toggle" aria-label="Open account menu" aria-expanded="false" data-gz-account-menu-toggle>⌄</button><div class="gz-account-menu" data-gz-account-menu hidden></div>';
+  slot.appendChild(control);
  }
+ const anchor=control.querySelector('[data-gz-account-link]'),toggle=control.querySelector('[data-gz-account-menu-toggle]'),menu=control.querySelector('[data-gz-account-menu]');
+ if(toggle&&!toggle.dataset.gzBound){toggle.dataset.gzBound='1';toggle.addEventListener('click',e=>{e.preventDefault();menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))})}
+ if(!document.documentElement.dataset.gzAccountOutsideBound){document.documentElement.dataset.gzAccountOutsideBound='1';document.addEventListener('click',e=>{if(!e.target.closest('[data-gz-account-control]')){document.querySelectorAll('[data-gz-account-menu]').forEach(m=>m.hidden=true);document.querySelectorAll('[data-gz-account-menu-toggle]').forEach(b=>b.setAttribute('aria-expanded','false'))}})}
  const paint=()=>{
-  const a=slot.querySelector('[data-gz-account-link]');if(!a)return;
-  const user=clerk.user, signed=!!clerk.isSignedIn;
+  const user=clerk.user,signed=!!clerk.isSignedIn;
   const name=user?.firstName||user?.fullName||user?.primaryEmailAddress?.emailAddress||'Your Profile';
-  a.querySelector('.gz-account-label').textContent=signed?(user?.firstName||'Your Profile'):'Sign in';
-  a.querySelector('.gz-account-avatar').textContent=signed?(String(name).trim().charAt(0).toUpperCase()||'♙'):'♙';
-  a.title=signed?'Your Profile':'Sign in to GrabZone';
-  a.classList.toggle('is-signed-in',signed);
+  anchor.querySelector('.gz-account-label').textContent=signed?(user?.firstName||'Your Profile'):'Sign in';
+  anchor.querySelector('.gz-account-avatar').textContent=signed?(String(name).trim().charAt(0).toUpperCase()||'♙'):'♙';
+  anchor.title=signed?'Your GrabZone account':'Sign in to GrabZone';
+  anchor.classList.toggle('is-signed-in',signed);
+  menu.innerHTML=signed?'<a href="/account.html">My Account</a><a href="/account.html#gzProfile">Your Profile</a><a href="/account.html#gzOrders">My Orders</a><a href="/grabpoints.html">GrabZone Members &amp; Rewards</a><button type="button" data-gz-account-signout>Log out</button>':'<a href="/account.html">Sign in / Create Account</a>';
+  menu.querySelector('[data-gz-account-signout]')?.addEventListener('click',async()=>{try{await clerk.signOut({redirectUrl:'/'})}catch(e){menu.insertAdjacentHTML('beforeend','<p class="gz-account-menu-error">'+esc(e.message)+'</p>')}});
+  const mobile=document.getElementById('mobileNav');
+  if(mobile){
+   let a=mobile.querySelector('[data-gz-account-mobile]');
+   if(!a){a=document.createElement('a');a.href='/account.html';a.dataset.gzAccountMobile='1';mobile.appendChild(a)}
+   a.textContent=signed?'My Account / Your Profile':'Sign in / Create Account';
+   let out=mobile.querySelector('[data-gz-mobile-signout]');
+   if(signed&&!out){out=document.createElement('a');out.href='/';out.dataset.gzMobileSignout='1';out.textContent='Log out';mobile.appendChild(out);out.addEventListener('click',async e=>{e.preventDefault();try{await clerk.signOut({redirectUrl:'/'})}catch{location.href='/account.html'}})}
+   if(!signed)out?.remove();
+  }
  };
  paint();try{clerk.addListener(paint)}catch{}
- const mobile=document.getElementById('mobileNav');
- if(mobile&&!mobile.querySelector('a[href="/account.html"]')){const a=document.createElement('a');a.href='/account.html';a.textContent=clerk.isSignedIn?'Your Profile':'Sign in / Create Account';a.dataset.gzAccountMobile='1';mobile.appendChild(a)}
-}
-const style=()=>{
+}const style=()=>{
  if(document.getElementById('gzCustomerAccountStyle'))return;
  const s=document.createElement('style');s.id='gzCustomerAccountStyle';s.textContent='.gz-account-header-slot{display:flex;align-items:center;gap:8px}.gz-account-header-link{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e3e3e3;border-radius:999px;background:#fff;color:#111;text-decoration:none;font:800 12px system-ui;white-space:nowrap}.gz-account-header-link:hover{background:#f7f7f5;border-color:#bbb}.gz-account-avatar{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;font-size:13px}.gz-account-header-link.is-signed-in .gz-account-avatar{background:#ff650b}.gz-account-main{max-width:1050px;margin:35px auto;padding:0 18px 70px;color:#111;font-family:system-ui,sans-serif}.gz-account-main h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:0 0 7px}.gz-account-sub{color:#666;margin:0 0 25px}.gz-account-card{border:1px solid #e7e7e3;border-radius:20px;background:#fff;padding:22px;margin:14px 0;box-shadow:0 8px 25px #00000008}.gz-account-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.gz-account-nav a,.gz-account-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid #ddd;border-radius:11px;background:#fff;color:#111;text-decoration:none;font:800 12px system-ui;cursor:pointer}.gz-account-btn.primary{background:#111;color:#fff;border-color:#111}.gz-account-btn.danger{color:#a32121}.gz-account-profile{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gz-account-profile label{display:grid;gap:6px;font-size:12px;font-weight:800;color:#555}.gz-account-profile input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit;color:#111}.gz-account-orders{display:grid;gap:10px}.gz-account-order{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid #eee;border-radius:13px;padding:14px}.gz-account-order strong{display:block;font-size:14px}.gz-account-order small{display:block;color:#777;margin-top:4px}.gz-account-status{padding:14px;border-radius:12px;background:#f5f5f2;color:#555}.gz-account-error{color:#a32121;background:#fff1f1}.gz-account-points{font-size:25px;font-weight:950}.gz-account-empty{padding:20px;text-align:center;color:#777;background:#f8f8f6;border-radius:12px}.gz-account-signin{max-width:560px;margin:30px auto}.gz-account-role{display:inline-block;padding:5px 9px;border-radius:999px;background:#f3f3ef;font-size:11px;font-weight:900;text-transform:capitalize}@media(max-width:650px){.gz-account-profile{grid-template-columns:1fr}.gz-account-order{grid-template-columns:1fr}.gz-account-header-link{padding:6px 8px}.gz-account-header-link .gz-account-label{font-size:11px}}';
+ s.textContent+=' .gz-account-control{position:relative;display:flex;align-items:center;gap:4px}.gz-account-menu-toggle{height:34px;min-width:28px;border:1px solid #e3e3e3;border-radius:999px;background:#fff;color:#333;cursor:pointer;font-weight:900}.gz-account-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:99999;min-width:210px;padding:7px;border:1px solid #e5e5e5;border-radius:14px;background:#fff;box-shadow:0 14px 36px #00000018;display:grid;gap:2px}.gz-account-menu[hidden]{display:none}.gz-account-menu a,.gz-account-menu button{display:block;width:100%;box-sizing:border-box;padding:11px 12px;border:0;border-radius:9px;background:#fff;color:#17191d;text-align:left;text-decoration:none;font:700 12px system-ui;cursor:pointer}.gz-account-menu a:hover,.gz-account-menu button:hover{background:#f6f6f4}.gz-account-menu-error{font-size:11px;color:#a32121;padding:8px;margin:0}';
  document.head.appendChild(s)
 };
 async function token(clerk){if(!clerk.session)return'';return await clerk.session.getToken()||''}

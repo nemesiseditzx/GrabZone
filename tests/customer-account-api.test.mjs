@@ -17,7 +17,7 @@ test('reports missing Clerk backend configuration without exposing secrets',asyn
   const response=await customerAccount.fetch(request('/api/customer/account'),{DB:{}});
   assert.equal(response.status,503);
   const body=await response.json();
-  assert.equal(body.error,'Customer authentication is not configured.');
+  assert.equal(body.error,'Customer authentication is not configured. The Worker needs its Clerk backend secret key.');
 });
 
 test('rejects malformed bearer tokens before database access',async()=>{
