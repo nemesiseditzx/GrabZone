@@ -18,12 +18,24 @@ async function getClerk(){
  clerkPromise=(async()=>{
   const pk=KEY();if(!pk)throw new Error('Clerk Publishable Key is missing from the Worker configuration.');
   const encoded=pk.split('_')[2];if(!encoded)throw new Error('Clerk Publishable Key is invalid.');
-  const domain=atob(encoded).replace(/\$$/,'');const origin='https://'+domain;
+  let domain;try{domain=atob(encoded).replace(/\\$$/,'')}catch{throw new Error('Clerk Publishable Key could not be decoded.')}
+  const origin='https://'+domain;
   if(!window.__internal_ClerkUICtor)await loadScript(origin+'/npm/@clerk/ui@1/dist/ui.browser.js');
   if(!window.Clerk)await loadScript(origin+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js',{'data-clerk-publishable-key':pk});
-  if(!window.Clerk)throw new Error('ClerkJS did not initialize.');
-  await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
-  return window.Clerk;
+  const ClerkCtor=window.Clerk;
+  if(!ClerkCtor)throw new Error('ClerkJS did not load. Check the Clerk CDN request in Network.');
+  let clerk;
+  if(typeof ClerkCtor==='function'){
+   clerk=new ClerkCtor(pk);
+  }else if(typeof ClerkCtor.load==='function'&&typeof ClerkCtor.mountSignIn==='function'){
+   clerk=ClerkCtor;
+  }else{
+   throw new Error('ClerkJS loaded, but its browser API is not available.');
+  }
+  if(typeof clerk.load!=='function')throw new Error('ClerkJS load() is unavailable.');
+  await clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
+  window.__GZ_CLERK_INSTANCE__=clerk;
+  return clerk;
  })().catch(e=>{clerkPromise=null;throw e});
  return clerkPromise;
 }
