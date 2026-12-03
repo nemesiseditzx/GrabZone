@@ -706,7 +706,7 @@
       >
         Track Order
       </a>
-      <a href="grabpoints.html">
+      <a href="/account?tab=grabpoints">
         GrabPoints
       </a>
       <a href="feedback-surveys.html">Feedback & Surveys</a>
@@ -736,7 +736,7 @@
       <a href="track-order.html" onclick="closeMobileMenu()">
         Track Order
       </a>
-      <a href="grabpoints.html" onclick="closeMobileMenu()">
+      <a href="/account?tab=grabpoints" onclick="closeMobileMenu()">
         GrabPoints
       </a>
       <a href="feedback-surveys.html" onclick="closeMobileMenu()">Feedback & Surveys</a>
@@ -1351,10 +1351,10 @@
   <script src="store.js?v=20261010-telegram-gallery1"></script>
   <script src="billboard.js"></script>
 <script src="cart.js?v=20260919-status-only"></script>
-<script src="rewards.js?v=20260903rewardsfix7"></script>
+<script src="rewards.js?v=20261203-unified-account2"></script>
 <script>
 (function(){
-  function gzPublicPoints(){if(window.GrabZoneRewards?.open)window.GrabZoneRewards.open();else alert('Open GrabZone Rewards to view your points.');}
+  function gzPublicPoints(){if(window.GrabZoneRewards?.open)window.GrabZoneRewards.open();else window.location.assign('/account?tab=grabpoints');}
   document.addEventListener('DOMContentLoaded',()=>{
     document.getElementById('gzPublicPointsCheck')?.addEventListener('click',gzPublicPoints);
     document.getElementById('gzPublicPointsPhone')?.addEventListener('keydown',e=>{if(e.key==='Enter')gzPublicPoints()});
