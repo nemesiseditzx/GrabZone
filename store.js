@@ -594,13 +594,11 @@ async function load() {
         if (!sb) await new Promise(resolve => setTimeout(resolve, 100));
       }
     }
-    if (!sb) {
-      productLoadError = "The GrabZone service could not connect. Check your connection and retry.";
-      renderProducts();
-      console.error("Database service is not configured after bounded startup wait.");
-      return;
-    }
-    await loadSettings();
+    // The legacy D1 client may be unavailable while the vendor marketplace
+    // Worker is healthy. Do not stop all storefront rendering on that one
+    // dependency; catalogue and product detail have public API fallbacks.
+    if (sb) await loadSettings();
+    else console.warn("Legacy D1 client unavailable; using public marketplace endpoints.");
     applySiteSettings();
 
     /*
