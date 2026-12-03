@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const API=String(window.GRABZONE_CONFIG?.backendUrl||location.origin).replace(/\/$/,'');
 const header=$('gzHeaderProfile'),mobile=$('gzMobileProfile');
 if(!header)return;
-function markMobileNav(){const path=(location.pathname||'/').replace(/\\/+$/,'')||'/';document.querySelectorAll('#gzMobileBottomNav a').forEach(a=>{const u=new URL(a.href,location.href),target=(u.pathname||'/').replace(/\\/+$/,'')||'/';const active=(a.getAttribute('href')==='#shop'&&location.hash==='#shop')||(a.getAttribute('href')==='/'&&(path==='/'||path==='/index.html'))||(a.id==='gzMobileProfile'&&path==='/account');if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+function markMobileNav(){const path=(location.pathname||'/').replace(/\/+$/,'')||'/';document.querySelectorAll('#gzMobileBottomNav a').forEach(a=>{const u=new URL(a.href,location.href),target=(u.pathname||'/').replace(/\/+$/,'')||'/';const active=(a.getAttribute('href')==='#shop'&&location.hash==='#shop')||(a.getAttribute('href')==='/'&&(path==='/'||path==='/index.html'))||(a.id==='gzMobileProfile'&&path==='/account');if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 markMobileNav();
 let clerk=null,profile=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
