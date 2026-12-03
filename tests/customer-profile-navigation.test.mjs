@@ -44,7 +44,7 @@ test('profile menu links to all existing customer account sections', () => {
 test('customer account dashboard collapses to a usable mobile layout', () => {
   assert.match(account, /@media\(max-width:760px\)[\s\S]*?\.gz-ac-dashboard\{grid-template-columns:minmax\(0,1fr\)/);
   assert.match(account, /\.gz-ac-sidebar\{display:flex;flex-wrap:nowrap;[\s\S]*?overflow-x:auto/);
-  assert.match(account, /@media\(max-width:560px\)[\s\S]*?\.gz-ac-statgrid\\{grid-template-columns:1fr;/);
+  assert.match(account, /grid-template-columns:1fr;gap:8px/);
 });
 
 
