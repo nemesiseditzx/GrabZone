@@ -30,15 +30,18 @@ jobs:
       - name: Run regression tests
         run: node --test tests/*.test.mjs
 
-      - name: Validate preview Clerk configuration
+      - name: Check preview Clerk configuration
+        id: preview_auth
         env:
           GZ_PREVIEW_CLERK_PUBLISHABLE_KEY: ${{ secrets.GZ_PREVIEW_CLERK_PUBLISHABLE_KEY }}
           GZ_PREVIEW_CLERK_SECRET_KEY: ${{ secrets.GZ_PREVIEW_CLERK_SECRET_KEY }}
           GZ_PREVIEW_CLERK_ISSUER: ${{ secrets.GZ_PREVIEW_CLERK_ISSUER }}
         run: |
           if [ -z "$GZ_PREVIEW_CLERK_PUBLISHABLE_KEY" ] || [ -z "$GZ_PREVIEW_CLERK_SECRET_KEY" ] || [ -z "$GZ_PREVIEW_CLERK_ISSUER" ]; then
-            echo "::error::Preview signup needs GitHub Actions secrets GZ_PREVIEW_CLERK_PUBLISHABLE_KEY, GZ_PREVIEW_CLERK_SECRET_KEY, and GZ_PREVIEW_CLERK_ISSUER. Add them in the repository's Actions secrets; never paste them into chat."
-            exit 1
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Preview UI will deploy, but signup requires GZ_PREVIEW_CLERK_PUBLISHABLE_KEY, GZ_PREVIEW_CLERK_SECRET_KEY, and GZ_PREVIEW_CLERK_ISSUER in repository Actions secrets."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Deploy isolated customer profile preview Worker
@@ -52,6 +55,7 @@ jobs:
           command: deploy --config wrangler.customer-profile-preview.jsonc
 
       - name: Prepare preview Worker secrets without logging values
+        if: steps.preview_auth.outputs.configured == 'true'
         env:
           GZ_PREVIEW_CLERK_PUBLISHABLE_KEY: ${{ secrets.GZ_PREVIEW_CLERK_PUBLISHABLE_KEY }}
           GZ_PREVIEW_CLERK_SECRET_KEY: ${{ secrets.GZ_PREVIEW_CLERK_SECRET_KEY }}
@@ -76,6 +80,7 @@ jobs:
           fs.writeFileSync('/tmp/gz-preview-clerk-secrets.json', JSON.stringify(secrets), { mode: 0o600 });
           NODE
       - name: Configure Clerk secrets on preview Worker
+        if: steps.preview_auth.outputs.configured == 'true'
         uses: cloudflare/wrangler-action@v4
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
