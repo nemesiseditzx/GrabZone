@@ -12,7 +12,7 @@ test('customer account routes and CORS preflight are wired in the stable Worker'
   assert.ok(!stable.includes("target.pathname='/customer-account'"));
   assert.ok(stable.includes("served directly by Cloudflare Assets"));
   const config = await read('wrangler.jsonc');
-  const routes = config.match(/"run_worker_first"\\s*:\s*\\[([\\s\\S]*?)\\]/)?.[1] || '';
+  const routes = config.split('"run_worker_first":')[1]?.split(']')[0] || '';
   assert.ok(!routes.includes('"/account"'));
   assert.ok(!routes.includes('"/account/"'));
   assert.ok(config.includes('serve account.html directly at /account'));
