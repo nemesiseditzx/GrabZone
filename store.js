@@ -614,6 +614,10 @@ async function load() {
   } catch (error) {
     productLoadError = String(error?.message || "GrabZone could not connect. Please retry.");
     renderProducts();
+    const detail = document.getElementById("productDetail");
+    if (detail && /Loading product/i.test(detail.textContent || "")) {
+      detail.innerHTML = '<section style="padding:24px;border:1px solid #e5e5e5;border-radius:18px"><h1>Product could not load</h1><p>Please check your connection and try again.</p><button type="button" class="btn btn-dark" onclick="location.reload()">Retry</button><a class="btn" href="/marketplace" style="margin-left:8px">Marketplace</a></section>';
+    }
     console.error("Website loading error:", error);
   }
 }
