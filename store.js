@@ -71,7 +71,7 @@ document.head.appendChild(galleryNavStyle);
 
 let sb = null;
 let allProducts = [];
-let productLoadError = null;
+let productLoadError = null;\nlet productLoadPromise = null;
 let activeCategory = "All";
 let activeProductPage = 1;
 let lastProductFilterKey = null;
@@ -586,21 +586,25 @@ function setupDMChooser() {
 ========================================================= */
 
 async function load() {
-  if (!sb) {
-    console.error("Database service is not configured.");
-    return;
-  }
-
   try {
+    if (!sb) {
+      for (let i = 0; i < 20 && !sb; i++) {
+        sb = window.grabzoneD1 || null;
+        if (!sb) await new Promise(resolve => setTimeout(resolve, 100));
+      }
+    }
+    if (!sb) {
+      productLoadError = "The GrabZone service could not connect. Check your connection and retry.";
+      renderProducts();
+      console.error("Database service is not configured after bounded startup wait.");
+      return;
+    }
     await loadSettings();
     applySiteSettings();
 
     /*
-      Render the catalogue and the product detail FIRST.
-      loadNotices() animates the marquee and waits on requestAnimationFrame,
-      which never fires in a backgrounded/hidden tab — sequencing it ahead of
-      renderDetail() left every product page stuck on "Loading product...".
-      Notices are cosmetic, so they now run last and never block.
+      Load catalogue and product detail before cosmetic notices. A failed
+      backend read is surfaced with a retry control; it must not spin forever.
     */
     await loadProducts();
     await renderDetail();
@@ -609,6 +613,8 @@ async function load() {
       console.warn("Notice load skipped:", error);
     });
   } catch (error) {
+    productLoadError = String(error?.message || "GrabZone could not connect. Please retry.");
+    renderProducts();
     console.error("Website loading error:", error);
   }
 }
@@ -917,37 +923,58 @@ function gzGetProductDisplaySeed(){
 }
 
 async function loadProducts() {
-  const { data, error } = await sb
-    .from("products")
-    .select("*")
-    .eq("published", true);
+  if (productLoadPromise) return productLoadPromise;
+  productLoadPromise = (async () => {
+    if (!sb) {
+      for (let i = 0; i < 20 && !sb; i++) {
+        sb = window.grabzoneD1 || null;
+        if (!sb) await new Promise(resolve => setTimeout(resolve, 100));
+      }
+    }
+    if (!sb) {
+      productLoadError = "The GrabZone service is temporarily unavailable. Please retry.";
+      allProducts = [];
+      window.__grabzoneProducts = [];
+      renderProducts();
+      return;
+    }
+    const { data, error } = await sb
+      .from("products")
+      .select("*")
+      .eq("published", true);
 
-  if (error) {
-    productLoadError = String(error.message || "Product API request failed.");
-    console.error("Products error:", error);
-    allProducts = [];
-    window.__grabzoneProducts = [];
+    if (error) {
+      productLoadError = String(error.message || "Product API request failed.");
+      console.error("Products error:", error);
+      allProducts = [];
+      window.__grabzoneProducts = [];
+      renderProducts();
+      return;
+    }
+
+    productLoadError = null;
+    const products = data || [];
+
+    /*
+      Shuffle before filtering so the homepage has a stable,
+      deterministic daily order. Search/category filtering
+      then preserves that order.
+    */
+    allProducts = gzShuffleProducts(
+      products,
+      gzGetProductDisplaySeed()
+    );
+
+    /* Phase 5 storefront features consume the live product list. */
+    window.__grabzoneProducts = allProducts;
+
     renderProducts();
-    return;
+  })();
+  try {
+    return await productLoadPromise;
+  } finally {
+    productLoadPromise = null;
   }
-
-  productLoadError = null;
-  const products = data || [];
-
-  /*
-    Shuffle before filtering so the homepage has a stable,
-    deterministic daily order. Search/category filtering
-    then preserves that order.
-  */
-  allProducts = gzShuffleProducts(
-    products,
-    gzGetProductDisplaySeed()
-  );
-
-  /* Phase 5 storefront features consume the live product list. */
-  window.__grabzoneProducts = allProducts;
-
-  renderProducts();
 }
 
 function renderProducts() {
