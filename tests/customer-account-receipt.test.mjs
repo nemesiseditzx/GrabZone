@@ -6,7 +6,7 @@ const accountJs = readFileSync(new URL('../customer-account.js', import.meta.url
 const accountHtml = readFileSync(new URL('../customer-account.html', import.meta.url), 'utf8');
 const trackingJs = readFileSync(new URL('../track-order.js', import.meta.url), 'utf8');
 
-test('every customer order has receipt and tracking passes the tracking code in the recognized query parameter', () => {
+test('every customer order exposes receipt and tracking uses the recognized query parameter', () => {
   assert.match(accountJs, /data-receipt=/);
   assert.match(accountJs, /data-order=/);
   assert.match(accountJs, /track-order\.html\?tracking=/);
@@ -15,22 +15,27 @@ test('every customer order has receipt and tracking passes the tracking code in 
   assert.match(trackingJs, /requestSubmit\(\)/);
 });
 
-test('successful GrabPoints redemption opens a voucher modal with copy action', () => {
-  assert.match(accountJs, /showAccountModal\('GrabPoints redeemed successfully'/);
-  assert.match(accountJs, /result\.voucher_code/);
+test('redemption opens the voucher modal immediately before any wallet refresh', () => {
+  const modalIndex = accountJs.indexOf("showAccountModal('GrabPoints redeemed successfully'");
+  const refreshIndex = accountJs.indexOf("rewards=await api('/api/customer/account/rewards')", modalIndex);
+  assert.ok(modalIndex >= 0, 'successful redemption should show a voucher modal');
+  assert.ok(refreshIndex > modalIndex, 'modal must open before follow-up refresh requests');
   assert.match(accountJs, /copyLabel:'Copy voucher code'/);
   assert.match(accountJs, /navigator\.clipboard\.writeText\(value\)/);
+  assert.match(accountJs, /raw\?\.voucher_code|raw\?\.data\?\.voucher_code/);
 });
 
-test('order receipt fetches authoritative order detail and supports print', () => {
+test('receipt opens the same tracking-page invoice when tracking is available', () => {
   assert.match(accountJs, /async function openReceipt\(orderId\)/);
   assert.match(accountJs, /\/api\/customer\/account\/orders\//);
+  assert.match(accountJs, /track-order\.html\?tracking=.*invoice=1/);
   assert.match(accountJs, /data-modal-print/);
   assert.match(accountJs, /window\.print\(\)/);
-  assert.match(accountJs, /data-receipt/);
+  assert.match(accountJs, /Delivery address/);
+  assert.match(accountJs, /variation_sku/);
 });
 
-test('receipt popup is responsive, accessible, and print-focused', () => {
+test('account receipt popup is responsive, accessible, and print-focused', () => {
   assert.match(accountJs, /role="dialog"/);
   assert.match(accountJs, /aria-modal="true"/);
   assert.match(accountHtml, /gz-ac-modal-panel/);
