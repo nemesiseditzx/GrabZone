@@ -119,5 +119,5 @@ test('preview deployment provisions its own Clerk configuration and authorizes p
   assert.ok(workflow.includes('GZ_PREVIEW_CLERK_ISSUER'));
   assert.ok(workflow.includes('secret bulk /tmp/gz-preview-clerk-secrets.json'));
   assert.ok(workflow.includes('grabzone-customer-profile-preview.nemesiseditzx984.workers.dev'));
-  assert.ok(workflow.includes('never paste them into chat'));
+  assert.ok(workflow.includes('signup requires GZ_PREVIEW_CLERK_PUBLISHABLE_KEY'));
 });
