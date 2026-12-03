@@ -80,3 +80,15 @@ test('customer account and legacy GrabPoints entry use the same Clerk login', as
   assert.ok(rewards.includes("window.location.href='/account?tab=grabpoints'"));
   assert.ok(!page.includes('sk_live_')&&!js.includes('sk_live_')&&!link.includes('sk_live_'));
 });
+
+
+test('homepage GrabPoints CTA opens the shared customer account instead of the legacy PIN modal', async () => {
+  const page = await read('index.html');
+  assert.ok(page.includes('<a id="gzPublicPointsCheck" class="btn btn-dark" href="/account?tab=grabpoints">🎁 Open GrabPoints</a>'));
+  assert.ok(!page.includes("document.getElementById('gzPublicPointsCheck')?.addEventListener('click',gzPublicPoints)"));
+});
+
+test('legacy GrabPoints page redirects to the shared customer account', async () => {
+  const page = await read('grabpoints.html');
+  assert.ok(page.includes('location.replace("/account?tab=grabpoints")'));
+});
