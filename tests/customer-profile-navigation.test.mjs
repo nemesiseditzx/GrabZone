@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../grabzone-customer-profile-nav.css', import.meta.url), 'utf8');
 const js = readFileSync(new URL('../grabzone-customer-profile-nav.js', import.meta.url), 'utf8');
+const account = readFileSync(new URL('../account.html', import.meta.url), 'utf8');
 
 test('storefront account trigger replaces the old My Account navigation label', () => {
   assert.match(html, /id="gzHeaderProfile"/);
@@ -36,4 +37,11 @@ test('profile menu links to all existing customer account sections', () => {
   for (const tab of ['overview', 'orders', 'grabpoints', 'addresses', 'profile']) {
     assert.match(js, new RegExp('/account\\?tab=' + tab));
   }
+});
+
+
+test('customer account dashboard collapses to a usable mobile layout', () => {
+  assert.match(account, /@media\(max-width:760px\)[\s\S]*?\.gz-ac-dashboard\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(account, /\.gz-ac-sidebar\{display:flex;flex-wrap:nowrap;[\s\S]*?overflow-x:auto/);
+  assert.match(account, /@media\(max-width:560px\)[\s\S]*?\.gz-ac-statgrid\{grid-template-columns:1fr\}/);
 });
