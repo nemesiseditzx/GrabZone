@@ -42,6 +42,6 @@ test('stable marketplace router sends ordinary D1 reads around vendor schema boo
   const ordinaryD1 = marketplace.slice(route, vendorSchema);
   assert.ok(ordinaryD1.includes("return legacy.fetch(req,e)"));
   assert.ok(ordinaryD1.includes("b.fn==='create_public_order'"));
-  assert.ok(!ordinaryD1.includes("await schema(e)"));
+  assert.ok(ordinaryD1.includes("if(req.method==='POST'&&b.fn==='create_public_order'){\n  await schema(e);"));
   assert.ok(marketplace.indexOf("if(p==='/api/health')return legacy.fetch(req,e);", start) < vendorSchema);
 });
