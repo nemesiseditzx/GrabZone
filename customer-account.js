@@ -1,0 +1,103 @@
+(()=>{'use strict';
+if(window.__GZ_CUSTOMER_ACCOUNT_JS__)return;window.__GZ_CUSTOMER_ACCOUNT_JS__=true;
+const KEY=()=>String(window.__GZ_CLERK_PUBLISHABLE_KEY__||'').trim();
+const path=location.pathname.replace(/\/+$/,'')||'/';
+const isAccount=path==='/account.html'||path==='/account';
+const isStaffPage=/^\/(?:admin|vendor-admin|vendor-dashboard|vendor-login|marketplace-vendor-control-v2)(?:\.html)?$/i.test(path);
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+let clerkPromise=null;
+function loadScript(src,attrs={}){
+ return new Promise((resolve,reject)=>{
+  const existing=[...document.scripts].find(s=>s.src===src);
+  if(existing){if(existing.dataset.gzLoaded==='1')return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return}
+  const s=document.createElement('script');s.src=src;s.async=true;s.crossOrigin='anonymous';Object.entries(attrs).forEach(([k,v])=>s.setAttribute(k,v));s.addEventListener('load',()=>{s.dataset.gzLoaded='1';resolve()},{once:true});s.addEventListener('error',()=>reject(new Error('Clerk script could not load')),{once:true});document.head.appendChild(s);
+ });
+}
+async function getClerk(){
+ if(clerkPromise)return clerkPromise;
+ clerkPromise=(async()=>{
+  const pk=KEY();if(!pk)throw new Error('Clerk Publishable Key is missing from the Worker configuration.');
+  const encoded=pk.split('_')[2];if(!encoded)throw new Error('Clerk Publishable Key is invalid.');
+  const domain=atob(encoded).replace(/\$$/,'');const origin='https://'+domain;
+  await Promise.all([
+   loadScript(origin+'/npm/@clerk/ui@1/dist/ui.browser.js'),
+   loadScript(origin+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js',{'data-clerk-publishable-key':pk})
+  ]);
+  if(!window.Clerk)throw new Error('ClerkJS did not initialize.');
+  await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
+  return window.Clerk;
+ })().catch(e=>{clerkPromise=null;throw e});
+ return clerkPromise;
+}
+function addHeaderAccount(clerk){
+ if(isStaffPage)return;
+ const header=document.querySelector('header.header,.header,.gh-header,.mp-header');
+ if(!header)return;
+ let slot=header.querySelector('.header-actions,.gh-header-actions,.mp-header-actions,.mp-actions');
+ if(!slot){slot=document.createElement('div');slot.className='gz-account-header-slot';header.appendChild(slot)}
+ if(!slot.querySelector('[data-gz-account-link]')){
+  const a=document.createElement('a');a.href='/account.html';a.dataset.gzAccountLink='1';a.className='gz-account-header-link';a.innerHTML='<span class="gz-account-avatar">♙</span><span class="gz-account-label">Sign in</span>';slot.appendChild(a);
+ }
+ const paint=()=>{
+  const a=slot.querySelector('[data-gz-account-link]');if(!a)return;
+  const user=clerk.user, signed=!!clerk.isSignedIn;
+  const name=user?.firstName||user?.fullName||user?.primaryEmailAddress?.emailAddress||'Your Profile';
+  a.querySelector('.gz-account-label').textContent=signed?(user?.firstName||'Your Profile'):'Sign in';
+  a.querySelector('.gz-account-avatar').textContent=signed?(String(name).trim().charAt(0).toUpperCase()||'♙'):'♙';
+  a.title=signed?'Your Profile':'Sign in to GrabZone';
+  a.classList.toggle('is-signed-in',signed);
+ };
+ paint();try{clerk.addListener(paint)}catch{}
+ const mobile=document.getElementById('mobileNav');
+ if(mobile&&!mobile.querySelector('a[href="/account.html"]')){const a=document.createElement('a');a.href='/account.html';a.textContent=clerk.isSignedIn?'Your Profile':'Sign in / Create Account';a.dataset.gzAccountMobile='1';mobile.appendChild(a)}
+}
+const style=()=>{
+ if(document.getElementById('gzCustomerAccountStyle'))return;
+ const s=document.createElement('style');s.id='gzCustomerAccountStyle';s.textContent='.gz-account-header-slot{display:flex;align-items:center;gap:8px}.gz-account-header-link{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #e3e3e3;border-radius:999px;background:#fff;color:#111;text-decoration:none;font:800 12px system-ui;white-space:nowrap}.gz-account-header-link:hover{background:#f7f7f5;border-color:#bbb}.gz-account-avatar{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;font-size:13px}.gz-account-header-link.is-signed-in .gz-account-avatar{background:#ff650b}.gz-account-main{max-width:1050px;margin:35px auto;padding:0 18px 70px;color:#111;font-family:system-ui,sans-serif}.gz-account-main h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:0 0 7px}.gz-account-sub{color:#666;margin:0 0 25px}.gz-account-card{border:1px solid #e7e7e3;border-radius:20px;background:#fff;padding:22px;margin:14px 0;box-shadow:0 8px 25px #00000008}.gz-account-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.gz-account-nav a,.gz-account-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid #ddd;border-radius:11px;background:#fff;color:#111;text-decoration:none;font:800 12px system-ui;cursor:pointer}.gz-account-btn.primary{background:#111;color:#fff;border-color:#111}.gz-account-btn.danger{color:#a32121}.gz-account-profile{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gz-account-profile label{display:grid;gap:6px;font-size:12px;font-weight:800;color:#555}.gz-account-profile input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit;color:#111}.gz-account-orders{display:grid;gap:10px}.gz-account-order{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid #eee;border-radius:13px;padding:14px}.gz-account-order strong{display:block;font-size:14px}.gz-account-order small{display:block;color:#777;margin-top:4px}.gz-account-status{padding:14px;border-radius:12px;background:#f5f5f2;color:#555}.gz-account-error{color:#a32121;background:#fff1f1}.gz-account-points{font-size:25px;font-weight:950}.gz-account-empty{padding:20px;text-align:center;color:#777;background:#f8f8f6;border-radius:12px}.gz-account-signin{max-width:560px;margin:30px auto}.gz-account-role{display:inline-block;padding:5px 9px;border-radius:999px;background:#f3f3ef;font-size:11px;font-weight:900;text-transform:capitalize}@media(max-width:650px){.gz-account-profile{grid-template-columns:1fr}.gz-account-order{grid-template-columns:1fr}.gz-account-header-link{padding:6px 8px}.gz-account-header-link .gz-account-label{font-size:11px}}';
+ document.head.appendChild(s)
+};
+async function token(clerk){if(!clerk.session)return'';return await clerk.session.getToken({template:''})||''}
+async function requestAccount(clerk,method='GET',body=null){
+ const t=await token(clerk);if(!t)throw new Error('Your session could not be refreshed. Please sign in again.');
+ const r=await fetch('/api/customer/account',{method,headers:{Authorization:'Bearer '+t,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.error||'Account request failed.');
+ return d;
+}
+function mountAccount(clerk){
+ const root=document.getElementById('gzCustomerAccount');if(!root)return;
+ const renderSignedOut=()=>{
+  root.innerHTML='<section class="gz-account-card gz-account-signin"><h1>Sign in to GrabZone</h1><p class="gz-account-sub">Sign in or create your account to view your profile, orders and rewards.</p><div id="gzAccountSignIn"></div></section>';
+  try{clerk.mountSignIn(document.getElementById('gzAccountSignIn'))}catch(e){root.querySelector('.gz-account-card').insertAdjacentHTML('beforeend','<p class="gz-account-status gz-account-error">'+esc(e.message)+'</p>')}
+ };
+ const renderSignedIn=async()=>{
+  root.innerHTML='<div class="gz-account-status">Loading your account…</div>';
+  try{
+   const data=await requestAccount(clerk),p=data.profile||{};
+   root.innerHTML='<h1>Your Profile</h1><p class="gz-account-sub">Manage your GrabZone account and review your orders.</p>'+
+    '<nav class="gz-account-nav"><a href="#gzProfile">Your Profile</a><a href="#gzOrders">My Orders</a><a href="/grabpoints.html">GrabPoints Rewards</a>'+(p.role==='vendor'?'<a href="/vendor-login.html">Vendor Portal</a>':'')+(p.role==='admin'?'<a href="/admin.html">Admin Portal</a>':'')+'</nav>'+
+    '<section class="gz-account-card" id="gzProfile"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Profile information</h2><span class="gz-account-role">'+esc(p.role||'customer')+'</span></div>'+
+    '<form id="gzAccountProfileForm" class="gz-account-profile" style="margin-top:18px"><label>First name<input name="first_name" maxlength="80" required value="'+esc(p.first_name)+'"></label><label>Last name<input name="last_name" maxlength="80" value="'+esc(p.last_name)+'"></label><label style="grid-column:1/-1">Email<input value="'+esc(p.email)+'" readonly></label><label style="grid-column:1/-1">Phone<input value="'+esc(p.phone)+'" readonly></label><div style="grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap"><button class="gz-account-btn primary" type="submit">Save profile</button><button class="gz-account-btn danger" type="button" id="gzAccountSignOut">Sign out</button></div><p id="gzAccountProfileMessage" style="grid-column:1/-1;color:#666;font-size:12px;margin:0"></p></form></section>'+
+    '<section class="gz-account-card" id="gzOrders"><h2 style="margin:0 0 14px">My Orders</h2><div class="gz-account-orders">'+(data.orders?.length?data.orders.map(o=>'<article class="gz-account-order"><div><strong>Order '+esc(o.order_number||'')+'</strong><small>'+esc(o.created_at||'')+' · '+esc(o.status||'Processing')+'</small><small>Tracking: '+esc(o.public_tracking_id||'Not assigned')+'</small></div><strong>৳'+Number(o.total||0).toLocaleString('en-BD')+'</strong></article>').join(''):'<div class="gz-account-empty">No orders were found for your verified Clerk email or phone yet.</div>')+'</div></section>'+
+    '<section class="gz-account-card"><h2 style="margin:0 0 8px">GrabPoints</h2>'+(data.points?'<div class="gz-account-points">'+Number(data.points.points||0).toLocaleString()+' GP</div><p class="gz-account-sub">Earned '+Number(data.points.total_earned||0).toLocaleString()+' · Redeemed '+Number(data.points.total_redeemed||0).toLocaleString()+'</p>':'<p class="gz-account-sub">Connect your verified phone number to your existing Rewards account to view points.</p>')+'<a class="gz-account-btn" href="/grabpoints.html">Open Rewards</a></section>';
+   const form=root.querySelector('#gzAccountProfileForm');
+   form.addEventListener('submit',async e=>{e.preventDefault();const msg=root.querySelector('#gzAccountProfileMessage'),btn=form.querySelector('button[type="submit"]');btn.disabled=true;msg.textContent='Saving…';try{const fd=new FormData(form);await requestAccount(clerk,'PATCH',{first_name:fd.get('first_name'),last_name:fd.get('last_name')});msg.textContent='Profile updated.'}catch(err){msg.textContent=err.message}finally{btn.disabled=false}});
+   root.querySelector('#gzAccountSignOut').addEventListener('click',async()=>{try{await clerk.signOut({redirectUrl:'/'})}catch(e){root.querySelector('#gzAccountProfileMessage').textContent=e.message}});
+  }catch(e){root.innerHTML='<div class="gz-account-status gz-account-error">'+esc(e.message)+'<p style="margin-top:10px"><button class="gz-account-btn" id="gzAccountRetry" type="button">Retry</button></p></div>';root.querySelector('#gzAccountRetry')?.addEventListener('click',renderSignedIn)}
+ };
+ const update=()=>clerk.isSignedIn?renderSignedIn():renderSignedOut();
+ update();try{clerk.addListener(()=>{if(clerk.isSignedIn)renderSignedIn();else renderSignedOut()})}catch{}
+}
+async function boot(){
+ style();
+ if(isStaffPage)return;
+ try{
+  const clerk=await getClerk();addHeaderAccount(clerk);
+  if(isAccount)mountAccount(clerk);
+ }catch(e){
+  console.warn('GrabZone Clerk account integration:',e.message);
+  if(isAccount){const root=document.getElementById('gzCustomerAccount');if(root)root.innerHTML='<div class="gz-account-status gz-account-error">'+esc(e.message)+'</div>'}
+ }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
