@@ -19,6 +19,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Check Worker and customer scripts
+        run: |
+          for file in worker.mjs marketplace-stable-entry.mjs clerk-customer-account.mjs customer-account.js rewards.js; do
+            node --check "$file"
+          done
+
+      - name: Run regression tests
+        run: node --test tests/*.test.mjs
+
       - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v4
         env:
