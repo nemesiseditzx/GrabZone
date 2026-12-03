@@ -1,3 +1,4 @@
+import { runD1SetupOnce } from './d1-schema-cache.mjs';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
 const b64url=s=>{s=String(s).replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
 const decodePart=s=>JSON.parse(new TextDecoder().decode(b64url(s)));
@@ -13,6 +14,11 @@ function clerkIssuer(env){
   }catch{return ''}
 }
 const normalizePhone=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00880'))d=d.slice(2);if(d.startsWith('8801')&&d.length===13)d=d.slice(3);if(d.length===10&&d.startsWith('1'))d='0'+d;return d;};
+const phoneVariants=v=>{
+  const digits=String(v||'').replace(/\D/g,''),local=normalizePhone(v);
+  const intl=local.startsWith('0')?'880'+local.slice(1):local;
+  return [...new Set([digits,local,intl,'+'+digits,'+'+intl,'00880'+(local.startsWith('0')?local.slice(1):local)].filter(Boolean))];
+};
 let jwksCache=null,jwksAt=0;
 async function getJwks(issuer){
   if(jwksCache&&Date.now()-jwksAt<5*60*1000)return jwksCache;
@@ -63,10 +69,13 @@ function verifiedPrimary(user){
 }
 async function syncCustomer(env,user){
   const p=verifiedPrimary(user),email=p.emailVerified?p.email:'',phone=p.phoneVerified?p.phone:'';
-  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_accounts(
-    clerk_user_id TEXT PRIMARY KEY,email TEXT,phone TEXT,first_name TEXT,last_name TEXT,image_url TEXT,
-    created_at TEXT NOT NULL,updated_at TEXT NOT NULL
-  )`).run();
+  await runD1SetupOnce(env.DB,'customer-account-schema',async()=>{
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_accounts(
+      clerk_user_id TEXT PRIMARY KEY,email TEXT,phone TEXT,first_name TEXT,last_name TEXT,image_url TEXT,
+      created_at TEXT NOT NULL,updated_at TEXT NOT NULL
+    )`).run();
+    await env.DB.prepare('CREATE INDEX IF NOT EXISTS customer_accounts_email_idx ON customer_accounts(email)').run();
+  });
   const now=new Date().toISOString();
   await env.DB.prepare(`INSERT INTO customer_accounts(clerk_user_id,email,phone,first_name,last_name,image_url,created_at,updated_at)
     VALUES(?,?,?,?,?,?,?,?)
@@ -87,49 +96,45 @@ async function syncCustomer(env,user){
 }
 async function accountData(env,profile){
   const email=profile.email_verified?String(profile.email||'').trim():'';
-  const phone=profile.phone_verified?normalizePhone(profile.phone):'';
-  let rewardsMember=null,points=null;
-  if(email||phone){
-    try{
-      const rewards=(await env.DB.prepare(`SELECT m.id,m.member_id,m.name,m.phone,m.email,m.status,m.tier_override,m.created_at
-        FROM rewards_members m WHERE (?<>'' AND lower(m.email)=lower(?)) OR (?<>'' AND m.phone=?)
-        ORDER BY CASE WHEN ?<>'' AND lower(m.email)=lower(?) THEN 0 ELSE 1 END LIMIT 1`).bind(email,email,phone,phone,email,email).all()).results?.[0];
-      if(rewards)rewardsMember=rewards;
-    }catch{}
+  const verifiedPhone=profile.phone_verified?String(profile.phone||''):'';
+  const phoneKeys=phoneVariants(verifiedPhone);
+  let rewardsMember=null;
+  if(email||phoneKeys.length){
+    const phoneClause=phoneKeys.length?" OR m.phone IN ("+phoneKeys.map(()=>'?').join(',')+")":'';
+    const binds=[email,email,...phoneKeys,email,email];
+    const sql="SELECT m.id,m.member_id,m.name,m.phone,m.email,m.status,m.tier_override,m.created_at FROM rewards_members m WHERE (?<>'' AND lower(m.email)=lower(?))"+phoneClause+" ORDER BY CASE WHEN ?<>'' AND lower(m.email)=lower(?) THEN 0 ELSE 1 END LIMIT 1";
+    rewardsMember=(await env.DB.prepare(sql).bind(...binds).all()).results?.[0]||null;
   }
-  const pointsPhone=normalizePhone(rewardsMember?.phone||profile.phone);
-  if((profile.phone_verified&&phone)||rewardsMember){
-    try{
-      const row=(await env.DB.prepare('SELECT points,total_earned,total_redeemed FROM customer_points WHERE phone=? LIMIT 1').bind(pointsPhone).all()).results?.[0];
-      points=row?{points:Number(row.points||0),total_earned:Number(row.total_earned||0),total_redeemed:Number(row.total_redeemed||0)}:{points:0,total_earned:0,total_redeemed:0};
-    }catch{}
+  const pointsKeys=phoneVariants(rewardsMember?.phone||verifiedPhone);
+  let points=null;
+  if(pointsKeys.length){
+    const row=(await env.DB.prepare("SELECT phone,points,total_earned,total_redeemed FROM customer_points WHERE phone IN ("+pointsKeys.map(()=>'?').join(',')+") ORDER BY CASE WHEN phone=? THEN 0 ELSE 1 END LIMIT 1").bind(...pointsKeys,pointsKeys[0]).all()).results?.[0];
+    points=row?{points:Number(row.points||0),total_earned:Number(row.total_earned||0),total_redeemed:Number(row.total_redeemed||0)}:{points:0,total_earned:0,total_redeemed:0};
   }
+  const orderKeys=phoneVariants(verifiedPhone||rewardsMember?.phone);
   let orders=[];
-  if(email||phone||rewardsMember){
-    const linkedPhone=phone||normalizePhone(rewardsMember?.phone);
-    orders=(await env.DB.prepare(`SELECT order_number,customer_name,email,phone,division,district,upazila,address,subtotal,shipping_charge,total,status,created_at,public_tracking_id
-      FROM orders WHERE (?<>'' AND lower(email)=lower(?)) OR (?<>'' AND phone=?)
-      ORDER BY created_at DESC LIMIT 50`).bind(email,email,linkedPhone,linkedPhone).all()).results||[];
+  if(email||orderKeys.length){
+    const phoneClause=orderKeys.length?" OR phone IN ("+orderKeys.map(()=>'?').join(',')+")":'';
+    orders=(await env.DB.prepare("SELECT id,order_number,customer_name,email,phone,division,district,upazila,address,subtotal,shipping_charge,total,status,created_at,public_tracking_id FROM orders WHERE (?<>'' AND lower(email)=lower(?))"+phoneClause+" ORDER BY created_at DESC LIMIT 50").bind(email,email,...orderKeys).all()).results||[];
+    if(orders.length){
+      const ids=orders.map(o=>String(o.id||'')).filter(Boolean);
+      if(ids.length){
+        const itemRows=(await env.DB.prepare("SELECT order_id,product_name,quantity,unit_price,line_total FROM order_items WHERE order_id IN ("+ids.map(()=>'?').join(',')+") ORDER BY order_id,id LIMIT 250").bind(...ids).all()).results||[];
+        const byOrder=new Map();
+        for(const item of itemRows){const list=byOrder.get(String(item.order_id))||[];list.push(item);byOrder.set(String(item.order_id),list)}
+        orders=orders.map(o=>({...o,items:byOrder.get(String(o.id))||[]}));
+      }
+    }
   }
-  const rewardsPhone=normalizePhone(rewardsMember?.phone||(profile.phone_verified?profile.phone:''));
+  const rewardsKeys=phoneVariants(rewardsMember?.phone||verifiedPhone);
   let history=[],vouchers=[],tiers=[],tierEarned=0;
-  if(rewardsPhone){
-    try{
-      history=(await env.DB.prepare(`SELECT points,type,reference,reason,qualifying_points,created_at
-        FROM grabpoints_ledger WHERE phone=? ORDER BY created_at DESC LIMIT 100`).bind(rewardsPhone).all()).results||[];
-    }catch{}
-    try{
-      vouchers=(await env.DB.prepare(`SELECT code,points_redeemed,value,status,expires_at,used_at,created_at
-        FROM rewards_vouchers WHERE phone=? ORDER BY created_at DESC LIMIT 30`).bind(rewardsPhone).all()).results||[];
-    }catch{}
-    try{
-      tierEarned=Number((await env.DB.prepare(`SELECT COALESCE(SUM(qualifying_points),0) total
-        FROM grabpoints_ledger WHERE phone=? AND created_at>=datetime('now','-12 months')`).bind(rewardsPhone).all()).results?.[0]?.total||0);
-    }catch{}
+  if(rewardsKeys.length){
+    const inSql=rewardsKeys.map(()=>'?').join(',');
+    history=(await env.DB.prepare("SELECT points,type,reference,reason,qualifying_points,created_at FROM grabpoints_ledger WHERE phone IN ("+inSql+") ORDER BY created_at DESC LIMIT 100").bind(...rewardsKeys).all()).results||[];
+    vouchers=(await env.DB.prepare("SELECT code,points_redeemed,value,status,expires_at,used_at,created_at FROM rewards_vouchers WHERE phone IN ("+inSql+") ORDER BY created_at DESC LIMIT 30").bind(...rewardsKeys).all()).results||[];
+    tierEarned=Number((await env.DB.prepare("SELECT COALESCE(SUM(qualifying_points),0) total FROM grabpoints_ledger WHERE phone IN ("+inSql+") AND created_at>=datetime('now','-12 months')").bind(...rewardsKeys).all()).results?.[0]?.total||0);
   }
-  try{
-    tiers=(await env.DB.prepare('SELECT tier,min_points,cashback_percent,discount_percent,benefits FROM membership_tiers ORDER BY min_points ASC').all()).results||[];
-  }catch{}
+  tiers=(await env.DB.prepare('SELECT tier,min_points,cashback_percent,discount_percent,benefits FROM membership_tiers ORDER BY min_points ASC').all()).results||[];
   const tierOverride=String(rewardsMember?.tier_override||'').trim();
   const eligible=tiers.filter(t=>Number(t.min_points||0)<=tierEarned);
   const currentTier=tierOverride||eligible[eligible.length-1]?.tier||tiers[0]?.tier||'Member';

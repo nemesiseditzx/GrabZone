@@ -104,19 +104,23 @@ async function requestAccount(clerk,method='GET',body=null){
 }
 function mountAccount(clerk){
  const root=document.getElementById('gzCustomerAccount');if(!root)return;
+ let renderVersion=0,rendering=false,lastSignedIn=null;
  const renderSignedOut=()=>{
+  renderVersion++;rendering=false;
   root.innerHTML='<section class="gz-account-card gz-account-signin"><h1>Sign in to GrabZone</h1><p class="gz-account-sub">Sign in or create your account to view your profile, orders and rewards.</p><div id="gzAccountSignIn"></div></section>';
   try{clerk.mountSignIn(document.getElementById('gzAccountSignIn'))}catch(e){root.querySelector('.gz-account-card').insertAdjacentHTML('beforeend','<p class="gz-account-status gz-account-error">'+esc(e.message)+'</p>')}
  };
  const renderSignedIn=async()=>{
+  if(rendering)return;
+  rendering=true;const renderId=++renderVersion;
   root.innerHTML='<div class="gz-account-status">Loading your account…</div>';
   try{
-   const data=await requestAccount(clerk),p=data.profile||{},gp=data.rewards||{},pt=data.points||{};
+   const data=await requestAccount(clerk);if(renderId!==renderVersion)return;const p=data.profile||{},gp=data.rewards||{},pt=data.points||{};
    root.innerHTML='<h1>Your Profile</h1><p class="gz-account-sub">Manage your GrabZone account and review your orders.</p>'+
     '<nav class="gz-account-nav"><a href="#gzProfile">Your Profile</a><a href="#gzOrders">My Orders</a><a href="#gzMembers">GrabZone Members</a>'+(p.dashboard&&p.role!=='customer'?'<a href="'+esc(p.dashboard)+'">'+esc(p.role.charAt(0).toUpperCase()+p.role.slice(1))+' Dashboard</a>':'')+'</nav>'+
     '<section class="gz-account-card" id="gzProfile"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Profile information</h2><span class="gz-account-role">'+esc(p.role||'customer')+'</span></div>'+
     '<form id="gzAccountProfileForm" class="gz-account-profile" style="margin-top:18px"><label>First name<input name="first_name" maxlength="80" required value="'+esc(p.first_name)+'"></label><label>Last name<input name="last_name" maxlength="80" value="'+esc(p.last_name)+'"></label><label style="grid-column:1/-1">Email<input value="'+esc(p.email)+'" readonly></label><label style="grid-column:1/-1">Phone<input value="'+esc(p.phone)+'" readonly></label><div style="grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap"><button class="gz-account-btn primary" type="submit">Save profile</button><button class="gz-account-btn danger" type="button" id="gzAccountSignOut">Sign out</button></div><p id="gzAccountProfileMessage" style="grid-column:1/-1;color:#666;font-size:12px;margin:0"></p></form></section>'+
-    '<section class="gz-account-card" id="gzOrders"><h2 style="margin:0 0 14px">My Orders</h2><div class="gz-account-orders">'+(data.orders?.length?data.orders.map(o=>'<article class="gz-account-order"><div><strong>Order '+esc(o.order_number||'')+'</strong><small>'+esc(o.created_at||'')+' · '+esc(o.status||'Processing')+'</small><small>Tracking: '+esc(o.public_tracking_id||'Not assigned')+'</small></div><strong>৳'+Number(o.total||0).toLocaleString('en-BD')+'</strong></article>').join(''):'<div class="gz-account-empty">No orders were found for your verified Clerk email or phone yet.</div>')+'</div></section>'+
+    '<section class="gz-account-card" id="gzOrders"><h2 style="margin:0 0 14px">My Orders</h2><div class="gz-account-orders">'+(data.orders?.length?data.orders.map(o=>'<article class="gz-account-order"><div><strong>Order '+esc(o.order_number||'')+'</strong><small>'+esc(o.created_at||'')+' · '+esc(o.status||'Processing')+'</small><small>Tracking: '+esc(o.public_tracking_id||'Not assigned')+'</small><small>'+(Array.isArray(o.items)&&o.items.length?o.items.slice(0,3).map(i=>esc(i.product_name)+' × '+Number(i.quantity||1)).join(' · '):'Order details unavailable')+'</small></div><strong>৳'+Number(o.total||0).toLocaleString('en-BD')+'</strong></article>').join(''):'<div class="gz-account-empty">No orders were found for your verified Clerk email or phone yet.</div>')+'</div></section>'+
     '<section class="gz-account-card" id="gzMembers"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div style="font-size:10px;letter-spacing:.14em;font-weight:900;color:#f56a12">GRABZONE MEMBERS</div><h2 style="margin:4px 0 7px">Your Membership &amp; GrabPoints</h2><p class="gz-account-sub" style="margin:0">Your linked rewards, balance, tier and activity—without a separate Rewards email/PIN login.</p></div><span class="gz-account-role">'+esc(gp.tier||'Customer Account')+'</span></div>'+
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:18px">'+
     '<div style="padding:16px;border-radius:14px;background:#fff4e9;border:1px solid #ffdfc4"><small style="color:#8a4b20;font-weight:800">AVAILABLE GP</small><div class="gz-account-points">'+Number(pt.points||0).toLocaleString()+'</div></div>'+
@@ -135,10 +139,10 @@ function mountAccount(clerk){
    const form=root.querySelector('#gzAccountProfileForm');
    form.addEventListener('submit',async e=>{e.preventDefault();const msg=root.querySelector('#gzAccountProfileMessage'),btn=form.querySelector('button[type="submit"]');btn.disabled=true;msg.textContent='Saving…';try{const fd=new FormData(form);await requestAccount(clerk,'PATCH',{first_name:fd.get('first_name'),last_name:fd.get('last_name')});msg.textContent='Profile updated.'}catch(err){msg.textContent=err.message}finally{btn.disabled=false}});
    root.querySelector('#gzAccountSignOut').addEventListener('click',async()=>{try{await clerk.signOut({redirectUrl:'/'})}catch(e){root.querySelector('#gzAccountProfileMessage').textContent=e.message}});
-  }catch(e){root.innerHTML='<div class="gz-account-status gz-account-error">'+esc(e.message)+'<p style="margin-top:10px"><button class="gz-account-btn" id="gzAccountRetry" type="button">Retry</button></p></div>';root.querySelector('#gzAccountRetry')?.addEventListener('click',renderSignedIn)}
+  }catch(e){if(renderId!==renderVersion)return;root.innerHTML='<div class="gz-account-status gz-account-error">'+esc(e.message)+'<p style="margin-top:10px"><button class="gz-account-btn" id="gzAccountRetry" type="button">Retry</button></p></div>';root.querySelector('#gzAccountRetry')?.addEventListener('click',renderSignedIn)}finally{if(renderId===renderVersion)rendering=false}
  };
- const update=()=>clerk.isSignedIn?renderSignedIn():renderSignedOut();
- update();try{clerk.addListener(()=>{if(clerk.isSignedIn)renderSignedIn();else renderSignedOut()})}catch{}
+ const update=()=>{const signed=!!clerk.isSignedIn;if(signed===lastSignedIn)return;lastSignedIn=signed;signed?renderSignedIn():renderSignedOut()};
+ update();try{clerk.addListener(update)}catch{}
 }
 async function boot(){
  const accountRoot=document.getElementById('gzCustomerAccount');if(accountRoot)accountRoot.dataset.gzAccountBooted='1';

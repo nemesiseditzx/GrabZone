@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS rewards_vouchers (code TEXT PRIMARY KEY,member_id TEX
 CREATE INDEX IF NOT EXISTS rewards_vouchers_member_idx ON rewards_vouchers(member_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS rewards_vouchers_phone_idx ON rewards_vouchers(phone,status,expires_at);
 CREATE INDEX IF NOT EXISTS rewards_vouchers_status_idx ON rewards_vouchers(status,expires_at);
+CREATE TABLE IF NOT EXISTS customer_accounts (clerk_user_id TEXT PRIMARY KEY,email TEXT,phone TEXT,first_name TEXT,last_name TEXT,image_url TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS customer_accounts_email_idx ON customer_accounts(email);
 CREATE TABLE IF NOT EXISTS customer_points (phone TEXT PRIMARY KEY, points INTEGER NOT NULL DEFAULT 0, total_earned INTEGER NOT NULL DEFAULT 0, total_redeemed INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS grabpoints_ledger (id TEXT PRIMARY KEY, phone TEXT NOT NULL, order_id TEXT, points INTEGER NOT NULL, type TEXT NOT NULL, reference TEXT, reason TEXT, admin_id TEXT, balance_after INTEGER, qualifying_points INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, UNIQUE(order_id,type));
 CREATE INDEX IF NOT EXISTS grabpoints_ledger_phone_idx ON grabpoints_ledger(phone,created_at DESC);
