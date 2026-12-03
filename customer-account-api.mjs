@@ -177,6 +177,20 @@ async function adminMembers(req,env,adminSession){
       total=Array.isArray(page)?batch.length:Number(page.total_count||batch.length);
       users.push(...batch);offset+=batch.length;if(!batch.length)break;
     }
+    await runD1SetupOnce(env.DB,'customer-account-schema',async()=>{
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS customer_accounts(
+        clerk_user_id TEXT PRIMARY KEY,email TEXT,phone TEXT,first_name TEXT,last_name TEXT,image_url TEXT,
+        created_at TEXT NOT NULL,updated_at TEXT NOT NULL
+      )`).run();
+      await env.DB.prepare('CREATE INDEX IF NOT EXISTS customer_accounts_email_idx ON customer_accounts(email)').run();
+    });
+    const activeClerkIds=new Set(users.map(user=>String(user.id)));
+    const storedProfiles=(await env.DB.prepare('SELECT clerk_user_id,email,phone,first_name,last_name,image_url,created_at,updated_at FROM customer_accounts ORDER BY updated_at DESC').all()).results||[];
+    const legacy_customer_profiles=storedProfiles.filter(profile=>!activeClerkIds.has(String(profile.clerk_user_id))).map(profile=>({
+      clerk_user_id:profile.clerk_user_id,name:[clean(profile.first_name),clean(profile.last_name)].filter(Boolean).join(' ')||profile.email||'Saved Customer Profile',
+      email:profile.email||'',phone:profile.phone||'',image_url:profile.image_url||'',created_at:profile.created_at||null,updated_at:profile.updated_at||null,account_type:'Saved customer profile (Clerk account no longer listed)'
+    }));
+
     const rewards=(await env.DB.prepare(`SELECT m.id,m.member_id,m.name,m.phone,m.email,m.status,m.tier_override,m.created_at,
       COALESCE(p.points,0) points,COALESCE(p.total_earned,0) total_earned,COALESCE(p.total_redeemed,0) total_redeemed
       FROM rewards_members m LEFT JOIN customer_points p ON p.phone=m.phone ORDER BY m.created_at DESC`).all()).results||[];
@@ -208,7 +222,7 @@ async function adminMembers(req,env,adminSession){
     const legacyPoints=(await env.DB.prepare('SELECT phone,points,total_earned,total_redeemed,updated_at FROM customer_points ORDER BY updated_at DESC LIMIT 2000').all()).results||[];
     const unlinked_points=legacyPoints.filter(row=>!linkedPhones.has(normalizePhone(row.phone))).map(row=>({phone:row.phone,points:Number(row.points||0),total_earned:Number(row.total_earned||0),total_redeemed:Number(row.total_redeemed||0),updated_at:row.updated_at||null}));
     const legacy_rewards=rewards.filter(row=>!used.has(row.id)).map(row=>({member_id:row.member_id,name:row.name,phone:row.phone,email:row.email,status:row.status,tier_override:row.tier_override||null,points:Number(row.points||0),total_earned:Number(row.total_earned||0),total_redeemed:Number(row.total_redeemed||0),created_at:row.created_at||null}));
-    return json({ok:true,total:customers.length,customers,legacy_rewards,unlinked_points});
+    return json({ok:true,total:customers.length,customers,legacy_customer_profiles,legacy_rewards,unlinked_points});
   }catch(err){console.error('Admin customer directory failed',err);return json({error:'Customer directory could not be loaded.'},502)}
 }
 export default {fetch:async(req,env,adminSession=null)=>{
