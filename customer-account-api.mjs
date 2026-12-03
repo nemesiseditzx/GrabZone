@@ -97,7 +97,7 @@ async function accountData(env,profile){
   let orders=[];
   if(email||phone||rewardsMember){
     const linkedPhone=phone||normalizePhone(rewardsMember?.phone);
-    orders=(await env.DB.prepare(`SELECT order_number,status,total,created_at,public_tracking_id
+    orders=(await env.DB.prepare(`SELECT order_number,customer_name,email,phone,division,district,upazila,address,subtotal,shipping_charge,total,status,created_at,public_tracking_id
       FROM orders WHERE (?<>'' AND lower(email)=lower(?)) OR (?<>'' AND phone=?)
       ORDER BY created_at DESC LIMIT 50`).bind(email,email,linkedPhone,linkedPhone).all()).results||[];
   }
