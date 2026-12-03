@@ -8,9 +8,22 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&
 let clerkPromise=null;
 function loadScript(src,attrs={}){
  return new Promise((resolve,reject)=>{
+  let settled=false;
+  let timer;
+  const finish=err=>{if(settled)return;settled=true;if(timer)clearTimeout(timer);err?reject(err):resolve()};
+  timer=setTimeout(()=>finish(new Error('Clerk script loading timed out. Check your connection and Clerk domain.')),15000);
   const existing=[...document.scripts].find(s=>s.src===src);
-  if(existing){if(existing.dataset.gzLoaded==='1'||existing.readyState==='complete'||existing.readyState==='loaded')return resolve();existing.addEventListener('load',()=>{existing.dataset.gzLoaded='1';resolve()},{once:true});existing.addEventListener('error',reject,{once:true});return}
-  const s=document.createElement('script');s.src=src;s.async=true;s.crossOrigin='anonymous';Object.entries(attrs).forEach(([k,v])=>s.setAttribute(k,v));s.addEventListener('load',()=>{s.dataset.gzLoaded='1';resolve()},{once:true});s.addEventListener('error',()=>reject(new Error('Clerk script could not load')),{once:true});document.head.appendChild(s);
+  if(existing){
+   if(existing.dataset.gzLoaded==='1'||existing.readyState==='complete'||existing.readyState==='loaded')return finish();
+   existing.addEventListener('load',()=>{existing.dataset.gzLoaded='1';finish()},{once:true});
+   existing.addEventListener('error',()=>finish(new Error('Clerk script could not load')),{once:true});
+   return;
+  }
+  const s=document.createElement('script');s.src=src;s.async=true;s.crossOrigin='anonymous';
+  Object.entries(attrs).forEach(([k,v])=>s.setAttribute(k,v));
+  s.addEventListener('load',()=>{s.dataset.gzLoaded='1';finish()},{once:true});
+  s.addEventListener('error',()=>finish(new Error('Clerk script could not load')),{once:true});
+  document.head.appendChild(s);
  });
 }
 async function getClerk(){
