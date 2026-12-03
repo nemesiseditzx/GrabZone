@@ -57,3 +57,13 @@ test('storefront exposes deterministic product sort options and applies them bef
   assert.match(store, /filtered\.sort\(\(a, b\) => Number\(b\.price \|\| 0\) - Number\(a\.price \|\| 0\)\)/);
   assert.match(store, /localeCompare\(String\(b\.name \|\| ""\)/);
 });
+
+
+test('product gallery supports accessible full-size image preview with keyboard close', () => {
+  assert.match(store, /gz-product-lightbox/);
+  assert.match(store, /aria-modal", "true"/);
+  assert.match(store, /View larger product image/);
+  assert.match(store, /event.key === "Escape"/);
+  assert.match(store, /event.key === "Enter" \\|\\| event.key === " "/);
+  assert.match(store, /mainImage.focus()/);
+});
