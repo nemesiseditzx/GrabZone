@@ -81,3 +81,41 @@ test('product gallery exposes thumbnail labels and selected state to assistive t
   assert.match(store, /aria-current", index === 0 \? "true" : "false"/);
   assert.match(store, /thumb\.setAttribute\("aria-current", i === index \? "true" : "false"\)/);
 });
+
+
+test('mobile header keeps logo, search, profile and menu inside a two-row grid', () => {
+  assert.match(css, /grid-template-areas:"brand actions menu" "search search search"/);
+  assert.match(css, /#gzHeaderSearch #search\{display:block!important;width:100%!important/);
+  assert.match(css, /\.header>\.mobile-menu-btn\{grid-area:menu!important/);
+});
+
+test('mobile profile opens an embedded account panel without leaving the storefront', () => {
+  assert.match(js, /gzMobileProfilePanel/);
+  assert.match(js, /\/account\?tab=overview&embedded=1/);
+  assert.match(js, /openProfilePanel\(\)/);
+  assert.match(js, /closeProfilePanel\(\)/);
+  assert.match(account, /gz-account-embedded/);
+});
+
+test('standalone customer account retains fixed Home Shop Cart Profile dock', () => {
+  const dock = account.match(/<nav class="gz-account-mobile-dock"[\s\S]*?<\/nav>/)?.[0] || '';
+  assert.ok(dock, 'account mobile dock exists');
+  for (const label of ['Home', 'Shop', 'Cart', 'Profile']) assert.match(dock, new RegExp(label));
+  assert.match(dock, /href="\/?openCart=1"/);
+  assert.match(css, /\.gz-account-mobile-dock\{position:fixed!important/);
+});
+
+test('customer D1 client retries only safe reads and has bounded request timeouts', () => {
+  const client = readFileSync(new URL('../d1-client.js', import.meta.url), 'utf8');
+  assert.match(client, /gzRetryableRead/);
+  assert.match(client, /payload\.action==='select'/);
+  assert.match(client, /retryable\?10000:20000/);
+  assert.match(client, /\[408,425,429,500,502,503,504\]/);
+});
+
+test('storefront catalogue startup waits briefly for D1 and prevents concurrent duplicate loads', () => {
+  assert.match(store, /let productLoadPromise = null/);
+  assert.match(store, /if \(productLoadPromise\) return productLoadPromise/);
+  assert.match(store, /bounded startup wait/);
+  assert.match(store, /could not connect\. Check your connection and retry/);
+});
