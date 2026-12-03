@@ -126,6 +126,7 @@ async function adminMembers(req,env,adminSession){
     const rewards=(await env.DB.prepare(`SELECT m.id,m.member_id,m.name,m.phone,m.email,m.status,m.tier_override,m.created_at,
       COALESCE(p.points,0) points,COALESCE(p.total_earned,0) total_earned,COALESCE(p.total_redeemed,0) total_redeemed
       FROM rewards_members m LEFT JOIN customer_points p ON p.phone=m.phone ORDER BY m.created_at DESC`).all()).results||[];
+    const pointRows=(await env.DB.prepare('SELECT phone,points,total_earned,total_redeemed FROM customer_points').all()).results||[];
     const used=new Set();
     const customers=users.map(user=>{
       const p=verifiedPrimary(user),phone=normalizePhone(p.phone),email=p.email.toLowerCase();
@@ -133,11 +134,12 @@ async function adminMembers(req,env,adminSession){
       if(p.phoneVerified&&phone)reward=rewards.find(m=>!used.has(m.id)&&normalizePhone(m.phone)===phone)||null;
       if(!reward&&p.emailVerified&&email)reward=rewards.find(m=>!used.has(m.id)&&String(m.email||'').toLowerCase()===email)||null;
       if(reward)used.add(reward.id);
+      const pointRow=(reward?pointRows.find(x=>normalizePhone(x.phone)===normalizePhone(reward.phone)):null)||(p.phoneVerified&&phone?pointRows.find(x=>normalizePhone(x.phone)===phone):null)||null;
       return {clerk_user_id:user.id,name:[clean(user.first_name),clean(user.last_name)].filter(Boolean).join(' ')||p.email||'GrabZone Customer',
         email:p.email,email_verified:p.emailVerified,phone:p.phone,phone_verified:p.phoneVerified,image_url:clean(user.image_url,1000),
         created_at:new Date(Number(user.created_at||Date.now())).toISOString(),rewards_member:reward,
-        points:Number(reward?.points||0),total_earned:Number(reward?.total_earned||0),total_redeemed:Number(reward?.total_redeemed||0),
-        rewards_linked:!!reward,account_type:'Clerk account'};
+        points:Number(pointRow?.points||0),total_earned:Number(pointRow?.total_earned||0),total_redeemed:Number(pointRow?.total_redeemed||0),
+        rewards_linked:!!reward,points_linked:!!pointRow,account_type:'Clerk account'};
     });
     return json({ok:true,total:customers.length,customers});
   }catch(err){console.error('Admin customer directory failed',err);return json({error:'Customer directory could not be loaded.'},502)}
