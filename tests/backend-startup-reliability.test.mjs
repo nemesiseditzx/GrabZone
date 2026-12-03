@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const worker = await readFile(new URL('../worker.mjs', import.meta.url), 'utf8');
+const marketplace = await readFile(new URL('../vendor-marketplace-complete.mjs', import.meta.url), 'utf8');
 const client = await readFile(new URL('../d1-client.js', import.meta.url), 'utf8');
 const store = await readFile(new URL('../store.js', import.meta.url), 'utf8');
 const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
@@ -31,4 +32,15 @@ test('homepage starts the catalogue boot once and offers explicit retry on failu
 
 test('homepage cache key points at the single-attempt D1 client', () => {
   assert.ok(index.includes('d1-client.js?v=20261203-singleattempt2'));
+});
+
+test('stable marketplace router sends ordinary D1 reads around vendor schema bootstrap', () => {
+  const start = marketplace.indexOf("async function api(req,e)");
+  const route = marketplace.indexOf("if(p==='/api/d1')", start);
+  const vendorSchema = marketplace.indexOf("if(p==='/api/vendor-auth')await authSchema(e);else await schema(e);", start);
+  assert.ok(start >= 0 && route > start && vendorSchema > route);
+  const ordinaryD1 = marketplace.slice(route, vendorSchema);
+  assert.ok(ordinaryD1.includes("return legacy.fetch(req,e)"));
+  assert.ok(ordinaryD1.includes("b.fn==='create_public_order'"));
+  assert.ok(!ordinaryD1.includes("await schema(e)"));
 });
