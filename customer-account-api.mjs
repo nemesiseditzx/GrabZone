@@ -110,8 +110,8 @@ async function adminMembers(req,env,adminSession){
   try{
     const url=new URL(req.url),userId=clean(url.searchParams.get('user_id'),160);
     if(userId){
-      const user=await clerkUser(env,userId),p=verifiedPrimary(user);
-      const profile={clerk_user_id:user.id,email:p.email,email_verified:p.emailVerified,phone:p.phone,phone_verified:p.phoneVerified,first_name:clean(user.first_name),last_name:clean(user.last_name),image_url:clean(user.image_url,1000),created_at:new Date(Number(user.created_at||Date.now())).toISOString()};
+      const user=await clerkUser(env,userId),profile=await syncCustomer(env,user);
+      profile.clerk_user_id=user.id;profile.created_at=new Date(Number(user.created_at||Date.now())).toISOString();
       const data=await accountData(env,profile);
       return json({ok:true,customer:{...data}});
     }
