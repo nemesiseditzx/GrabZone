@@ -122,3 +122,12 @@ test('storefront catalogue uses marketplace API first and bounded legacy fallbac
   assert.ok(store.includes("const settingsPromise = sb ? loadSettings()"));
   assert.doesNotMatch(store, /if \(!sb\) \{[\s\S]{0,220}return;[\s\S]{0,100}await loadProducts\(\)/);
 });
+
+test('embedded customer account uses a single compact mobile header and paired English/Bengali fonts', () => {
+  assert.ok(!account.includes('">\\n<script>'), 'no escaped newline should leak into rendered page');
+  assert.match(account, /Plus\+Jakarta\+Sans/);
+  assert.match(account, /Noto\+Sans\+Bengali/);
+  assert.match(account, /gz-account-embedded \.gz-ac-header,[\s\S]*?display:none!important/);
+  assert.match(account, /gz-account-embedded \.gz-ac-title\{font-size:clamp\(25px/);
+  assert.match(account, /gz-account-embedded \.gz-ac-benefits\{grid-template-columns:repeat\(2/);
+});
