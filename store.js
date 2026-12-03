@@ -1859,6 +1859,10 @@ async function renderDetail() {
   try{const er=await fetch('/api/rewards/eligibility?product_id='+encodeURIComponent(product.id),{cache:'no-store'});if(er.ok){const eligibility=await er.json();const badges=[];if(eligibility.rewards_eligible)badges.push('Rewards Eligible');if(eligibility.referral_eligible)badges.push('Referral Eligible');if(badges.length){const priceEl=element.querySelector('.detail-price');if(priceEl){const wrap=document.createElement('div');wrap.className='gz-product-benefit-badges';wrap.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';wrap.innerHTML=badges.map(x=>'<span style="display:inline-flex;background:#e4f7ea;color:#16723b;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:900">'+x+'</span>').join('');priceEl.parentNode.insertBefore(wrap,priceEl)}}}}catch(e){console.warn('Rewards eligibility unavailable',e)}
 
   window.__gallery = gallery;
+  document.querySelectorAll(".gallery-thumb").forEach((thumb, index) => {
+    thumb.setAttribute("aria-label", "Show product image " + (index + 1));
+    thumb.setAttribute("aria-current", index === 0 ? "true" : "false");
+  });
 
   // Product image tap/click opens an accessible, full-size lightbox without
   // changing the gallery selection or cart state.
@@ -2027,6 +2031,7 @@ function showGalleryImage(index) {
                 "active",
                 i === index
             );
+            thumb.setAttribute("aria-current", i === index ? "true" : "false");
         });
 }
 
