@@ -42,5 +42,5 @@ test('Cloudflare Workers preview frontends call their own backend origin', async
   assert.equal(preview.backendUrl, 'https://renovation-preview.grabzone.workers.dev');
 
   const production = loadConfig('grabzone.tech', 'https://grabzone.tech');
-  assert.equal(production.backendUrl, 'https://grabzone.nemesiseditzx984.workers.dev');
+  assert.equal(production.backendUrl, 'https://grabzone.tech');
 });
