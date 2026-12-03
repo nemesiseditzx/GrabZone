@@ -79,7 +79,7 @@ async function syncCustomer(env,user){
   const now=new Date().toISOString();
   await env.DB.prepare(`INSERT INTO customer_accounts(clerk_user_id,email,phone,first_name,last_name,image_url,created_at,updated_at)
     VALUES(?,?,?,?,?,?,?,?)
-    ON CONFLICT(clerk_user_id) DO UPDATE SET email=excluded.email,phone=excluded.phone,first_name=excluded.first_name,last_name=excluded.last_name,image_url=excluded.image_url,updated_at=excluded.updated_at`)
+    ON CONFLICT(clerk_user_id) DO UPDATE SET email=CASE WHEN excluded.email<>'' THEN excluded.email ELSE customer_accounts.email END,phone=CASE WHEN excluded.phone<>'' THEN excluded.phone ELSE customer_accounts.phone END,first_name=CASE WHEN excluded.first_name<>'' THEN excluded.first_name ELSE customer_accounts.first_name END,last_name=CASE WHEN excluded.last_name<>'' THEN excluded.last_name ELSE customer_accounts.last_name END,image_url=CASE WHEN excluded.image_url<>'' THEN excluded.image_url ELSE customer_accounts.image_url END,updated_at=excluded.updated_at`)
     .bind(user.id,email,phone,clean(user.first_name),clean(user.last_name),clean(user.image_url,1000),now,now).run();
   let role='customer',dashboard='/account.html';
   if(email){
@@ -180,7 +180,11 @@ async function adminMembers(req,env,adminSession){
     const rewards=(await env.DB.prepare(`SELECT m.id,m.member_id,m.name,m.phone,m.email,m.status,m.tier_override,m.created_at,
       COALESCE(p.points,0) points,COALESCE(p.total_earned,0) total_earned,COALESCE(p.total_redeemed,0) total_redeemed
       FROM rewards_members m LEFT JOIN customer_points p ON p.phone=m.phone ORDER BY m.created_at DESC`).all()).results||[];
-    const phones=[...new Set(users.filter(user=>verifiedPrimary(user).phoneVerified).map(user=>normalizePhone(verifiedPrimary(user).phone)).filter(Boolean))];
+    const clerkPhones=users.filter(user=>verifiedPrimary(user).phoneVerified).map(user=>normalizePhone(verifiedPrimary(user).phone)).filter(Boolean);
+    // Include legacy Rewards member phones too: an account matched by verified email may
+    // have its historical GrabPoints balance stored under a different phone number.
+    const rewardsPhones=rewards.map(member=>normalizePhone(member.phone)).filter(Boolean);
+    const phones=[...new Set([...clerkPhones,...rewardsPhones])];
     const pointRows=[];
     for(let i=0;i<phones.length;i+=90){
       const chunk=phones.slice(i,i+90),marks=chunk.map(()=>'?').join(',');
