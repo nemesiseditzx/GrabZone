@@ -146,7 +146,11 @@ async function adminMembers(req,env,adminSession){
         points:Number(pointRow?.points||0),total_earned:Number(pointRow?.total_earned||0),total_redeemed:Number(pointRow?.total_redeemed||0),
         rewards_linked:!!reward,points_linked:!!pointRow,account_type:'Clerk account'};
     });
-    return json({ok:true,total:customers.length,customers});
+    const linkedPhones=new Set(customers.map(c=>normalizePhone(c.rewards_member?.phone||(c.phone_verified?c.phone:''))).filter(Boolean));
+    const legacyPoints=(await env.DB.prepare('SELECT phone,points,total_earned,total_redeemed,updated_at FROM customer_points ORDER BY updated_at DESC LIMIT 2000').all()).results||[];
+    const unlinked_points=legacyPoints.filter(row=>!linkedPhones.has(normalizePhone(row.phone))).map(row=>({phone:row.phone,points:Number(row.points||0),total_earned:Number(row.total_earned||0),total_redeemed:Number(row.total_redeemed||0),updated_at:row.updated_at||null}));
+    const legacy_rewards=rewards.filter(row=>!used.has(row.id)).map(row=>({member_id:row.member_id,name:row.name,phone:row.phone,email:row.email,status:row.status,tier_override:row.tier_override||null,points:Number(row.points||0),total_earned:Number(row.total_earned||0),total_redeemed:Number(row.total_redeemed||0),created_at:row.created_at||null}));
+    return json({ok:true,total:customers.length,customers,legacy_rewards,unlinked_points});
   }catch(err){console.error('Admin customer directory failed',err);return json({error:'Customer directory could not be loaded.'},502)}
 }
 export default {fetch:async(req,env,adminSession=null)=>{
