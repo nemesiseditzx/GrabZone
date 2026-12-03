@@ -16,6 +16,9 @@ test('public storefront table reads bypass full schema bootstrap on cold isolate
 test('health endpoint checks a real D1 query, not only the binding object', () => {
   assert.ok(worker.includes('if(p==="/api/health"){try{await q(env,"SELECT 1 AS ok")'));
   assert.ok(worker.includes('D1 health check failed'));
+  assert.ok(worker.includes('catalogue_ready:schemaReady'));
+  assert.ok(worker.includes('published_products:publishedProducts'));
+  assert.ok(worker.includes("SELECT COUNT(*) AS n FROM products WHERE published=1"));
 });
 
 test('storefront backend request is bounded and does not automatically issue duplicate retry', () => {
