@@ -1711,12 +1711,15 @@ async function renderDetail() {
     return;
   }
 
-  const { data: images } =
-    await sb
+  let images = null;
+  if (sb) {
+    const imageResult = await sb
       .from("product_images")
       .select("*")
       .eq("product_id", productId)
       .order("sort_order");
+    images = imageResult?.data || null;
+  }
 
   // Also read the public marketplace API so the storefront gallery uses the
   // same complete image set as the vendor/admin product editor.
