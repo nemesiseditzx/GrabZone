@@ -67,3 +67,17 @@ test('product gallery supports accessible full-size image preview with keyboard 
   assert.match(store, /event.key === "Enter" \\|\\| event.key === " "/);
   assert.match(store, /mainImage.focus()/);
 });
+
+
+test('product detail layout adapts for mobile and tablet widths', () => {
+  const productPage = readFileSync(new URL('../product.html', import.meta.url), 'utf8');
+  assert.match(productPage, /@media\(max-width:700px\)[\s\S]*?\.detail-grid\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(productPage, /@media\(min-width:701px\) and \(max-width:1000px\)/);
+  assert.match(productPage, /scroll-snap-type:x proximity/);
+});
+
+test('product gallery exposes thumbnail labels and selected state to assistive technology', () => {
+  assert.match(store, /Show product image/);
+  assert.match(store, /aria-current", index === 0 \? "true" : "false"/);
+  assert.match(store, /thumb\.setAttribute\("aria-current", i === index \? "true" : "false"\)/);
+});
