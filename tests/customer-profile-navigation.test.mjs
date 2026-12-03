@@ -105,12 +105,12 @@ test('standalone customer account retains fixed Home Shop Cart Profile dock', ()
   assert.match(css, /\.gz-account-mobile-dock\{position:fixed!important/);
 });
 
-test('customer D1 client retries only safe reads and has bounded request timeouts', () => {
+test('customer D1 client uses a single bounded read request', () => {
   const client = readFileSync(new URL('../d1-client.js', import.meta.url), 'utf8');
   assert.match(client, /gzRetryableRead/);
-  assert.match(client, /payload\.action==='select'/);
-  assert.match(client, /retryable\?10000:20000/);
-  assert.match(client, /\[408,425,429,500,502,503,504\]/);
+  assert.match(client, /retryable\?15000:20000/);
+  assert.doesNotMatch(client, /const max=retryable\?2:1/);
+  assert.doesNotMatch(client, /\[408,425,429,500,502,503,504\]/);
 });
 
 test('storefront catalogue startup waits briefly for D1 and prevents concurrent duplicate loads', () => {
