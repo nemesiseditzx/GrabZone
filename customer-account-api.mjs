@@ -111,7 +111,7 @@ async function accountData(env,profile){
       FROM orders WHERE (?<>'' AND lower(email)=lower(?)) OR (?<>'' AND phone=?)
       ORDER BY created_at DESC LIMIT 50`).bind(email,email,linkedPhone,linkedPhone).all()).results||[];
   }
-  const rewardsPhone=normalizePhone(rewardsMember?.phone||profile.phone);
+  const rewardsPhone=normalizePhone(rewardsMember?.phone||(profile.phone_verified?profile.phone:''));
   let history=[],vouchers=[],tiers=[],tierEarned=0;
   if(rewardsPhone){
     try{
