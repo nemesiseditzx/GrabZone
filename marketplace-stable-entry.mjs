@@ -142,7 +142,7 @@ if(req.method==='GET'||req.method==='HEAD'){
   }
 }
 const finish=async x=>inject(x,req,env);
-const customerAccountResponse=await customerAccount.fetch(req,env);if(customerAccountResponse)return finish(customerAccountResponse);
+const memberAdminSession=p==='/api/admin/grabzone-members'?await admin(req,env):null;const customerAccountResponse=await customerAccount.fetch(req,env,memberAdminSession);if(customerAccountResponse)return finish(customerAccountResponse);
 const cleanStorePath=async()=>{
   const m=/^\/store\/([^/]+)\/?$/i.exec(new URL(req.url).pathname);
   if(!m||(req.method!=='GET'&&req.method!=='HEAD'))return null;
