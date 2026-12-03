@@ -6,6 +6,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../grabzone-customer-profile-nav.css', import.meta.url), 'utf8');
 const js = readFileSync(new URL('../grabzone-customer-profile-nav.js', import.meta.url), 'utf8');
 const account = readFileSync(new URL('../account.html', import.meta.url), 'utf8');
+const store = readFileSync(new URL('../store.js', import.meta.url), 'utf8');
 
 test('storefront account trigger replaces the old My Account navigation label', () => {
   assert.match(html, /id="gzHeaderProfile"/);
@@ -44,4 +45,15 @@ test('customer account dashboard collapses to a usable mobile layout', () => {
   assert.match(account, /@media\(max-width:760px\)[\s\S]*?\.gz-ac-dashboard\{grid-template-columns:minmax\(0,1fr\)/);
   assert.match(account, /\.gz-ac-sidebar\{display:flex;flex-wrap:nowrap;[\s\S]*?overflow-x:auto/);
   assert.match(account, /@media\(max-width:560px\)[\s\S]*?\.gz-ac-statgrid\{grid-template-columns:1fr\}/);
+});
+
+
+test('storefront exposes deterministic product sort options and applies them before pagination', () => {
+  assert.match(html, /id="gzProductSort"/);
+  for (const mode of ['relevance', 'price-low', 'price-high', 'name']) {
+    assert.match(html, new RegExp('value="' + mode + '"'));
+  }
+  assert.match(store, /filtered\.sort\(\(a, b\) => Number\(a\.price \|\| 0\) - Number\(b\.price \|\| 0\)\)/);
+  assert.match(store, /filtered\.sort\(\(a, b\) => Number\(b\.price \|\| 0\) - Number\(a\.price \|\| 0\)\)/);
+  assert.match(store, /localeCompare\(String\(b\.name \|\| ""\)/);
 });
