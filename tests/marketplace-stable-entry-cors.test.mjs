@@ -46,20 +46,13 @@ test('stable Worker applies CORS to the final response from every routed handler
   assert.match(entry, /const res=await gzFinalize\(req,env,await gzRoute\(req,env,ctx\)\);return gzApplyCors\(res,req,env\)/);
 });
 
-test('account clean URL redirects to a non-Worker-first static account asset', async () => {
-  const { default: worker } = await import('../marketplace-stable-entry.mjs');
-  let assetFetched = false;
-  const env = { ASSETS: { fetch: async () => {
-    assetFetched = true;
-    return new Response('<!doctype html><html><body>account page</body></html>', {
-      status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' }
-    });
-  } } };
-  const response = await worker.fetch(new Request('https://grabzone.tech/account?tab=grabpoints', {
-    headers: { Accept: 'text/html' }
-  }), env, {});
-  assert.equal(response.status, 302);
-  assert.equal(new URL(response.headers.get('Location')).pathname, '/customer-account');
-  assert.equal(new URL(response.headers.get('Location')).searchParams.get('tab'), 'grabpoints');
-  assert.equal(assetFetched, false);
+test('account clean URL is served by Cloudflare Assets as account.html', async () => {
+  const config = await readFile(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
+  const page = await readFile(new URL('../account.html', import.meta.url), 'utf8');
+  const routes = config.split('"run_worker_first":')[1]?.split(']')[0] || '';
+  assert.ok(!routes.includes('"/account"'));
+  assert.ok(!routes.includes('"/account/"'));
+  assert.ok(page.includes('gzAccountDashboard'));
+  assert.ok(page.includes('customer-account.js'));
+  assert.ok(page.includes('data-account-tab="grabpoints"'));
 });
