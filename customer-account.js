@@ -19,10 +19,8 @@ async function getClerk(){
   const pk=KEY();if(!pk)throw new Error('Clerk Publishable Key is missing from the Worker configuration.');
   const encoded=pk.split('_')[2];if(!encoded)throw new Error('Clerk Publishable Key is invalid.');
   const domain=atob(encoded).replace(/\$$/,'');const origin='https://'+domain;
-  await Promise.all([
-   loadScript(origin+'/npm/@clerk/ui@1/dist/ui.browser.js'),
-   loadScript(origin+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js',{'data-clerk-publishable-key':pk})
-  ]);
+  if(!window.__internal_ClerkUICtor)await loadScript(origin+'/npm/@clerk/ui@1/dist/ui.browser.js');
+  if(!window.Clerk)await loadScript(origin+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js',{'data-clerk-publishable-key':pk});
   if(!window.Clerk)throw new Error('ClerkJS did not initialize.');
   await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
   return window.Clerk;
