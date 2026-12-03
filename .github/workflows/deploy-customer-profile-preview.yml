@@ -27,6 +27,9 @@ jobs:
             node --check "$file"
           done
 
+      - name: Run regression tests
+        run: node --test tests/*.test.mjs
+
       - name: Deploy isolated customer profile preview Worker
         uses: cloudflare/wrangler-action@v4
         env:
