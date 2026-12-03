@@ -46,19 +46,20 @@ test('stable Worker applies CORS to the final response from every routed handler
   assert.match(entry, /const res=await gzFinalize\(req,env,await gzRoute\(req,env,ctx\)\);return gzApplyCors\(res,req,env\)/);
 });
 
-test('account clean URL is resolved by Assets without requesting account.html and looping', async () => {
+test('account clean URL redirects to a non-Worker-first static account asset', async () => {
   const { default: worker } = await import('../marketplace-stable-entry.mjs');
-  let assetPath = '';
-  const env = { ASSETS: { fetch: async request => {
-    assetPath = new URL(request.url).pathname;
-    return new Response('<!doctype html><html><head></head><body>account page</body></html>', {
+  let assetFetched = false;
+  const env = { ASSETS: { fetch: async () => {
+    assetFetched = true;
+    return new Response('<!doctype html><html><body>account page</body></html>', {
       status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' }
     });
   } } };
   const response = await worker.fetch(new Request('https://grabzone.tech/account?tab=grabpoints', {
     headers: { Accept: 'text/html' }
   }), env, {});
-  assert.equal(response.status, 200);
-  assert.equal(assetPath, '/account');
-  assert.match(await response.text(), /account page/);
+  assert.equal(response.status, 302);
+  assert.equal(new URL(response.headers.get('Location')).pathname, '/customer-account');
+  assert.equal(new URL(response.headers.get('Location')).searchParams.get('tab'), 'grabpoints');
+  assert.equal(assetFetched, false);
 });
