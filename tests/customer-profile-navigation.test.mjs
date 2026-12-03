@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../grabzone-customer-profile-nav.css', import.meta.url), 'utf8');
+const js = readFileSync(new URL('../grabzone-customer-profile-nav.js', import.meta.url), 'utf8');
+
+test('storefront account trigger replaces the old My Account navigation label', () => {
+  assert.match(html, /id="gzHeaderProfile"/);
+  assert.match(html, /href="\/account\?mode=sign-in"/);
+  assert.doesNotMatch(html, /id="[^"]*MyAccount[^"]*"/);
+});
+
+test('mobile bottom navigation exposes Home, Shop, Cart and Profile', () => {
+  const nav = html.match(/<nav id="gzMobileBottomNav"[\s\S]*?<\/nav>/)?.[0] || '';
+  assert.ok(nav, 'mobile bottom navigation exists');
+  for (const label of ['Home', 'Shop', 'Cart', 'Profile']) assert.match(nav, new RegExp(label));
+  assert.match(nav, /href="#shop"/);
+  assert.match(nav, /window\.GrabZoneCart\?\.open\?\./);
+});
+
+test('mobile dock is fixed, safe-area aware, and hides the runtime cart header button', () => {
+  assert.match(css, /\.gz-mobile-bottom-nav\{position:fixed/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /#gzCartButton\{display:none!important\}/);
+});
+
+test('cart count sync watches the header container after cart.js replaces its button', () => {
+  assert.match(js, /new MutationObserver\(syncCart\)\.observe\(cartHost/);
+  assert.match(js, /if\(head&&head\.textContent!==String\(count\)\)/);
+  assert.match(js, /data-gz-cart-count/);
+});
+
+test('profile menu links to all existing customer account sections', () => {
+  for (const tab of ['overview', 'orders', 'grabpoints', 'addresses', 'profile']) {
+    assert.match(js, new RegExp('/account\\?tab=' + tab));
+  }
+});
