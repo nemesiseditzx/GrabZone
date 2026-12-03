@@ -1122,7 +1122,7 @@
           <span class="gz-points-icon">🎁</span>
         </div>
         <div style="display:grid;gap:8px;margin-top:14px">
-          <button id="gzPublicPointsCheck" class="btn btn-dark" type="button">🎁 Join / Login to Rewards</button>
+          <a id="gzPublicPointsCheck" class="btn btn-dark" href="/account?tab=grabpoints">🎁 Open GrabPoints</a>
         </div>
         <div id="gzPublicPointsValue" class="gz-points-value">One optional Rewards account for your GrabPoints and membership.</div>
         <div id="gzPublicPointsMessage" class="gz-points-message" aria-live="polite"></div>
@@ -1354,9 +1354,9 @@
 <script src="rewards.js?v=20261203-unified-account2"></script>
 <script>
 (function(){
-  function gzPublicPoints(){if(window.GrabZoneRewards?.open)window.GrabZoneRewards.open();else window.location.assign('/account?tab=grabpoints');}
+  function gzPublicPoints(){window.location.assign('/account?tab=grabpoints');}
   document.addEventListener('DOMContentLoaded',()=>{
-    document.getElementById('gzPublicPointsCheck')?.addEventListener('click',gzPublicPoints);
+    
     document.getElementById('gzPublicPointsPhone')?.addEventListener('keydown',e=>{if(e.key==='Enter')gzPublicPoints()});
   });
 })();
