@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import customerAccount from '../customer-account-api.mjs';
+
+const request=(path,method='GET',headers={})=>new Request('https://grabzone.tech'+path,{method,headers});
+
+test('ignores routes outside customer account API',async()=>{
+  assert.equal(await customerAccount.fetch(request('/api/health'),{}),null);
+});
+
+test('rejects unsupported account methods',async()=>{
+  const response=await customerAccount.fetch(request('/api/customer/account','DELETE'),{});
+  assert.equal(response.status,405);
+});
+
+test('reports missing Clerk backend configuration without exposing secrets',async()=>{
+  const response=await customerAccount.fetch(request('/api/customer/account'),{DB:{}});
+  assert.equal(response.status,503);
+  const body=await response.json();
+  assert.equal(body.error,'Customer authentication is not configured.');
+});
+
+test('rejects malformed bearer tokens before database access',async()=>{
+  const response=await customerAccount.fetch(request('/api/customer/account','GET',{Authorization:'Bearer invalid-token'}),{
+    DB:{},CLERK_SECRET_KEY:'test-only-placeholder',CLERK_ISSUER:'https://example.clerk.accounts.dev'
+  });
+  assert.equal(response.status,401);
+});
