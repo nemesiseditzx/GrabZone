@@ -119,6 +119,6 @@ test('storefront catalogue uses marketplace API first and bounded legacy fallbac
   assert.match(store, /\/api\/marketplace\/products\?limit=500/);
   assert.match(store, /Marketplace catalogue unavailable; trying the legacy public catalogue/);
   assert.match(store, /for \(let i = 0; i < 20 && !sb; i\+\+\)/);
-  assert.match(store, /if \(sb\) await loadSettings\(\)/);
+  assert.ok(store.includes("const settingsPromise = sb ? loadSettings()"));
   assert.doesNotMatch(store, /if \(!sb\) \{[\s\S]{0,220}return;[\s\S]{0,100}await loadProducts\(\)/);
 });
