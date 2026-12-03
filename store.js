@@ -71,7 +71,8 @@ document.head.appendChild(galleryNavStyle);
 
 let sb = null;
 let allProducts = [];
-let productLoadError = null;\nlet productLoadPromise = null;
+let productLoadError = null;
+let productLoadPromise = null;
 let activeCategory = "All";
 let activeProductPage = 1;
 let lastProductFilterKey = null;
@@ -925,27 +926,53 @@ function gzGetProductDisplaySeed(){
 async function loadProducts() {
   if (productLoadPromise) return productLoadPromise;
   productLoadPromise = (async () => {
-    if (!sb) {
-      for (let i = 0; i < 20 && !sb; i++) {
-        sb = window.grabzoneD1 || null;
-        if (!sb) await new Promise(resolve => setTimeout(resolve, 100));
+    productLoadError = null;
+    let products = [];
+    let marketplaceError = null;
+
+    // The homepage must use the same active-vendor catalogue as Marketplace.
+    // This endpoint is independent of the legacy customer-table adapter.
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let response;
+      try {
+        response = await fetch("/api/marketplace/products?limit=500", {
+          method: "GET",
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller.signal,
+          headers: { Accept: "application/json" }
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Marketplace catalogue request failed.");
+      products = Array.isArray(payload.products) ? payload.products : [];
+    } catch (error) {
+      marketplaceError = error;
+      console.warn("Marketplace catalogue unavailable; trying the legacy public catalogue.", error);
+    }
+
+    // Keep older direct GrabZone products available if the vendor catalogue
+    // endpoint is down or has no published products.
+    if (!products.length) {
+      if (!sb) {
+        for (let i = 0; i < 20 && !sb; i++) {
+          sb = window.grabzoneD1 || null;
+          if (!sb) await new Promise(resolve => setTimeout(resolve, 100));
+        }
+      }
+      if (sb) {
+        const result = await sb.from("products").select("*").eq("published", true);
+        if (!result.error && Array.isArray(result.data)) products = result.data;
+        else if (!marketplaceError) marketplaceError = result.error || new Error("Public product read failed.");
       }
     }
-    if (!sb) {
-      productLoadError = "The GrabZone service is temporarily unavailable. Please retry.";
-      allProducts = [];
-      window.__grabzoneProducts = [];
-      renderProducts();
-      return;
-    }
-    const { data, error } = await sb
-      .from("products")
-      .select("*")
-      .eq("published", true);
 
-    if (error) {
-      productLoadError = String(error.message || "Product API request failed.");
-      console.error("Products error:", error);
+    if (!products.length && marketplaceError) {
+      productLoadError = String(marketplaceError.message || "The GrabZone catalogue could not load.");
       allProducts = [];
       window.__grabzoneProducts = [];
       renderProducts();
@@ -953,21 +980,8 @@ async function loadProducts() {
     }
 
     productLoadError = null;
-    const products = data || [];
-
-    /*
-      Shuffle before filtering so the homepage has a stable,
-      deterministic daily order. Search/category filtering
-      then preserves that order.
-    */
-    allProducts = gzShuffleProducts(
-      products,
-      gzGetProductDisplaySeed()
-    );
-
-    /* Phase 5 storefront features consume the live product list. */
+    allProducts = gzShuffleProducts(products, gzGetProductDisplaySeed());
     window.__grabzoneProducts = allProducts;
-
     renderProducts();
   })();
   try {
