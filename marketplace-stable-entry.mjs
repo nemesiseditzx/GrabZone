@@ -172,7 +172,7 @@ if(p==='/account'||p==='/account/'){
  // /account is Worker-first and its account.html asset canonicalizes back to
  // /account, causing a redirect loop. Redirect to a separate clean asset URL
  // that is intentionally not in run_worker_first.
- const target=new URL('/customer-account',req.url);
+ const target=new URL(req.url);target.pathname='/customer-account';
  return new Response(null,{status:302,headers:{Location:target.toString(),'Cache-Control':'no-store'}});
 }
 if(p.startsWith('/api/customer/account/')){if(p!=='/api/customer/account/config'){const schemaReq=new Request(new URL('/api/d1',req.url).toString(),{method:'GET',headers:{Accept:'application/json'}});const schemaRes=await legacyWorker.fetch(schemaReq,env,ctx);if(!schemaRes.ok)return finish(schemaRes)}return finish(await customerAccount.fetch(req,env));}
