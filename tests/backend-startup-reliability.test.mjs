@@ -48,3 +48,18 @@ test('stable marketplace router sends ordinary D1 reads around vendor schema boo
   assert.ok(ordinaryD1.includes("if(req.method==='POST'&&b.fn==='create_public_order'){\n  await schema(e);"));
   assert.ok(marketplace.indexOf("if(p==='/api/health')return legacy.fetch(req,e);", start) < vendorSchema);
 });
+
+test('storefront script parses and marketplace catalogue is the homepage primary source', () => {
+  assert.doesNotThrow(() => new Function(store), 'store.js must parse before any homepage code can run');
+  assert.ok(store.includes('/api/marketplace/products?limit=500'));
+  assert.ok(store.includes('async function renderDetail()'));
+  assert.ok(store.includes('/api/marketplace/products?ids='));
+  assert.ok(store.includes('if (sb) await loadSettings();'));
+  assert.ok(!store.includes('productLoadError = null;\\\\nlet productLoadPromise'));
+});
+
+test('homepage and product page refresh the fixed storefront script cache', async () => {
+  const product = await readFile(new URL('../product.html', import.meta.url), 'utf8');
+  assert.ok(index.includes('store.js?v=20261203-marketplace-catalogue-fix1'));
+  assert.ok(product.includes('store.js?v=20261203-marketplace-catalogue-fix1'));
+});
