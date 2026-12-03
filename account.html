@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>if(new URLSearchParams(location.search).get("embedded")==="1")document.documentElement.classList.add("gz-account-embedded");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#fff">
 <title>My Account | GrabZone</title>
 <meta name="description" content="Manage your GrabZone orders, GrabPoints and customer account.">
@@ -18,10 +19,55 @@ a{color:inherit;text-decoration:none}.gz-ac-header{height:72px;background:#fff;b
 .gz-ac-dashboard{display:none;margin-top:28px;grid-template-columns:235px minmax(0,1fr);gap:20px}.gz-ac-sidebar,.gz-ac-content{background:#fff;border:1px solid var(--gz-line);border-radius:20px}.gz-ac-sidebar{padding:16px;height:max-content}.gz-ac-user{display:flex;align-items:center;gap:11px;padding:8px 7px 17px;border-bottom:1px solid var(--gz-line);margin-bottom:12px}.gz-ac-avatar{width:42px;height:42px;border-radius:50%;background:var(--gz-soft);display:grid;place-items:center;color:var(--gz-orange);font-weight:950;overflow:hidden}.gz-ac-avatar img{width:100%;height:100%;object-fit:cover}.gz-ac-user strong{display:block;font-size:13px;max-width:150px;overflow:hidden;text-overflow:ellipsis}.gz-ac-user small{display:block;color:var(--gz-muted);font-size:11px}.gz-ac-tab{display:flex;width:100%;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:12px;border-radius:11px;font:inherit;font-size:13px;font-weight:700;color:#555;cursor:pointer}.gz-ac-tab.active,.gz-ac-tab:hover{background:var(--gz-soft);color:var(--gz-orange)}.gz-ac-signout{margin-top:12px;padding-top:14px;border-top:1px solid var(--gz-line)}.gz-ac-content{padding:24px;min-height:400px}.gz-ac-content h2{font-size:22px;letter-spacing:-.5px;margin:0 0 5px}.gz-ac-content p{color:var(--gz-muted);font-size:13px}.gz-ac-statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}.gz-ac-stat{border:1px solid var(--gz-line);border-radius:15px;padding:17px;background:#fff}.gz-ac-stat small{display:block;color:var(--gz-muted);font-size:11px;font-weight:800}.gz-ac-stat strong{display:block;font-size:27px;letter-spacing:-.7px;margin-top:6px}.gz-ac-stat.orange{background:var(--gz-soft);border-color:#ffe1c8}.gz-ac-card{border:1px solid var(--gz-line);border-radius:15px;padding:17px;margin-top:14px}.gz-ac-cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.gz-ac-cardhead strong{font-size:14px}.gz-ac-btn{border:0;border-radius:11px;background:var(--gz-orange);color:#fff;padding:11px 16px;font-weight:850;font-size:12px;cursor:pointer}.gz-ac-btn.secondary{background:#fff;border:1px solid var(--gz-line);color:#222}.gz-ac-btn.danger{background:#fff;color:#b42318;border:1px solid #f4d1ce}.gz-ac-empty{padding:32px 15px;text-align:center;border:1px dashed #ddd;border-radius:14px;color:var(--gz-muted);font-size:13px}.gz-ac-order{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:15px 0;border-bottom:1px solid #f0f0f0}.gz-ac-order:last-child{border-bottom:0}.gz-ac-order strong{display:block;font-size:13px}.gz-ac-order small{display:block;color:var(--gz-muted);font-size:11px;margin-top:3px}.gz-ac-status{display:inline-block;border-radius:999px;background:#f4f4f4;padding:5px 9px;font-size:10px;font-weight:850}.gz-ac-addressgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.gz-ac-address{border:1px solid var(--gz-line);border-radius:14px;padding:15px}.gz-ac-address p{line-height:1.6}.gz-ac-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:18px}.gz-ac-form input,.gz-ac-form select,.gz-ac-form textarea{width:100%;border:1px solid #ddd;border-radius:10px;padding:12px;font:inherit;font-size:13px;background:#fff}.gz-ac-form textarea{grid-column:1/-1;min-height:80px;resize:vertical}.gz-ac-form .full{grid-column:1/-1}.gz-ac-form label{font-size:11px;font-weight:800;color:#666;display:grid;gap:6px}.gz-ac-history{display:grid;gap:0}.gz-ac-historyrow{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #f0f0f0;font-size:12px}.gz-ac-historyrow:last-child{border-bottom:0}.gz-ac-historyrow small{display:block;color:var(--gz-muted);margin-top:3px}.gz-ac-plus{color:#15803d;font-weight:900}.gz-ac-minus{color:#b42318;font-weight:900}.gz-ac-profilemount{min-height:400px}.gz-ac-loading{padding:35px 0;color:var(--gz-muted);font-size:13px}
 @media(max-width:800px){.gz-ac-main{margin:24px auto;padding:0 14px 45px}.gz-ac-auth{grid-template-columns:1fr}.gz-ac-promo{padding:25px}.gz-ac-promo h2{font-size:25px}.gz-ac-benefits{grid-template-columns:1fr 1fr}.gz-ac-dashboard{grid-template-columns:1fr;gap:12px}.gz-ac-sidebar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:10px}.gz-ac-user{width:100%;padding:5px 5px 12px}.gz-ac-tab{width:auto;flex:1;justify-content:center;padding:10px 8px;font-size:11px}.gz-ac-signout{margin:0;padding:0;border:0}.gz-ac-content{padding:18px}.gz-ac-statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.gz-ac-stat:last-child{grid-column:1/-1}.gz-ac-addressgrid{grid-template-columns:1fr}.gz-ac-authpanel{padding:22px 17px}.gz-ac-nav{gap:13px;font-size:12px}}
 @media(max-width:420px){.gz-ac-header{padding:0 14px;height:62px}.gz-ac-logo{font-size:22px}.gz-ac-nav{gap:10px}.gz-ac-benefits{grid-template-columns:1fr}.gz-ac-form{grid-template-columns:1fr}.gz-ac-form textarea,.gz-ac-form .full{grid-column:auto}}
+
+/* Marketplace-grade responsive customer account layout */
+.gz-ac-dashboard{min-width:0}
+.gz-ac-sidebar,.gz-ac-content{min-width:0}
+.gz-ac-content{overflow-wrap:anywhere}
+.gz-ac-tab{min-width:0}
+.gz-ac-order{min-width:0}
+.gz-ac-order > *{min-width:0}
+.gz-ac-order-actions{min-width:0}
+@media(max-width:760px){
+  .gz-ac-dashboard{grid-template-columns:minmax(0,1fr);gap:12px}
+  .gz-ac-sidebar{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;padding:10px;scrollbar-width:thin}
+  .gz-ac-user{flex:0 0 100%;margin:0 0 6px;padding:4px 4px 12px}
+  .gz-ac-tab{flex:0 0 auto;width:auto;white-space:nowrap;padding:10px 12px}
+  .gz-ac-signout{flex:0 0 auto;margin:0 0 0 4px;padding:0;border:0}
+  .gz-ac-content{min-height:0}
+  .gz-ac-statgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gz-ac-stat{min-width:0;padding:12px}
+  .gz-ac-stat strong{font-size:clamp(20px,5vw,27px);overflow-wrap:anywhere}
+  .gz-ac-order{display:flex;flex-wrap:wrap}
+  .gz-ac-order-actions{width:100%;justify-items:stretch}
+  .gz-ac-order-links{flex-wrap:wrap}
+}
+@media(max-width:560px){
+  .gz-ac-header{gap:10px}
+  .gz-ac-logo{font-size:21px;white-space:nowrap}
+  .gz-ac-nav{gap:8px;font-size:11px;white-space:nowrap}
+  .gz-ac-main{margin:20px auto;padding:0 12px 40px}
+  .gz-ac-dashboard{margin-top:16px}
+  .gz-ac-sidebar{border-radius:13px}
+  .gz-ac-content{padding:14px;border-radius:14px}
+  .gz-ac-statgrid{grid-template-columns:1fr;gap:8px}
+  .gz-ac-stat{border:1px solid var(--gz-line);border-radius:12px}
+  .gz-ac-cardhead{flex-wrap:wrap}
+  .gz-ac-order-progress{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gz-ac-auth{grid-template-columns:minmax(0,1fr)}
+  .gz-ac-authmount{min-height:300px}
+}
+@media(max-width:360px){
+  .gz-ac-nav a:first-child{display:none}
+  .gz-ac-header{padding:0 10px}
+  .gz-ac-main{padding-left:10px;padding-right:10px}
+  .gz-ac-title{font-size:27px}
+}
+
 </style>
 <style id="gz-account-professional-redesign">
 /* GrabZone buyer account: dispatch-ledger visual language */
-body{background:#f4f5f6;color:#171717;font-family:Manrope,"Noto Sans Bengali","Segoe UI",system-ui,sans-serif}
+body{background:#f4f5f6;color:#171717;font-family:"Plus Jakarta Sans","Noto Sans Bengali","Segoe UI",system-ui,sans-serif}
 .gz-ac-header{position:sticky;top:0;z-index:50;height:70px;background:#fff;border-bottom:1px solid #dfe1e3;box-shadow:none}
 .gz-ac-main{max-width:1240px;margin:36px auto;padding:0 24px 64px}
 .gz-ac-eyebrow{text-transform:none;letter-spacing:.04em;font-size:12px}
@@ -79,12 +125,48 @@ body{background:#f4f5f6;color:#171717;font-family:Manrope,"Noto Sans Bengali","S
 @media(max-width:850px){.gz-ac-dashboard{grid-template-columns:1fr}.gz-ac-sidebar{position:static;display:flex;gap:5px;overflow-x:auto;align-items:center;white-space:nowrap;padding:10px}.gz-ac-user{display:none}.gz-ac-tab{width:auto;flex:0 0 auto;padding:10px 13px}.gz-ac-signout{margin:0 0 0 auto;padding:0;border:0}.gz-ac-content{min-height:280px}}
 @media(max-width:560px){.gz-ac-main{margin:24px auto;padding:0 14px 46px}.gz-ac-header{height:62px;padding:0 14px}.gz-ac-nav{gap:12px;font-size:12px}.gz-ac-title{font-size:31px}.gz-ac-auth{grid-template-columns:1fr;border-radius:14px}.gz-ac-promo{padding:22px 22px 12px}.gz-ac-benefits{grid-template-columns:1fr 1fr;gap:8px;font-size:12px}.gz-ac-authpanel{padding:18px}.gz-ac-dashboard{gap:12px;margin-top:20px}.gz-ac-sidebar{border-radius:10px}.gz-ac-content{padding:17px;border-radius:12px}.gz-ac-statgrid{grid-template-columns:1fr;border-radius:8px}.gz-ac-stat{padding:15px;border-right:0;border-bottom:1px solid #e2e4e6}.gz-ac-stat:last-child{border-bottom:0}.gz-ac-stat strong{font-size:25px}.gz-ac-order{align-items:flex-start;gap:12px;padding:14px 8px}.gz-ac-order-actions{justify-items:start}.gz-ac-order-links{justify-content:flex-start}.gz-ac-card{padding:15px}.gz-ac-cardhead{align-items:flex-start}.gz-ac-order-progress{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}.gz-ac-tierrow{padding:11px 5px}.gz-ac-order-image{width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.gz-ac-tab,.gz-ac-order,.gz-ac-btn{transition:none}}
+
+/* Embedded mobile account panel: one header, compact typography, clean sign-in card. */
+.gz-ac-mobile-back{display:none}
+@media(max-width:560px){
+  .gz-ac-header{display:flex;justify-content:space-between}
+  .gz-ac-nav{display:none}
+  .gz-ac-mobile-back{display:inline-flex;align-items:center;gap:5px;font:700 12px/1.2 "Plus Jakarta Sans","Noto Sans Bengali",sans-serif;white-space:nowrap;color:#555}
+}
+html.gz-account-embedded,html.gz-account-embedded body{min-height:100%;height:auto}
+html.gz-account-embedded body{background:#f7f8fa;padding:0!important;font-family:"Plus Jakarta Sans","Noto Sans Bengali","Segoe UI",system-ui,sans-serif}
+.gz-account-embedded .gz-ac-header,
+.gz-account-embedded .gz-account-mobile-dock{display:none!important}
+.gz-account-embedded .gz-ac-main{width:100%;max-width:680px;margin:0 auto;padding:18px 14px 28px}
+.gz-account-embedded .gz-ac-eyebrow{font-size:11px;letter-spacing:.035em;font-weight:800}
+.gz-account-embedded .gz-ac-title{font-size:clamp(25px,6.2vw,34px);line-height:1.16;letter-spacing:-.045em;margin:8px 0 9px;font-weight:800}
+.gz-account-embedded .gz-ac-sub{font-size:13px;line-height:1.65;max-width:520px}
+.gz-account-embedded .gz-ac-auth{display:grid;grid-template-columns:minmax(0,1fr);margin:18px 0 0;border-radius:16px;overflow:visible}
+.gz-account-embedded .gz-ac-promo{padding:20px 18px 16px;background:linear-gradient(150deg,#fffaf6,#fff 75%);border-left:3px solid var(--gz-orange)}
+.gz-account-embedded .gz-ac-promo h2{font-size:clamp(22px,5.6vw,29px);line-height:1.2;letter-spacing:-.04em;margin:9px 0 10px;font-weight:800}
+.gz-account-embedded .gz-ac-promo p{font-size:13px;line-height:1.65;margin:7px 0 0;max-width:100%}
+.gz-account-embedded .gz-ac-benefits{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:16px;font-size:12px;line-height:1.45;font-weight:700}
+.gz-account-embedded .gz-ac-benefits span{display:flex;align-items:flex-start;min-width:0}
+.gz-account-embedded .gz-ac-benefits span:before{flex:0 0 22px;width:22px;height:22px;margin:0 7px 0 0;font-size:12px}
+.gz-account-embedded .gz-ac-authpanel{padding:16px 16px 18px}
+.gz-account-embedded .gz-ac-switch{margin-bottom:14px;border-radius:12px}
+.gz-account-embedded .gz-ac-switch button{font-family:inherit;font-size:13px}
+.gz-account-embedded .gz-ac-authmount{min-height:300px}
+.gz-account-embedded .gz-ac-note{font-size:11px;line-height:1.6}
+.gz-account-embedded .gz-ac-dashboard{margin-top:16px}
+.gz-account-embedded .gz-ac-content{overflow-wrap:anywhere}
+@media(max-width:380px){
+ .gz-account-embedded .gz-ac-main{padding:15px 10px 24px}
+ .gz-account-embedded .gz-ac-promo{padding:17px 14px 14px}
+ .gz-account-embedded .gz-ac-authpanel{padding:13px}
+ .gz-account-embedded .gz-ac-benefits{gap:9px 7px;font-size:11px}
+}
 </style>
 <script src="/config.js"></script>
-<script defer src="/customer-account.js?v=20261203-account2"></script>
+<script defer src="/customer-account.js?v=20261203-account3"></script>
 </head>
 <body>
-<header class="gz-ac-header"><a class="gz-ac-logo" href="/">Grab<span>Zone</span></a><nav class="gz-ac-nav"><a href="/">Home</a><a href="/marketplace">Marketplace</a><a href="/account" aria-current="page">My Account</a></nav></header>
+<header class="gz-ac-header"><a class="gz-ac-logo" href="/">Grab<span>Zone</span></a><a class="gz-ac-mobile-back" href="/">← Back to shop</a><nav class="gz-ac-nav"><a href="/">Home</a><a href="/marketplace">Marketplace</a><a href="/account" aria-current="page">My Account</a></nav></header>
 <main class="gz-ac-main">
 <div class="gz-ac-eyebrow">GrabZone Customer</div>
 <h1 class="gz-ac-title">Your account, all in one place.</h1>
@@ -99,5 +181,11 @@ body{background:#f4f5f6;color:#171717;font-family:Manrope,"Noto Sans Bengali","S
 <div class="gz-ac-content" id="gzAccountContent"><div class="gz-ac-loading">Loading your account…</div></div>
 </section>
 </main>
+<nav class="gz-account-mobile-dock" aria-label="Mobile navigation">
+<a href="/" aria-label="Home"><span class="gz-account-dock-icon">⌂</span><small>Home</small></a>
+<a href="/#shop" aria-label="Shop"><span class="gz-account-dock-icon">▦</span><small>Shop</small></a>
+<a href="/?openCart=1" aria-label="Cart"><span class="gz-account-dock-icon">🛒</span><small>Cart</small></a>
+<a href="/account?tab=overview" aria-label="Profile" aria-current="page"><span class="gz-account-dock-icon">♙</span><small>Profile</small></a>
+</nav>
 </body>
 </html>

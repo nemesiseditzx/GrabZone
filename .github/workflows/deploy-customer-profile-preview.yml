@@ -1,0 +1,98 @@
+name: Deploy GrabZone Customer Profile Preview
+
+on:
+  push:
+    branches:
+      - customer-profile
+  workflow_dispatch:
+
+concurrency:
+  group: grabzone-customer-profile-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout customer-profile
+        uses: actions/checkout@v6
+        with:
+          ref: customer-profile
+
+      - name: Check Worker and customer scripts
+        run: |
+          for file in worker.mjs marketplace-stable-entry.mjs clerk-customer-account.mjs customer-account.js rewards.js grabzone-customer-profile-nav.js; do
+            node --check "$file"
+          done
+
+      - name: Run regression tests
+        run: node --test tests/*.test.mjs
+
+      - name: Check preview Clerk configuration
+        id: preview_auth
+        env:
+          GZ_PREVIEW_CLERK_PUBLISHABLE_KEY: ${{ secrets.GZ_PREVIEW_CLERK_PUBLISHABLE_KEY }}
+          GZ_PREVIEW_CLERK_SECRET_KEY: ${{ secrets.GZ_PREVIEW_CLERK_SECRET_KEY }}
+          GZ_PREVIEW_CLERK_ISSUER: ${{ secrets.GZ_PREVIEW_CLERK_ISSUER }}
+        run: |
+          if [ -z "$GZ_PREVIEW_CLERK_PUBLISHABLE_KEY" ] || [ -z "$GZ_PREVIEW_CLERK_SECRET_KEY" ] || [ -z "$GZ_PREVIEW_CLERK_ISSUER" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Preview UI will deploy, but signup requires GZ_PREVIEW_CLERK_PUBLISHABLE_KEY, GZ_PREVIEW_CLERK_SECRET_KEY, and GZ_PREVIEW_CLERK_ISSUER in repository Actions secrets."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy isolated customer profile preview Worker
+        uses: cloudflare/wrangler-action@v4
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: deploy --config wrangler.customer-profile-preview.jsonc
+
+      - name: Prepare preview Worker secrets without logging values
+        if: steps.preview_auth.outputs.configured == 'true'
+        env:
+          GZ_PREVIEW_CLERK_PUBLISHABLE_KEY: ${{ secrets.GZ_PREVIEW_CLERK_PUBLISHABLE_KEY }}
+          GZ_PREVIEW_CLERK_SECRET_KEY: ${{ secrets.GZ_PREVIEW_CLERK_SECRET_KEY }}
+          GZ_PREVIEW_CLERK_ISSUER: ${{ secrets.GZ_PREVIEW_CLERK_ISSUER }}
+          GZ_PREVIEW_CLERK_JWKS_URL: ${{ secrets.GZ_PREVIEW_CLERK_JWKS_URL }}
+          GZ_PREVIEW_CLERK_AUTHORIZED_PARTIES: ${{ secrets.GZ_PREVIEW_CLERK_AUTHORIZED_PARTIES }}
+          GZ_PREVIEW_REWARDS_AUTH_SECRET: ${{ secrets.GZ_PREVIEW_REWARDS_AUTH_SECRET }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const preview = 'https://grabzone-customer-profile-preview.nemesiseditzx984.workers.dev';
+          const base = process.env.GZ_PREVIEW_CLERK_AUTHORIZED_PARTIES || 'https://grabzone.tech,https://www.grabzone.tech';
+          const parties = [...new Set([...base.split(',').map(x => x.trim()).filter(Boolean), preview])].join(',');
+          const secrets = {
+            CLERK_PUBLISHABLE_KEY: process.env.GZ_PREVIEW_CLERK_PUBLISHABLE_KEY,
+            CLERK_SECRET_KEY: process.env.GZ_PREVIEW_CLERK_SECRET_KEY,
+            CLERK_ISSUER: process.env.GZ_PREVIEW_CLERK_ISSUER,
+            CLERK_AUTHORIZED_PARTIES: parties,
+          };
+          if (process.env.GZ_PREVIEW_CLERK_JWKS_URL) secrets.CLERK_JWKS_URL = process.env.GZ_PREVIEW_CLERK_JWKS_URL;
+          if (process.env.GZ_PREVIEW_REWARDS_AUTH_SECRET) secrets.REWARDS_AUTH_SECRET = process.env.GZ_PREVIEW_REWARDS_AUTH_SECRET;
+          fs.writeFileSync('/tmp/gz-preview-clerk-secrets.json', JSON.stringify(secrets), { mode: 0o600 });
+          NODE
+      - name: Configure Clerk secrets on preview Worker
+        if: steps.preview_auth.outputs.configured == 'true'
+        uses: cloudflare/wrangler-action@v4
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GZ_PREVIEW_CLERK_PUBLISHABLE_KEY: ${{ secrets.GZ_PREVIEW_CLERK_PUBLISHABLE_KEY }}
+          GZ_PREVIEW_CLERK_SECRET_KEY: ${{ secrets.GZ_PREVIEW_CLERK_SECRET_KEY }}
+          GZ_PREVIEW_CLERK_ISSUER: ${{ secrets.GZ_PREVIEW_CLERK_ISSUER }}
+          GZ_PREVIEW_CLERK_JWKS_URL: ${{ secrets.GZ_PREVIEW_CLERK_JWKS_URL }}
+          GZ_PREVIEW_CLERK_AUTHORIZED_PARTIES: ${{ secrets.GZ_PREVIEW_CLERK_AUTHORIZED_PARTIES }}
+          GZ_PREVIEW_REWARDS_AUTH_SECRET: ${{ secrets.GZ_PREVIEW_REWARDS_AUTH_SECRET }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: secret bulk /tmp/gz-preview-clerk-secrets.json --config wrangler.customer-profile-preview.jsonc
+        # Prepare the JSON in a preceding step so Wrangler receives secrets without printing them.

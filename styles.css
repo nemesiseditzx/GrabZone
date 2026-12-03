@@ -2262,3 +2262,21 @@ body:has(#productDetail) #productDetail .detail-grid>div:last-child{
     overflow-wrap:anywhere!important;
   }
 }
+
+
+/* Marketplace UX: accessible, responsive catalogue sorting */
+.gz-sort-control{display:inline-flex;align-items:center;min-width:0}
+.gz-sort-control select{min-height:42px;max-width:100%;padding:10px 34px 10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:12px;font-weight:750;cursor:pointer}
+.gz-sort-control select:focus-visible{outline:3px solid #ff9a54;outline-offset:3px}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:760px){
+  .shop-tools{grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important}
+  .shop-tools #search{grid-column:1;grid-row:1;width:100%!important;min-width:0!important}
+  .shop-tools .gz-sort-control{grid-column:2;grid-row:1;max-width:48vw}
+  .shop-tools .gz-sort-control select{width:100%;max-width:48vw;padding:10px 24px 10px 10px;font-size:11px}
+  .shop-tools #categories{grid-column:1/-1;grid-row:2;width:100%;}
+}
+@media(max-width:360px){
+  .shop-tools .gz-sort-control{max-width:44vw}
+  .shop-tools .gz-sort-control select{max-width:44vw}
+}

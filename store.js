@@ -72,6 +72,7 @@ document.head.appendChild(galleryNavStyle);
 let sb = null;
 let allProducts = [];
 let productLoadError = null;
+let productLoadPromise = null;
 let activeCategory = "All";
 let activeProductPage = 1;
 let lastProductFilterKey = null;
@@ -586,29 +587,36 @@ function setupDMChooser() {
 ========================================================= */
 
 async function load() {
-  if (!sb) {
-    console.error("Database service is not configured.");
-    return;
-  }
-
   try {
-    await loadSettings();
+    if (!sb) {
+      for (let i = 0; i < 20 && !sb; i++) {
+        sb = window.grabzoneD1 || null;
+        if (!sb) await new Promise(resolve => setTimeout(resolve, 100));
+      }
+    }
+    // The legacy D1 client may be unavailable while the vendor marketplace
+    // Worker is healthy. Do not stop rendering on that one dependency.
+    if (!sb) console.warn("Legacy D1 client unavailable; using public marketplace endpoints.");
+    const settingsPromise = sb ? loadSettings().catch(error => console.warn("Settings load skipped:", error)) : Promise.resolve();
     applySiteSettings();
 
-    /*
-      Render the catalogue and the product detail FIRST.
-      loadNotices() animates the marquee and waits on requestAnimationFrame,
-      which never fires in a backgrounded/hidden tab — sequencing it ahead of
-      renderDetail() left every product page stuck on "Loading product...".
-      Notices are cosmetic, so they now run last and never block.
-    */
-    await loadProducts();
+    // Product detail resolves by product ID and should not wait for the full
+    // 500-item homepage catalogue or slow legacy settings reads.
+    if (document.getElementById("products")) await loadProducts();
     await renderDetail();
+    await settingsPromise;
+    applySiteSettings();
 
     loadNotices().catch(error => {
       console.warn("Notice load skipped:", error);
     });
   } catch (error) {
+    productLoadError = String(error?.message || "GrabZone could not connect. Please retry.");
+    renderProducts();
+    const detail = document.getElementById("productDetail");
+    if (detail && /Loading product/i.test(detail.textContent || "")) {
+      detail.innerHTML = '<section style="padding:24px;border:1px solid #e5e5e5;border-radius:18px"><h1>Product could not load</h1><p>Please check your connection and try again.</p><button type="button" class="btn btn-dark" onclick="location.reload()">Retry</button><a class="btn" href="/marketplace" style="margin-left:8px">Marketplace</a></section>';
+    }
     console.error("Website loading error:", error);
   }
 }
@@ -687,7 +695,9 @@ function applySiteSettings() {
     C?.storeName ||
     "GRABZONE";
 
-  document.title = storeName;
+  if (!document.getElementById("productDetail") || !window.__gzProductRendered) {
+    document.title = storeName;
+  }
 
   setText("storeName", storeName);
   setText("footerName", storeName);
@@ -917,37 +927,71 @@ function gzGetProductDisplaySeed(){
 }
 
 async function loadProducts() {
-  const { data, error } = await sb
-    .from("products")
-    .select("*")
-    .eq("published", true);
+  if (productLoadPromise) return productLoadPromise;
+  productLoadPromise = (async () => {
+    productLoadError = null;
+    let products = [];
+    let marketplaceError = null;
 
-  if (error) {
-    productLoadError = String(error.message || "Product API request failed.");
-    console.error("Products error:", error);
-    allProducts = [];
-    window.__grabzoneProducts = [];
+    // The homepage must use the same active-vendor catalogue as Marketplace.
+    // This endpoint is independent of the legacy customer-table adapter.
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let response;
+      try {
+        response = await fetch("/api/marketplace/products?limit=500", {
+          method: "GET",
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller.signal,
+          headers: { Accept: "application/json" }
+        });
+      } finally {
+        clearTimeout(timeout);
+      }
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Marketplace catalogue request failed.");
+      products = Array.isArray(payload.products) ? payload.products : [];
+    } catch (error) {
+      marketplaceError = error;
+      console.warn("Marketplace catalogue unavailable; trying the legacy public catalogue.", error);
+    }
+
+    // Keep older direct GrabZone products available if the vendor catalogue
+    // endpoint is down or has no published products.
+    if (!products.length) {
+      if (!sb) {
+        for (let i = 0; i < 20 && !sb; i++) {
+          sb = window.grabzoneD1 || null;
+          if (!sb) await new Promise(resolve => setTimeout(resolve, 100));
+        }
+      }
+      if (sb) {
+        const result = await sb.from("products").select("*").eq("published", true);
+        if (!result.error && Array.isArray(result.data)) products = result.data;
+        else if (!marketplaceError) marketplaceError = result.error || new Error("Public product read failed.");
+      }
+    }
+
+    if (!products.length && marketplaceError) {
+      productLoadError = String(marketplaceError.message || "The GrabZone catalogue could not load.");
+      allProducts = [];
+      window.__grabzoneProducts = [];
+      renderProducts();
+      return;
+    }
+
+    productLoadError = null;
+    allProducts = gzShuffleProducts(products, gzGetProductDisplaySeed());
+    window.__grabzoneProducts = allProducts;
     renderProducts();
-    return;
+  })();
+  try {
+    return await productLoadPromise;
+  } finally {
+    productLoadPromise = null;
   }
-
-  productLoadError = null;
-  const products = data || [];
-
-  /*
-    Shuffle before filtering so the homepage has a stable,
-    deterministic daily order. Search/category filtering
-    then preserves that order.
-  */
-  allProducts = gzShuffleProducts(
-    products,
-    gzGetProductDisplaySeed()
-  );
-
-  /* Phase 5 storefront features consume the live product list. */
-  window.__grabzoneProducts = allProducts;
-
-  renderProducts();
 }
 
 function renderProducts() {
@@ -967,7 +1011,8 @@ function renderProducts() {
     String(activeCategory || "All")
       .trim()
       .toLowerCase();
-  const filterKey = query + "\\u0000" + selectedCategory;
+  const sortMode = document.getElementById("gzProductSort")?.value || "relevance";
+  const filterKey = query + "\\u0000" + selectedCategory + "\\u0000" + sortMode;
   if (filterKey !== lastProductFilterKey) { activeProductPage = 1; lastProductFilterKey = filterKey; }
 
   /*
@@ -1099,6 +1144,15 @@ function renderProducts() {
       (searchableText.includes(query) || gzBanglaMatch(searchableText) || gzFuzzyMatch(searchableText))
     );
   });
+
+  /* Keep default relevance order; apply only explicitly requested deterministic sorts. */
+  if (sortMode === "price-low") {
+    filtered.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+  } else if (sortMode === "price-high") {
+    filtered.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+  } else if (sortMode === "name") {
+    filtered.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" }));
+  }
 
   const pageSize = 20;
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -1611,40 +1665,66 @@ async function renderDetail() {
       "productDetail"
     );
 
-  if (!element || !sb) return;
+  if (!element) return;
 
-  const params =
-    new URLSearchParams(
-      window.location.search
-    );
-
-  const productId =
-    params.get("id");
-
+  const params = new URLSearchParams(window.location.search);
+  const productId = params.get("id") || params.get("product_id") || "";
   if (!productId) return;
 
-  const {
-    data: product,
-    error
-  } = await sb
-    .from("products")
-    .select("*")
-    .eq("id", productId)
-    .eq("published", true)
-    .maybeSingle();
+  let product = null;
+  let detailError = null;
 
-  if (error || !product) {
-    element.innerHTML =
-      "<h1>Product not found</h1>";
+  // Marketplace cards point to vendor products. Resolve through the same
+  // public marketplace endpoint first; it knows vendor publication/status.
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch("/api/marketplace/products?ids=" + encodeURIComponent(productId) + "&limit=1", {
+        cache: "no-store",
+        credentials: "same-origin",
+        signal: controller.signal,
+        headers: { Accept: "application/json" }
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || "Marketplace product request failed.");
+    product = Array.isArray(payload.products) ? payload.products.find(x => String(x.id) === String(productId)) || null : null;
+  } catch (error) {
+    detailError = error;
+    console.warn("Marketplace product detail unavailable; trying legacy product lookup.", error);
+  }
+
+  // Backward compatibility for products managed by the original GrabZone
+  // catalogue, and for marketplace API outages.
+  if (!product && sb) {
+    try {
+      const result = await sb.from("products").select("*").eq("id", productId).eq("published", true).maybeSingle();
+      if (!result.error && result.data) product = result.data;
+      else if (!detailError) detailError = result.error || new Error("Product not found.");
+    } catch (error) {
+      if (!detailError) detailError = error;
+    }
+  }
+
+  if (!product) {
+    element.innerHTML = '<section style="padding:24px;border:1px solid #e5e5e5;border-radius:18px"><h1>Product unavailable</h1><p>We could not load this product right now. Please return to the marketplace and try again.</p><a class="btn btn-dark" href="/marketplace">Back to Marketplace</a><button type="button" id="gzRetryProductDetail" class="btn" style="margin:12px 0 0 8px" onclick="location.reload()">Retry</button></section>';
+    console.warn("Product detail could not be resolved:", detailError);
     return;
   }
 
-  const { data: images } =
-    await sb
+  let images = null;
+  if (sb) {
+    const imageResult = await sb
       .from("product_images")
       .select("*")
       .eq("product_id", productId)
       .order("sort_order");
+    images = imageResult?.data || null;
+  }
 
   // Also read the public marketplace API so the storefront gallery uses the
   // same complete image set as the vendor/admin product editor.
@@ -1849,6 +1929,69 @@ async function renderDetail() {
   try{const er=await fetch('/api/rewards/eligibility?product_id='+encodeURIComponent(product.id),{cache:'no-store'});if(er.ok){const eligibility=await er.json();const badges=[];if(eligibility.rewards_eligible)badges.push('Rewards Eligible');if(eligibility.referral_eligible)badges.push('Referral Eligible');if(badges.length){const priceEl=element.querySelector('.detail-price');if(priceEl){const wrap=document.createElement('div');wrap.className='gz-product-benefit-badges';wrap.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';wrap.innerHTML=badges.map(x=>'<span style="display:inline-flex;background:#e4f7ea;color:#16723b;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:900">'+x+'</span>').join('');priceEl.parentNode.insertBefore(wrap,priceEl)}}}}catch(e){console.warn('Rewards eligibility unavailable',e)}
 
   window.__gallery = gallery;
+  document.querySelectorAll(".gallery-thumb").forEach((thumb, index) => {
+    thumb.setAttribute("aria-label", "Show product image " + (index + 1));
+    thumb.setAttribute("aria-current", index === 0 ? "true" : "false");
+  });
+
+  // Product image tap/click opens an accessible, full-size lightbox without
+  // changing the gallery selection or cart state.
+  const mainImage = document.getElementById("mainProductImage");
+  if (mainImage) {
+    let lightboxStyle = document.getElementById("gzProductLightboxStyle");
+    if (!lightboxStyle) {
+      lightboxStyle = document.createElement("style");
+      lightboxStyle.id = "gzProductLightboxStyle";
+      lightboxStyle.textContent = `
+        .gz-product-lightbox{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(12,15,18,.92);backdrop-filter:blur(8px)}
+        .gz-product-lightbox img{max-width:min(94vw,1200px);max-height:86vh;width:auto;height:auto;object-fit:contain;border-radius:12px}
+        .gz-product-lightbox-close{position:absolute;top:18px;right:18px;width:44px;height:44px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+        #mainProductImage{cursor:zoom-in}
+        @media(max-width:600px){.gz-product-lightbox{padding:12px}.gz-product-lightbox img{max-width:100%;max-height:82vh}.gz-product-lightbox-close{top:12px;right:12px}}
+      `;
+      document.head.appendChild(lightboxStyle);
+    }
+    mainImage.setAttribute("role", "button");
+    mainImage.setAttribute("tabindex", "0");
+    mainImage.setAttribute("aria-label", "View larger product image");
+    const openLightbox = () => {
+      if (document.querySelector(".gz-product-lightbox")) return;
+      const overlay = document.createElement("div");
+      overlay.className = "gz-product-lightbox";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-label", "Product image preview");
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "gz-product-lightbox-close";
+      closeButton.setAttribute("aria-label", "Close image preview");
+      closeButton.textContent = "×";
+      const preview = document.createElement("img");
+      preview.src = mainImage.currentSrc || mainImage.src;
+      preview.alt = product.name || "Product image";
+      preview.onerror = () => { preview.onerror = null; preview.src = "/favicon.png"; };
+      const close = () => {
+        overlay.remove();
+        mainImage.focus();
+      };
+      closeButton.addEventListener("click", close);
+      overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+      overlay.addEventListener("keydown", event => {
+        if (event.key === "Escape") { event.preventDefault(); close(); }
+      });
+      overlay.append(closeButton, preview);
+      document.body.appendChild(overlay);
+      closeButton.focus();
+    };
+    mainImage.addEventListener("click", openLightbox);
+    mainImage.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openLightbox();
+      }
+    });
+  }
+
   window.gzGalleryImageError = function(img) {
     const items = window.__gallery || [];
     let next = Number(img?.dataset?.gzGalleryFallbackIndex || 0);
@@ -1958,6 +2101,7 @@ function showGalleryImage(index) {
                 "active",
                 i === index
             );
+            thumb.setAttribute("aria-current", i === index ? "true" : "false");
         });
 }
 

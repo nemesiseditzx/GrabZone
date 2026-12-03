@@ -623,6 +623,7 @@
   ]
 }
 </script>
+  <link rel="stylesheet" href="/grabzone-customer-profile-nav.css?v=2">
 </head>
 
 <body>
@@ -816,20 +817,23 @@
 
       <!-- CART -->
 
-      <a
-        id="headerDm"
-        class="btn btn-dark"
-        href="#"
-        data-i18n="dmOrder"
-        role="button"
-      >
-        DM করে অর্ডার
+      <button id="headerDm" class="btn btn-dark gz-header-cart" type="button" onclick="window.GrabZoneCart?.open?.()" aria-label="Open cart">
+        <span aria-hidden="true">🛒</span><span>View Cart</span><b id="gzCartCount" class="gz-cart-count">0</b>
+      </button>
+      <a id="gzHeaderProfile" class="gz-profile-trigger" href="/account?mode=sign-in" aria-label="Sign in to your GrabZone account">
+        <span class="gz-profile-avatar" aria-hidden="true">♙</span><span class="gz-profile-label">Profile</span><span class="gz-profile-chevron">⌄</span>
       </a>
 
     </div>
 
   </header>
 
+  <nav id="gzMobileBottomNav" class="gz-mobile-bottom-nav" aria-label="Mobile navigation">
+    <a href="/" class="gz-mobile-nav-item" aria-label="Home"><span class="gz-mobile-nav-icon">⌂</span><small>Home</small></a>
+    <a href="#shop" class="gz-mobile-nav-item" aria-label="Shop"><span class="gz-mobile-nav-icon">▦</span><small>Shop</small></a>
+    <button type="button" class="gz-mobile-nav-item gz-mobile-cart" onclick="window.GrabZoneCart?.open?.()" aria-label="Open cart"><span class="gz-mobile-nav-icon">🛒<b data-gz-cart-count>0</b></span><small>Cart</small></button>
+    <a id="gzMobileProfile" href="/account?mode=sign-in" class="gz-mobile-nav-item" aria-label="Profile"><span class="gz-mobile-nav-icon gz-mobile-profile-icon">♙</span><small data-gz-mobile-profile-label>Profile</small></a>
+  </nav>
 
   <!-- =========================
        MAIN
@@ -1019,6 +1023,16 @@
             oninput="renderProducts()"
             autocomplete="off"
           >
+
+          <label class="gz-sort-control">
+            <span class="sr-only">Sort products</span>
+            <select id="gzProductSort" aria-label="Sort products" onchange="renderProducts()">
+              <option value="relevance">Relevance</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+              <option value="name">Name: A to Z</option>
+            </select>
+          </label>
 
           <div
             id="categories"
@@ -1346,9 +1360,9 @@
   ========================== -->
 
   <script src="config.js"></script>
-<script src="d1-client.js?v=20260902cloudflarefix1"></script>
+<script src="d1-client.js?v=20261203-singleattempt2"></script>
 
-  <script src="store.js?v=20261010-telegram-gallery1"></script>
+  <script src="store.js?v=20261203-marketplace-catalogue-fix1"></script>
   <script src="billboard.js"></script>
 <script src="cart.js?v=20260919-status-only"></script>
 <script src="rewards.js?v=20261203-unified-account2"></script>
@@ -1853,5 +1867,6 @@
 
 <script src="grabzone-customer-header-fix.js?v=20261001-header2"></script>
   <script src="grabzone-final-storefront-polish.js?v=20261001-final1"></script>
+  <script src="/grabzone-customer-profile-nav.js?v=2"></script>
   </body>
 </html>

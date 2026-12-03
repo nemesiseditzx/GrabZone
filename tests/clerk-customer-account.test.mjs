@@ -98,3 +98,26 @@ test('legacy GrabPoints page redirects to the shared customer account', async ()
   const page = await read('grabpoints.html');
   assert.ok(page.includes('location.replace("/account?tab=grabpoints")'));
 });
+
+test('customer signup keeps verification UI mounted and uses supported redirect props', async () => {
+  const js = await read('customer-account.js');
+  const showAuth = js.slice(js.indexOf('function showAuth('), js.indexOf('async function token('));
+  assert.ok(showAuth.includes('signUpForceRedirectUrl'));
+  assert.ok(showAuth.includes('signInForceRedirectUrl'));
+  assert.ok(!showAuth.includes('afterSignUpUrl'));
+  assert.ok(!showAuth.includes('afterSignInUrl'));
+  const listener = js.slice(js.indexOf('Clerk.addListener('), js.indexOf('init();'));
+  assert.match(listener, /else if\(hasAuthenticatedUser\)/);
+  assert.match(listener, /Preserve the mounted signup UI/);
+  assert.ok(js.includes('if(accountLoadPromise)return accountLoadPromise'));
+});
+
+test('preview deployment provisions its own Clerk configuration and authorizes preview origin', async () => {
+  const workflow = await read('.github/workflows/deploy-customer-profile-preview.yml');
+  assert.ok(workflow.includes('GZ_PREVIEW_CLERK_PUBLISHABLE_KEY'));
+  assert.ok(workflow.includes('GZ_PREVIEW_CLERK_SECRET_KEY'));
+  assert.ok(workflow.includes('GZ_PREVIEW_CLERK_ISSUER'));
+  assert.ok(workflow.includes('secret bulk /tmp/gz-preview-clerk-secrets.json'));
+  assert.ok(workflow.includes('grabzone-customer-profile-preview.nemesiseditzx984.workers.dev'));
+  assert.ok(workflow.includes('signup requires GZ_PREVIEW_CLERK_PUBLISHABLE_KEY'));
+});
