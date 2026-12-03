@@ -1662,31 +1662,54 @@ async function renderDetail() {
       "productDetail"
     );
 
-  if (!element || !sb) return;
+  if (!element) return;
 
-  const params =
-    new URLSearchParams(
-      window.location.search
-    );
-
-  const productId =
-    params.get("id");
-
+  const params = new URLSearchParams(window.location.search);
+  const productId = params.get("id") || params.get("product_id") || "";
   if (!productId) return;
 
-  const {
-    data: product,
-    error
-  } = await sb
-    .from("products")
-    .select("*")
-    .eq("id", productId)
-    .eq("published", true)
-    .maybeSingle();
+  let product = null;
+  let detailError = null;
 
-  if (error || !product) {
-    element.innerHTML =
-      "<h1>Product not found</h1>";
+  // Marketplace cards point to vendor products. Resolve through the same
+  // public marketplace endpoint first; it knows vendor publication/status.
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try {
+      response = await fetch("/api/marketplace/products?ids=" + encodeURIComponent(productId) + "&limit=1", {
+        cache: "no-store",
+        credentials: "same-origin",
+        signal: controller.signal,
+        headers: { Accept: "application/json" }
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || "Marketplace product request failed.");
+    product = Array.isArray(payload.products) ? payload.products.find(x => String(x.id) === String(productId)) || null : null;
+  } catch (error) {
+    detailError = error;
+    console.warn("Marketplace product detail unavailable; trying legacy product lookup.", error);
+  }
+
+  // Backward compatibility for products managed by the original GrabZone
+  // catalogue, and for marketplace API outages.
+  if (!product && sb) {
+    try {
+      const result = await sb.from("products").select("*").eq("id", productId).eq("published", true).maybeSingle();
+      if (!result.error && result.data) product = result.data;
+      else if (!detailError) detailError = result.error || new Error("Product not found.");
+    } catch (error) {
+      if (!detailError) detailError = error;
+    }
+  }
+
+  if (!product) {
+    element.innerHTML = '<section style="padding:24px;border:1px solid #e5e5e5;border-radius:18px"><h1>Product unavailable</h1><p>We could not load this product right now. Please return to the marketplace and try again.</p><a class="btn btn-dark" href="/marketplace">Back to Marketplace</a><button type="button" id="gzRetryProductDetail" class="btn" style="margin:12px 0 0 8px" onclick="location.reload()">Retry</button></section>';
+    console.warn("Product detail could not be resolved:", detailError);
     return;
   }
 
