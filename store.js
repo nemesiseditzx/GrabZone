@@ -595,18 +595,17 @@ async function load() {
       }
     }
     // The legacy D1 client may be unavailable while the vendor marketplace
-    // Worker is healthy. Do not stop all storefront rendering on that one
-    // dependency; catalogue and product detail have public API fallbacks.
-    if (sb) await loadSettings();
-    else console.warn("Legacy D1 client unavailable; using public marketplace endpoints.");
+    // Worker is healthy. Do not stop rendering on that one dependency.
+    if (!sb) console.warn("Legacy D1 client unavailable; using public marketplace endpoints.");
+    const settingsPromise = sb ? loadSettings().catch(error => console.warn("Settings load skipped:", error)) : Promise.resolve();
     applySiteSettings();
 
-    /*
-      Load catalogue and product detail before cosmetic notices. A failed
-      backend read is surfaced with a retry control; it must not spin forever.
-    */
-    await loadProducts();
+    // Product detail resolves by product ID and should not wait for the full
+    // 500-item homepage catalogue or slow legacy settings reads.
+    if (document.getElementById("products")) await loadProducts();
     await renderDetail();
+    await settingsPromise;
+    applySiteSettings();
 
     loadNotices().catch(error => {
       console.warn("Notice load skipped:", error);
@@ -696,7 +695,9 @@ function applySiteSettings() {
     C?.storeName ||
     "GRABZONE";
 
-  document.title = storeName;
+  if (!document.getElementById("productDetail") || !window.__gzProductRendered) {
+    document.title = storeName;
+  }
 
   setText("storeName", storeName);
   setText("footerName", storeName);
