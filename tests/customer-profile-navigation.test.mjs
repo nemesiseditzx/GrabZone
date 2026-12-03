@@ -101,7 +101,7 @@ test('standalone customer account retains fixed Home Shop Cart Profile dock', ()
   const dock = account.match(/<nav class="gz-account-mobile-dock"[\s\S]*?<\/nav>/)?.[0] || '';
   assert.ok(dock, 'account mobile dock exists');
   for (const label of ['Home', 'Shop', 'Cart', 'Profile']) assert.match(dock, new RegExp(label));
-  assert.match(dock, /href="\/?openCart=1"/);
+  assert.match(dock, /href="\/\?openCart=1"/);
   assert.match(css, /\.gz-account-mobile-dock\{position:fixed!important/);
 });
 
