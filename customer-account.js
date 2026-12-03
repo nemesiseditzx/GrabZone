@@ -31,7 +31,7 @@ async function getClerk(){
  clerkPromise=(async()=>{
   const pk=KEY();if(!pk)throw new Error('Clerk Publishable Key is missing from the Worker configuration.');
   const encoded=pk.split('_')[2];if(!encoded)throw new Error('Clerk Publishable Key is invalid.');
-  let domain;try{const base64=encoded.replace(/-/g,'+').replace(/_/g,'/');domain=atob(base64).replace(/\\$+$/,'').trim();if(!/^[a-z0-9.-]+$/i.test(domain))throw new Error('Invalid Clerk domain')}catch{throw new Error('Clerk Publishable Key could not be decoded.')}
+  let domain;try{const base64=encoded.replace(/-/g,'+').replace(/_/g,'/');domain=atob(base64).replace(/\$+$/,'').trim();if(!/^[a-z0-9.-]+$/i.test(domain))throw new Error('Invalid Clerk domain')}catch{throw new Error('Clerk Publishable Key could not be decoded.')}
   const origin='https://'+domain;
   if(!window.__internal_ClerkUICtor)await loadScript(origin+'/npm/@clerk/ui@1/dist/ui.browser.js');
   if(!window.Clerk)await loadScript(origin+'/npm/@clerk/clerk-js@6/dist/clerk.browser.js',{'data-clerk-publishable-key':pk});
