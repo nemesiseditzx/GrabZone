@@ -1,0 +1,38 @@
+name: Deploy GrabZone Customer Profile Preview
+
+on:
+  push:
+    branches:
+      - customer-profile
+  workflow_dispatch:
+
+concurrency:
+  group: grabzone-customer-profile-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout customer-profile
+        uses: actions/checkout@v6
+        with:
+          ref: customer-profile
+
+      - name: Check Worker and customer scripts
+        run: |
+          for file in worker.mjs marketplace-stable-entry.mjs clerk-customer-account.mjs customer-account.js rewards.js grabzone-customer-profile-nav.js; do
+            node --check "$file"
+          done
+
+      - name: Deploy isolated customer profile preview Worker
+        uses: cloudflare/wrangler-action@v4
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: deploy --config wrangler.customer-profile-preview.jsonc
