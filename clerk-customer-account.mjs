@@ -65,6 +65,10 @@ async function ensureCustomerSchema(env){
  let p=schemaCache.get(env.DB);if(!p){p=(async()=>{
   const statements=[
    'CREATE TABLE IF NOT EXISTS customer_accounts(clerk_user_id TEXT PRIMARY KEY,verified_email TEXT,verified_phone TEXT,rewards_member_id TEXT,rewards_phone TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)',
+   'ALTER TABLE customer_accounts ADD COLUMN verified_email TEXT',
+   'ALTER TABLE customer_accounts ADD COLUMN verified_phone TEXT',
+   'ALTER TABLE customer_accounts ADD COLUMN rewards_member_id TEXT',
+   'ALTER TABLE customer_accounts ADD COLUMN rewards_phone TEXT',
    'CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_email_unique ON customer_accounts(verified_email) WHERE verified_email IS NOT NULL AND verified_email<>\'\'',
    'CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_phone_unique ON customer_accounts(verified_phone) WHERE verified_phone IS NOT NULL AND verified_phone<>\'\'',
    'CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_rewards_phone_unique ON customer_accounts(rewards_phone) WHERE rewards_phone IS NOT NULL AND rewards_phone<>\'\'',
@@ -77,7 +81,7 @@ async function ensureCustomerSchema(env){
    'CREATE TABLE IF NOT EXISTS membership_tiers(tier TEXT PRIMARY KEY,min_points INTEGER NOT NULL,discount_percent REAL NOT NULL DEFAULT 0,cashback_percent REAL NOT NULL DEFAULT 0,benefits TEXT NOT NULL DEFAULT \'\',updated_at TEXT NOT NULL)',
    'ALTER TABLE orders ADD COLUMN clerk_user_id TEXT',
    'CREATE INDEX IF NOT EXISTS orders_customer_clerk_idx ON orders(clerk_user_id,created_at DESC)'
-  ];for(const sql of statements){try{await env.DB.prepare(sql).run()}catch(err){if(!sql.startsWith('ALTER TABLE orders ADD COLUMN clerk_user_id'))throw err}}
+  ];for(const sql of statements){try{await env.DB.prepare(sql).run()}catch(err){if(!sql.startsWith('ALTER TABLE ')||!/duplicate column/i.test(String(err?.message||err)))throw err}}
  })().catch(err=>{schemaCache.delete(env.DB);throw err});schemaCache.set(env.DB,p)}return p;
 }
 async function rewardSecret(env){
