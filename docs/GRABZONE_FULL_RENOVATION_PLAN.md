@@ -30,7 +30,7 @@ Rebuild and harden the full GrabZone experience on an isolated branch while reco
 11. Responsive UI, accessibility, loading/error/empty states, SEO/metadata, caching and asset routing.
 
 ## Branch reconciliation
-- Compare main with vendor-system-dev, vendor-system-dev-work, vendor-system-complete, vendor-system-final, customer-ui-dev, rewards-referral-dev, rewards-referral-eligible-store-dev, marketplace-multivendor-dev, relevant UI/fix/optimization branches.
+- Compare main with vendor-system-dev, vendor-system-dev-work, vendor-system-complete, vendor-system-final, customer-ui-dev, marketplace-multivendor-dev, relevant UI/fix/optimization branches.
 - Do not bulk-merge branches. Inspect commit/file differences, select changes deliberately, and run regression checks.
 - Explicitly record features present only on main, only on a feature branch, or absent/broken in both.
 
