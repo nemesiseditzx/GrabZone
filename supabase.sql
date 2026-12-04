@@ -92,44 +92,8 @@ alter table public.orders
 create unique index if not exists orders_public_tracking_id_uidx
   on public.orders(public_tracking_id);
 
-create table if not exists public.referral_codes (
-  id uuid primary key default gen_random_uuid(),
-  admin_name text not null,
-  admin_phone text,
-  admin_email text,
-  code text not null unique,
-  benefit_type text not null default 'fixed'
-    check (benefit_type in ('fixed','percentage')),
-  benefit_value numeric not null default 0
-    check (benefit_value >= 0),
-  min_order_amount numeric not null default 0
-    check (min_order_amount >= 0),
-  max_discount_amount numeric
-    check (max_discount_amount is null or max_discount_amount >= 0),
-  usage_limit integer
-    check (usage_limit is null or usage_limit >= 0),
-  used_count integer not null default 0
-    check (used_count >= 0),
-  starts_at timestamptz,
-  expires_at timestamptz,
-  active boolean not null default true,
-  note text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-alter table public.referral_codes enable row level security;
-drop policy if exists "authenticated manage referral codes" on public.referral_codes;
-create policy "authenticated manage referral codes"
-on public.referral_codes for all to authenticated
-using (true) with check (true);
-
-revoke all on public.referral_codes from anon;
-grant select, insert, update, delete on public.referral_codes to authenticated;
-
 -- Public order creation
 -- Delivery: Dhaka division = ৳70; all other divisions = ৳130.
--- Referral discounts are controlled from referral_codes.
 
 create or replace function public.create_public_order(payload jsonb)
 returns jsonb
