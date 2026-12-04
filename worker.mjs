@@ -190,11 +190,11 @@ if(table==="orders"&&previousOrder&&String(inputValues.status||"").trim().toLowe
     const ins=await env.DB.prepare("INSERT OR IGNORE INTO grabpoints_ledger(id,phone,order_id,points,type,reference,reason,balance_after,qualifying_points,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(tx,referrer.phone,previousOrder.id,reward,"referral:"+referred.id,"REF-"+String(previousOrder.order_number||previousOrder.id),"Referral reward",before+reward,reward,t0).run();
     if(Number(ins?.meta?.changes||0)===1){
      await env.DB.prepare("UPDATE customer_points SET points=points+?,total_earned=total_earned+?,updated_at=? WHERE phone=?").bind(reward,reward,t0,referrer.phone).run();
-     await env.DB.prepare("UPDATE member_referrals SET status='rewarded',qualifying_order_id=?,reward_points=?,qualified_at=?,rewarded_at=? WHERE id=? AND status='pending'").bind(previousOrder.id,reward,t0,t0,referred.id).run();
+     await env.DB.prepare("UPDATE member_referrals SET status='rewarded',qualifying_order_id=?,reward_points=?,qualified_at=?,rewarded_at=? WHERE id=? AND status IN ('pending','confirmed')").bind(previousOrder.id,reward,t0,t0,referred.id).run();
     }
    }
   }else{
-   await env.DB.prepare("UPDATE member_referrals SET status='qualified',qualifying_order_id=?,qualified_at=? WHERE id=? AND status='pending'").bind(previousOrder.id,now(),referred.id).run();
+   await env.DB.prepare("UPDATE member_referrals SET status='qualified',qualifying_order_id=?,qualified_at=? WHERE id=? AND status IN ('pending','confirmed')").bind(previousOrder.id,now(),referred.id).run();
   }
  }
 }
