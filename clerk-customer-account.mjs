@@ -258,6 +258,8 @@ export default{
   if(!p.startsWith('/api/customer/account/'))return null;
   if(p==='/api/customer/account/config'&&req.method==='GET'){
    const key=text(env.CLERK_PUBLISHABLE_KEY),secret=text(env.CLERK_SECRET_KEY),issuer=text(env.CLERK_ISSUER);if(!key||!secret||!issuer)return json({configured:false,publishableKey:null},200);
+   const host=new URL(req.url).hostname.toLowerCase();
+   if((host==='grabzone.tech'||host==='www.grabzone.tech')&&(!key.startsWith('pk_live_')||!secret.startsWith('sk_live_')))return json({configured:false,publishableKey:null,reason:'production_development_key'},200);
    return json({configured:true,publishableKey:key});
   }
   if(req.method==='OPTIONS')return json({ok:true});
