@@ -9,11 +9,11 @@ test('admin can list referrals and confirm pending referral records', async () =
   const admin = await read('rewards-admin.js');
   assert.ok(worker.includes('rewards_admin_referrals'));
   assert.ok(worker.includes('rewards_admin_confirm_referral'));
-  assert.ok(worker.includes("UPDATE member_referrals SET status='confirmed'"));
+  assert.ok(worker.includes("UPDATE member_referrals SET status='confirmed'"));\n  assert.ok(worker.includes('async function awardMemberReferralReward'));\n  assert.ok(worker.includes("status IN ('pending','confirmed','qualified')"));
   assert.ok(worker.includes("REFERRAL_CONFIRMED"));
   assert.ok(admin.includes('Pending referrals'));
   assert.ok(admin.includes('data-confirm-referral'));
-  assert.ok(admin.includes('Confirm referral'));
+  assert.ok(admin.includes('Confirm referral'));\n  assert.ok(admin.includes('Reward qualifying referral'));
 });
 
 test('referral reward is issued automatically after referred order delivery', async () => {
