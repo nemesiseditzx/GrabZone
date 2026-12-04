@@ -286,6 +286,8 @@ function formData(){
   };
 }
 function validate(d){
+  if(!$('checkoutOrderPledge')?.checked)
+    return'Please confirm the order pledge before placing your order.';
   if(!d.customer_name||!d.phone||!d.email||!d.division||!d.district||!d.upazila||!d.address)
     return'Please complete all required fields.';
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))
