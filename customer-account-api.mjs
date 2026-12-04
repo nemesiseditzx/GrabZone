@@ -230,7 +230,7 @@ export default {fetch:async(req,env,adminSession=null)=>{
   if(path==='/api/admin/grabzone-members')return adminMembers(req,env,adminSession);
   if(path!=='/api/customer/account')return null;
   if(!['GET','PATCH'].includes(req.method))return json({error:'Method not allowed'},405);
-  if(!env.DB||!env.CLERK_SECRET_KEY||!clerkIssuer(env))return json({error:'Customer authentication is not configured. The Worker needs its Clerk backend secret key.'},503);
+  if(!env.DB||!env.CLERK_SECRET_KEY||!clerkIssuer(env))return json({error:'Customer authentication is not configured. Set CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY to matching keys from the same Clerk instance.'},503);
   const claims=await verifyClerkToken(req,env);
   if(!claims)return json({error:'Your session is invalid or expired. Please sign in again.'},401);
   try{
