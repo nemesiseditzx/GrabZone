@@ -488,7 +488,7 @@ async function openEditor(id){
    shipmentRows=shipments.map(s=>{const voKey=String(s.vendor_order_id||'');const vid=String(s.vendor_id||voVendor.get(voKey)||'');return {...s,vendor_id:vid,vendor_name:vendorMap.get(vid)||'Vendor',product_names:productsByVo.get(voKey)||[]};});
  }
  current={...base,items:enrichedItems,shipments:shipmentRows,shipping_charge:Number(financial?.shipping??base.shipping_charge??globalShippingFee)};
- current.total=Math.max(0,Number(current.subtotal||0)+Number(current.shipping_charge||0)-Number(current.referral_discount||0)-Number(current.rewards_voucher_discount||0)-Number(current.mystery_discount||0));
+ current.total=Math.max(0,Number(current.subtotal||0)+Number(current.shipping_charge||0)Number(current.rewards_voucher_discount||0)-Number(current.mystery_discount||0));
  $('gzOrderEditorTitle').textContent=current.order_number;
  $('gzOrderSendBk').disabled=current.status!=='Confirmed'||!!current.business_koro_sent_at;
  $('gzOrderEditorSub').textContent=`Placed ${current.created_at?formatBdDateTime(current.created_at):'—'} · Last updated ${current.updated_at?formatBdDateTime(current.updated_at):'—'}`;
