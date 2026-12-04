@@ -60,12 +60,14 @@ async function clerkProfile(sub,env){
 }
 async function q(db,sql,params=[]){return(await db.prepare(sql).bind(...params).all()).results||[]}
 async function one(db,sql,params=[]){return(await q(db,sql,params))[0]||null}
-async function ensureCustomerSchema(env){
+export async function ensureCustomerSchema(env){
  if(!env.DB)throw new CustomerError('D1 binding DB is missing.',503);
  let p=schemaCache.get(env.DB);if(!p){p=(async()=>{
   const statements=[
    'CREATE TABLE IF NOT EXISTS customer_accounts(clerk_user_id TEXT PRIMARY KEY,verified_email TEXT,verified_phone TEXT,rewards_member_id TEXT,rewards_phone TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)',
    'CREATE TABLE IF NOT EXISTS customer_pending_referrals(clerk_user_id TEXT PRIMARY KEY,code TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS customer_wallet_registry(clerk_user_id TEXT PRIMARY KEY,wallet_id TEXT NOT NULL UNIQUE,rewards_phone TEXT,status TEXT NOT NULL DEFAULT \'unlinked\',created_at TEXT NOT NULL,updated_at TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS customer_profile_details(clerk_user_id TEXT PRIMARY KEY,display_name TEXT,preferred_name TEXT,age_range TEXT,gender TEXT,updated_at TEXT NOT NULL)',
    'CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_email_unique ON customer_accounts(verified_email) WHERE verified_email IS NOT NULL AND verified_email<>\'\'',
    'CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_phone_unique ON customer_accounts(verified_phone) WHERE verified_phone IS NOT NULL AND verified_phone<>\'\'',
    'CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_rewards_phone_unique ON customer_accounts(rewards_phone) WHERE rewards_phone IS NOT NULL AND rewards_phone<>\'\'',
@@ -78,7 +80,7 @@ async function ensureCustomerSchema(env){
    'CREATE TABLE IF NOT EXISTS membership_tiers(tier TEXT PRIMARY KEY,min_points INTEGER NOT NULL,discount_percent REAL NOT NULL DEFAULT 0,cashback_percent REAL NOT NULL DEFAULT 0,benefits TEXT NOT NULL DEFAULT \'\',updated_at TEXT NOT NULL)',
    'ALTER TABLE orders ADD COLUMN clerk_user_id TEXT',
    'CREATE INDEX IF NOT EXISTS orders_customer_clerk_idx ON orders(clerk_user_id,created_at DESC)'
-  ];for(const sql of statements){try{await env.DB.prepare(sql).run()}catch(err){if(!sql.startsWith('ALTER TABLE orders ADD COLUMN clerk_user_id'))throw err}}
+  ];for(const sql of statements){try{await env.DB.prepare(sql).run()}catch(err){if(!sql.startsWith('ALTER TABLE'))throw err}}
  })().catch(err=>{schemaCache.delete(env.DB);throw err});schemaCache.set(env.DB,p)}return p;
 }
 async function rewardSecret(env){
@@ -142,14 +144,18 @@ async function resolveAccount(req,env,payload){
  if(profile.email_verified&&profile.email)await db.prepare('UPDATE orders SET clerk_user_id=? WHERE clerk_user_id IS NULL AND lower(email)=?').bind(payload.sub,profile.email).run();
  if(profile.phone_verified&&profile.phone)await db.prepare('UPDATE orders SET clerk_user_id=? WHERE clerk_user_id IS NULL AND phone=?').bind(payload.sub,profile.phone).run();
  const account=await one(db,'SELECT * FROM customer_accounts WHERE clerk_user_id=?',[payload.sub]);
- const value={profile,account};accountResolutionCache.set(payload.sub,{value,until:Date.now()+ACCOUNT_RESOLUTION_CACHE_MS});if(accountResolutionCache.size>500)accountResolutionCache.delete(accountResolutionCache.keys().next().value);
+ const tProfile=now();await db.prepare('INSERT OR IGNORE INTO customer_profile_details(clerk_user_id,display_name,updated_at) VALUES(?,?,?)').bind(payload.sub,profile.name,tProfile).run();
+ const walletId='GZW-'+crypto.randomUUID().replace(/-/g,'').slice(0,12).toUpperCase();await db.prepare("INSERT OR IGNORE INTO customer_wallet_registry(clerk_user_id,wallet_id,rewards_phone,status,created_at,updated_at) VALUES(?,?,NULL,'unlinked',?,?)").bind(payload.sub,walletId,tProfile,tProfile).run();
+ if(rewardsPhone)await db.prepare("UPDATE customer_wallet_registry SET rewards_phone=?,status='linked',updated_at=? WHERE clerk_user_id=?").bind(rewardsPhone,tProfile,payload.sub).run();
+ const walletRecord=await one(db,'SELECT wallet_id,status FROM customer_wallet_registry WHERE clerk_user_id=?',[payload.sub]);
+ const value={profile,account:{...account,wallet_id:walletRecord?.wallet_id||null,wallet_status:walletRecord?.status||'unlinked'}};accountResolutionCache.set(payload.sub,{value,until:Date.now()+ACCOUNT_RESOLUTION_CACHE_MS});if(accountResolutionCache.size>500)accountResolutionCache.delete(accountResolutionCache.keys().next().value);
  return value;
 }
 async function wallet(env,account){
  const phone=legacyPhone(account?.rewards_phone||'');
  const tiers=await q(env.DB,'SELECT tier,min_points,cashback_percent,discount_percent,benefits FROM membership_tiers ORDER BY min_points ASC');
  const tierList=tiers.map(t=>({tier:t.tier,min_points:Number(t.min_points||0),cashback_percent:Number(t.cashback_percent??t.discount_percent??0),benefits:String(t.benefits||'')}));
- if(!phone)return{linked:false,points:0,total_earned:0,total_redeemed:0,tier:'Member',cashback_percent:0,qualifying_points:0,next_tier:tierList[1]?.tier||'Member',points_to_next:tierList[1]?.min_points||0,tiers:tierList,history:[],vouchers:[],referrals:[]};
+ if(!phone)return{linked:false,wallet_created:!!account?.wallet_id,wallet_id:account?.wallet_id||null,wallet_status:account?.wallet_status||'unlinked',wallet_message:'Your GrabPoints wallet is reserved for this GrabZone account. Verify your email and Bangladesh phone number to link existing points and activate rewards.',points:0,total_earned:0,total_redeemed:0,tier:'Member',cashback_percent:0,qualifying_points:0,next_tier:tierList[1]?.tier||'Member',points_to_next:tierList[1]?.min_points||0,tiers:tierList,history:[],vouchers:[],referrals:[]};
  const pointsRow=await one(env.DB,'SELECT points,total_earned,total_redeemed,updated_at FROM customer_points WHERE phone=?',[phone]);const points=pointsRow||{points:0,total_earned:0,total_redeemed:0};
  const member=account.rewards_member_id?await one(env.DB,'SELECT id,phone,status,tier_override FROM rewards_members WHERE id=?',[account.rewards_member_id]):await one(env.DB,'SELECT id,phone,status,tier_override FROM rewards_members WHERE phone=?',[phone]);
 
@@ -164,13 +170,24 @@ async function wallet(env,account){
  const vouchers=member?await q(env.DB,'SELECT code,points_redeemed,value,status,expires_at,used_at,used_order_id,created_at FROM rewards_vouchers WHERE member_id=? ORDER BY created_at DESC LIMIT 30',[member.id]):[];
  const referralCode=member?(await one(env.DB,'SELECT code FROM member_referral_codes WHERE member_id=? LIMIT 1',[member.id]))?.code||null:null;
  const referrals=member?await q(env.DB,'SELECT status,created_at,qualified_at,rewarded_at,reward_points FROM member_referrals WHERE referrer_member_id=? ORDER BY created_at DESC LIMIT 50',[member.id]):[];
- return{linked:!!(pointsRow||member),can_redeem:!!member&&String(member.status||'Active').toLowerCase()==='active',points:Number(points.points||0),total_earned:Number(points.total_earned||0),total_redeemed:Number(points.total_redeemed||0),qualifying_points:earned,tier:current.tier||'Member',tier_override:member?.tier_override||null,cashback_percent:Number(current.cashback_percent??current.discount_percent??0),next_tier:next?.tier||current.tier||'Member',points_to_next:next?Math.max(0,Number(next.min_points)-earned):0,tiers:tierList,history,vouchers,referral_code:referralCode,referrals};
+ return{linked:!!(pointsRow||member),wallet_created:!!account?.wallet_id,wallet_id:account?.wallet_id||null,wallet_status:account?.wallet_status||'linked',can_redeem:!!member&&String(member.status||'Active').toLowerCase()==='active',points:Number(points.points||0),total_earned:Number(points.total_earned||0),total_redeemed:Number(points.total_redeemed||0),qualifying_points:earned,tier:current.tier||'Member',tier_override:member?.tier_override||null,cashback_percent:Number(current.cashback_percent??current.discount_percent??0),next_tier:next?.tier||current.tier||'Member',points_to_next:next?Math.max(0,Number(next.min_points)-earned):0,tiers:tierList,history,vouchers,referral_code:referralCode,referrals};
 }
 async function ordersList(env,sub,page=1){
  const limit=20,offset=(page-1)*limit;
  const rows=await q(env.DB,'SELECT o.id,o.order_number,o.order_no,o.subtotal,o.shipping_charge,o.total,o.status,o.created_at,o.public_tracking_id,o.tracking_number,o.tracking_url,(SELECT COUNT(*) FROM order_items i WHERE i.order_id=o.id) item_count FROM orders o WHERE o.clerk_user_id=? ORDER BY o.created_at DESC LIMIT ? OFFSET ?',[sub,limit,offset]);
  const count=await one(env.DB,'SELECT COUNT(*) total FROM orders WHERE clerk_user_id=?',[sub]);
  return{orders:rows,total:Number(count?.total||0),page,per_page:limit};
+}
+async function profileDetailsRoute(req,env,sub){
+ const row=await one(env.DB,'SELECT display_name,preferred_name,age_range,gender,updated_at FROM customer_profile_details WHERE clerk_user_id=?',[sub])||{};
+ if(req.method==='GET')return json({profile:row});
+ if(req.method!=='PATCH'&&req.method!=='POST')return json({error:'Method not allowed.'},405);
+ let b={};try{b=await req.json()}catch{}
+ const preferred=text(b.preferred_name).slice(0,80),age=String(b.age_range||''),gender=String(b.gender||'');
+ const ages=['','under_18','18_24','25_34','35_44','45_plus','prefer_not_to_say'],genders=['','female','male','non_binary','other','prefer_not_to_say'];
+ if(!ages.includes(age)||!genders.includes(gender))return json({error:'Choose a valid age range and gender option.'},400);
+ const t=now();await env.DB.prepare('INSERT INTO customer_profile_details(clerk_user_id,display_name,preferred_name,age_range,gender,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(clerk_user_id) DO UPDATE SET preferred_name=excluded.preferred_name,age_range=excluded.age_range,gender=excluded.gender,updated_at=excluded.updated_at').bind(sub,row.display_name||null,preferred||null,age||null,gender||null,t).run();
+ return json({ok:true,profile:await one(env.DB,'SELECT display_name,preferred_name,age_range,gender,updated_at FROM customer_profile_details WHERE clerk_user_id=?',[sub])});
 }
 async function addressRoute(req,env,sub,url){
  const path=url.pathname.replace('/api/customer/account/addresses','').replace(/\/$/,'');
@@ -211,7 +228,7 @@ async function syncPendingReferral(env,account,sub){
  }
  await env.DB.prepare("INSERT OR IGNORE INTO member_referrals(id,referrer_member_id,referred_member_id,referral_code,status,created_at) VALUES(?,?,?,?,'pending',?)").bind(crypto.randomUUID(),inviter.id,own.id,code,now()).run();
  await env.DB.prepare('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?').bind(sub).run();
- return{applied:true,code};
+ return{applied:true,qualification_pending:true,code,message:'Referral code linked. The referral reward will be released after the qualifying order.'};
 }
 async function applyReferral(req,env,account,sub){
  let b={};try{b=await req.json()}catch{}
@@ -233,7 +250,7 @@ async function applyReferral(req,env,account,sub){
  if(existing){if(String(existing.referral_code).toUpperCase()===code)return json({ok:true,already_applied:true,code});return json({error:'A referral code has already been applied to this account.'},409)}
  await env.DB.prepare("INSERT OR IGNORE INTO member_referrals(id,referrer_member_id,referred_member_id,referral_code,status,created_at) VALUES(?,?,?,?,'pending',?)").bind(crypto.randomUUID(),inviter.id,own.id,code,now()).run();
  await env.DB.prepare('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?').bind(sub).run();
- return json({ok:true,code});
+ return json({ok:true,qualification_pending:true,code,message:'Referral code linked. The referral reward will be released after the qualifying order.'});
 }
 export default{
  async fetch(req,env){
@@ -249,7 +266,7 @@ export default{
   try{
    const{profile,account}=await resolveAccount(req,env,payload);
    const referralStatus=await syncPendingReferral(env,account,payload.sub);
-   if(req.method==='GET'&&p==='/api/customer/account/me')return json({profile,account:{created_at:account.created_at},rewards:await wallet(env,account),referral_status:referralStatus});
+   if(req.method==='GET'&&p==='/api/customer/account/me')return json({profile,account:{created_at:account.created_at,wallet_id:account.wallet_id,wallet_status:account.wallet_status},profile_details:await one(env.DB,'SELECT display_name,preferred_name,age_range,gender,updated_at FROM customer_profile_details WHERE clerk_user_id=?',[payload.sub]),rewards:await wallet(env,account),referral_status:referralStatus});
    if(req.method==='GET'&&p==='/api/customer/account/orders'){
     const page=Math.max(1,Math.min(100,parseInt(url.searchParams.get('page')||'1',10)||1));return json(await ordersList(env,payload.sub,page));
    }
@@ -259,6 +276,7 @@ export default{
     const items=await q(env.DB,'SELECT id,product_id,product_name,image_url,quantity,unit_price,line_total FROM order_items WHERE order_id=? ORDER BY id',[id]);return json({order,items});
    }
    if(p==='/api/customer/account/rewards'&&req.method==='GET')return json(await wallet(env,account));
+    if(p==='/api/customer/account/profile'&&(req.method==='GET'||req.method==='PATCH'||req.method==='POST'))return profileDetailsRoute(req,env,payload.sub);
    if(p==='/api/customer/account/referral'&&req.method==='POST')return applyReferral(req,env,account,payload.sub);
    if(p.startsWith('/api/customer/account/addresses'))return addressRoute(req,env,payload.sub,url);
    return json({error:'Not found.'},404);
