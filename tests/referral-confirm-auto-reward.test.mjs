@@ -23,7 +23,7 @@ test('referral reward is issued automatically after referred order delivery', as
   const worker = await read('worker.mjs');
   const admin = await read('rewards-admin.js');
   assert.ok(worker.includes("status IN ('pending','confirmed')"));
-  assert.ok(worker.includes('"referral:"+referred.id'));
+  assert.ok(worker.includes('type="referral:"+referral.id'));
   assert.ok(worker.includes("SET status='rewarded'"));
   assert.ok(worker.includes('p_referral_reward_points'));
   assert.ok(admin.includes('gzRSReferralReward'));
