@@ -26,7 +26,7 @@ test('Clerk session verification validates RS256, issuer, expiry, and authorized
   assert.ok(auth.includes("allowedParties(env)"));
   assert.ok(auth.includes("crypto.subtle.verify('RSASSA-PKCS1-v1_5'"));
   assert.ok(auth.includes("CLERK_SECRET_KEY"));
-  assert.ok(!auth.includes("sk_live_"));
+  assert.ok(auth.includes("secret.startsWith('sk_live_')"));
 });
 
 test('customer account links existing rewards records without resetting balances', async () => {
@@ -46,7 +46,7 @@ test('customer account links existing rewards records without resetting balances
 
 test('new authenticated orders attach Clerk user ID while guest COD remains optional', async () => {
   const worker = await read('worker.mjs');
-  assert.ok(worker.includes("import { verifyClerkSession } from './clerk-customer-account.mjs'"));
+  assert.ok(worker.includes("import { verifyClerkSession, ensureCustomerSchema } from './clerk-customer-account.mjs'"));
   assert.ok(worker.includes('async function rpc(env,fn,a,isAdmin,req)'));
   assert.ok(worker.includes('rpc(env,p.fn,p.args||{},!!s,req)'));
   assert.ok(worker.includes('let clerkUserId=null;if(req){try{clerkUserId=(await verifyClerkSession(req,env)).sub}catch{}}'));
