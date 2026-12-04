@@ -696,6 +696,13 @@ async function handle(req,env){
     asset=await env.ASSETS.fetch(req);
    }
   }
+  if(!a && asset && ["/admin.html","/rewards-control.html","/policy-admin.html"].includes(incoming.pathname)){
+   const h=new Headers(asset.headers);
+   h.set("Cache-Control","no-store, no-cache, must-revalidate");
+   h.set("Pragma","no-cache");
+   h.set("Expires","0");
+   asset=new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers:h});
+  }
   return cors(a?asset:utf8AssetResponse(asset),req,env);
  }catch(e){
   console.error(e);
