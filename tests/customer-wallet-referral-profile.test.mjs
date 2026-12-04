@@ -36,15 +36,23 @@ test('customer profile details are optional, validated and persisted to D1', asy
   assert.ok(html.includes('customer-account.js?v=20261204-wallet-profile1'));
 });
 
-test('admin GrabPoints page lists customer accounts and referral/wallet status', async () => {
+test('admin GrabPoints uses one responsive customer/member profile and one GP balance', async () => {
   const worker = await read('worker.mjs');
+  const auth = await read('clerk-customer-account.mjs');
   const admin = await read('rewards-admin.js');
   const html = await read('admin.html');
   assert.ok(worker.includes('rewards_admin_customer_accounts'));
   assert.ok(worker.includes('await ensureCustomerSchema(env)'));
   assert.ok(worker.includes('customer_pending_referrals'));
-  assert.ok(admin.includes('GrabZone customer accounts'));
-  assert.ok(admin.includes('Referral: '));
+  assert.ok(worker.includes('COALESCE(cp.total_earned,0) AS total_earned'));
+  assert.ok(worker.includes('COALESCE(cp.total_redeemed,0) AS total_redeemed'));
+  assert.ok(worker.includes('member_referral_codes mrc'));
+  assert.ok(auth.includes('CREATE TABLE IF NOT EXISTS member_referral_codes'));
   assert.ok(admin.includes('rewards_admin_customer_accounts'));
-  assert.ok(html.includes('rewards-admin.js?v=20261204-customerregistry1'));
+  assert.ok(admin.includes('m.customerAccount=account||null'));
+  assert.ok(admin.includes('ONE CUSTOMER · GRABPOINTS MEMBER'));
+  assert.ok(admin.includes('grid-template-columns:minmax(0,1.65fr)'));
+  assert.ok(html.includes('rewards-admin.js?v=20261204-unifiedcustomer2'));
+  assert.ok(!html.includes('Customer balances'));
+  assert.ok(!html.includes("sb.from('customer_points')"));
 });
