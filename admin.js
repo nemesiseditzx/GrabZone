@@ -868,6 +868,69 @@ async function gzLoadLoyalty(){try{const r=await gzD1({type:"table",table:"custo
 
 
 /* =========================
+   FRIENDLY CHECKOUT HUMOR
+========================= */
+const GZ_FUNNY_MARK='GZ_CHECKOUT_HUMOR_CONFIG';
+const GZ_FUNNY_DEFAULTS={
+ enabled:true,
+ title:'একটু হাসি, তারপর অর্ডার 😄',
+ body:'আমি নিশ্চিত, অর্ডারটি সত্যিই নিতে চাই। ঠিকানা ও ফোন নম্বর সঠিক, আর COD-তে পণ্য হাতে পেয়ে টাকা দেব। ডেলিভারি ভাইকে “ভাই, পরে নিই” বলে ঘুরাব না!',
+ helper:'অর্ডারটি নিতে না পারলে দ্রুত GrabZone-কে জানাবেন—ডেলিভারি ভাইও মানুষ, GPS না! 😅',
+ paymentLine:'পণ্য হাতে পেয়ে টাকা দিন—ডেলিভারি ভাইয়ের হাসিটাও ফ্রি! 😄',
+ success:'অর্ডার কনফার্ম! এখন আপনার দরজায় আসার জন্য পণ্যটি প্রস্তুতি নিচ্ছে—ডেলিভারি ভাইকে চা খাওয়ানোর দায়িত্ব আপনার! ☕'
+};
+function gzFunnyReadForm(x){
+ $('gzFunnyEnabled').value=String(x.enabled!==false);
+ $('gzFunnyTitle').value=x.title||GZ_FUNNY_DEFAULTS.title;
+ $('gzFunnyBody').value=x.body||GZ_FUNNY_DEFAULTS.body;
+ $('gzFunnyHelper').value=x.helper||GZ_FUNNY_DEFAULTS.helper;
+ $('gzFunnyPaymentLine').value=x.paymentLine||GZ_FUNNY_DEFAULTS.paymentLine;
+ $('gzFunnySuccess').value=x.success||GZ_FUNNY_DEFAULTS.success;
+ gzFunnyPreview();
+}
+function gzFunnyForm(){
+ return {
+  enabled:$('gzFunnyEnabled').value==='true',
+  title:$('gzFunnyTitle').value.trim(),
+  body:$('gzFunnyBody').value.trim(),
+  helper:$('gzFunnyHelper').value.trim(),
+  paymentLine:$('gzFunnyPaymentLine').value.trim(),
+  success:$('gzFunnySuccess').value.trim()
+ };
+}
+function gzFunnyPreview(){
+ const x=gzFunnyForm();
+ $('gzFunnyPreviewTitle').textContent=x.title||GZ_FUNNY_DEFAULTS.title;
+ $('gzFunnyPreviewBody').textContent=x.body||GZ_FUNNY_DEFAULTS.body;
+ $('gzFunnyPreviewHelper').textContent=x.helper||GZ_FUNNY_DEFAULTS.helper;
+}
+async function gzLoadFunnySettings(){
+ try{
+  const x=gzCfgRead(await gzSiteConfig(),GZ_FUNNY_MARK,GZ_FUNNY_DEFAULTS);
+  gzFunnyReadForm({...GZ_FUNNY_DEFAULTS,...x});
+  $('gzFunnyMsg').textContent=x.enabled===false?'Humor is currently OFF.':'Loaded saved checkout humor settings.';
+ }catch(e){$('gzFunnyMsg').textContent='✕ '+e.message}
+}
+async function gzSaveFunnySettings(){
+ try{
+  const x=gzFunnyForm();
+  if(!x.title||!x.body||!x.helper||!x.paymentLine||!x.success)throw Error('Fill all text fields, or restore the defaults.');
+  await gzSaveSiteConfig(GZ_FUNNY_MARK,x);
+  $('gzFunnyMsg').textContent='✓ Saved. Checkout humor is '+(x.enabled?'ON':'OFF')+'.';
+  gzFunnyReadForm(x);
+ }catch(e){$('gzFunnyMsg').textContent='✕ '+e.message}
+}
+async function gzResetFunnySettings(){
+ const current=gzFunnyForm();
+ const x={...GZ_FUNNY_DEFAULTS,enabled:current.enabled};
+ gzFunnyReadForm(x);
+ await gzSaveFunnySettings();
+}
+document.addEventListener('input',e=>{
+ if(e.target?.id?.startsWith('gzFunny'))gzFunnyPreview();
+});
+
+/* =========================
    TABS
 ========================= */
 
@@ -894,6 +957,7 @@ function switchTab(tab){
  if(tab === "flash-sales") gzLoadFlashSales();
  if(tab === "drops") gzLoadDrops();
  if(tab === "loyalty") gzLoadLoyalty();
+ if(tab === "funny") gzLoadFunnySettings();
 }
 
 document.addEventListener("click",e=>{
