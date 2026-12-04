@@ -163,8 +163,8 @@ test('customer account pages mount Clerk into a valid element and fail visibly i
   assert.ok(customerPage.includes('<div id="gzClerkAuthMount" class="gz-ac-authmount">'));
   assert.ok(!account.includes('id="gzClerkAuthMount class='));
   assert.ok(!customerPage.includes('id="gzClerkAuthMount class='));
-  assert.ok(account.includes('customer-account.js?v=20261204-clerkmountfix1'));
-  assert.ok(customerPage.includes('customer-account.js?v=20261204-clerkmountfix1'));
+  assert.ok(account.includes('customer-account.js?v=20261204-clerkconfigdiag1'));
+  assert.ok(customerPage.includes('customer-account.js?v=20261204-clerkconfigdiag1'));
   assert.ok(js.includes('Clerk authentication SDK timed out'));
   assert.ok(js.includes('Authentication form did not finish loading'));
   assert.ok(js.includes('The customer account page is missing its Clerk sign-in mount'));
