@@ -4,15 +4,15 @@ The customer account API is served by the Cloudflare Worker. Clerk's publishable
 
 ## Configure the development Worker
 
-The current development site uses the Worker named `grabzone-marketplace-dev` and config `wrangler.marketplace-dev.jsonc`.
+The development site uses Worker `grabzone-marketplace-dev` and config `wrangler.marketplace-dev.jsonc`. The account page no longer contains a hardcoded Clerk key: the Worker injects `CLERK_PUBLISHABLE_KEY` from its environment.
 
 1. Open Cloudflare Dashboard → **Workers & Pages** → **grabzone-marketplace-dev**.
-2. Select **Settings** → **Variables and Secrets** (or **Secrets**).
-3. Add a secret with the exact name `CLERK_SECRET_KEY`.
-4. Copy the **Secret key** from the same Clerk application/instance whose publishable key begins with `pk_test_` in `account.html`. Use the matching `sk_test_` key, not a production/live key.
-5. Save/deploy the Worker, then hard-refresh the development site.
+2. Select **Settings** → **Variables and Secrets**.
+3. Add a **text variable** named `CLERK_PUBLISHABLE_KEY` with the publishable key (`pk_test_...`) from your development Clerk instance.
+4. Add a **secret** named `CLERK_SECRET_KEY` with the matching `sk_test_...` key from that same instance.
+5. Save and deploy the development Worker, then hard-refresh `/account`.
 
-CLI alternative, run from the repository root and enter the key only at the local Wrangler prompt:
+CLI alternative for the secret (enter it only at the local Wrangler prompt):
 
 ```bash
 npx wrangler secret put CLERK_SECRET_KEY --config wrangler.marketplace-dev.jsonc
@@ -20,9 +20,12 @@ npx wrangler secret put CLERK_SECRET_KEY --config wrangler.marketplace-dev.jsonc
 
 ## Configure production separately
 
-The production Worker is named `grabzone` and uses `wrangler.jsonc`. Secrets are scoped to a Worker/environment, so a secret configured on `grabzone` does **not** automatically exist on `grabzone-marketplace-dev`, and vice versa.
+The production Worker is named `grabzone` and uses `wrangler.jsonc`. Configure **both** values on that Worker:
 
-For production, add the matching production Clerk application's `sk_live_` key as `CLERK_SECRET_KEY` to the `grabzone` Worker only after the production frontend uses that application's `pk_live_` key. Keep test and live keys paired.
+- Text variable `CLERK_PUBLISHABLE_KEY`: the production Clerk publishable key (`pk_live_...`).
+- Secret `CLERK_SECRET_KEY`: the matching production secret key (`sk_live_...`).
+
+Never pair a `pk_test_` key with an `sk_live_` key, or vice versa. Worker variables and secrets are environment-specific; production settings do not automatically apply to `grabzone-marketplace-dev`. Do not put either secret key in source code, HTML, `wrangler*.jsonc`, or chat.
 
 ## Verify
 
