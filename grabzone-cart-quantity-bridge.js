@@ -27,7 +27,7 @@
       btn.addEventListener('click',e=>{e.preventDefault();loadCartRuntime(()=>window.GrabZoneCart?.open());});
     }
     updateMarketCount();
-    window.addEventListener('storage',updateMarketCount);
+    window.addEventListener('storage',updateMarketCount);window.addEventListener('grabzone:cart-updated',updateMarketCount);
   }
 
   function checkoutSource(){
