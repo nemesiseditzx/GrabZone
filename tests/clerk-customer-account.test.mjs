@@ -121,3 +121,40 @@ test('preview deployment provisions its own Clerk configuration and authorizes p
   assert.ok(workflow.includes('grabzone-customer-profile-preview.nemesiseditzx984.workers.dev'));
   assert.ok(workflow.includes('signup requires GZ_PREVIEW_CLERK_PUBLISHABLE_KEY'));
 });
+
+test('customer account page keeps its mobile dock out of desktop document flow', async () => {
+  const page = await read('account.html');
+  assert.ok(page.includes('gz-account-auth-layout-fix'));
+  assert.match(page, /\.gz-account-mobile-dock\{display:none!important\}/);
+  assert.ok(page.includes('position:fixed!important'));
+  assert.ok(page.includes('env(safe-area-inset-bottom)'));
+  assert.ok(page.includes('gz-account-embedded .gz-account-mobile-dock{display:none!important}'));
+});
+
+test('signup surfaces mount errors and carries the referral code through Clerk verification', async () => {
+  const js = await read('customer-account.js');
+  const showAuth = js.slice(js.indexOf('function showAuth('), js.indexOf('async function token()'));
+  assert.ok(showAuth.includes('unsafeMetadata:mode===\'sign-up\'&&referralCode?{grabzone_referral_code:referralCode}:undefined'));
+  assert.ok(showAuth.includes('Could not open '));
+  assert.ok(showAuth.includes('data-auth-retry'));
+  assert.ok(js.includes('Clerk?.user?.unsafeMetadata?.grabzone_referral_code'));
+  assert.ok(js.includes('referralResult?.pending_verification'));
+});
+
+test('referral codes persist server-side until the customer verifies email and phone', async () => {
+  const auth = await read('clerk-customer-account.mjs');
+  assert.ok(auth.includes('CREATE TABLE IF NOT EXISTS customer_pending_referrals'));
+  assert.ok(auth.includes('async function syncPendingReferral'));
+  assert.ok(auth.includes('pending_verification:true'));
+  assert.ok(auth.includes('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?'));
+  assert.ok(auth.includes('referral_status:referralStatus'));
+  assert.ok(auth.includes('A referral code has already been saved for this account.'));
+});
+
+test('production customer auth refuses a Clerk development publishable key with a clear setup message', async () => {
+  const js = await read('customer-account.js');
+  assert.ok(js.includes("['grabzone.tech','www.grabzone.tech'].includes"));
+  assert.ok(js.includes("cfg.publishableKey.startsWith('pk_test_')"));
+  assert.ok(js.includes('connected to Clerk Development mode'));
+  assert.ok(js.includes('production Clerk publishable key, secret key and issuer'));
+});
