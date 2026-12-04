@@ -33,7 +33,7 @@ test('customer profile details are optional, validated and persisted to D1', asy
   assert.ok(auth.includes('/api/customer/account/profile'));
   assert.ok(js.includes('gzCustomerPersonalForm'));
   assert.ok(js.includes('method:\'PATCH\''));
-  assert.ok(html.includes('customer-account.js?v=20261204-wallet-profile1'));
+  assert.ok(html.includes('customer-account.js?v=20261204-vouchersreceipt2'));
 });
 
 test('admin GrabPoints uses one responsive customer/member profile and one GP balance', async () => {
