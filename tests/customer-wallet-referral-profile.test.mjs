@@ -40,6 +40,7 @@ test('admin GrabPoints uses one responsive customer/member profile and one GP ba
   const worker = await read('worker.mjs');
   const auth = await read('clerk-customer-account.mjs');
   const admin = await read('rewards-admin.js');
+  const d1 = await read('d1-client.js');
   const html = await read('admin.html');
   assert.ok(worker.includes('rewards_admin_customer_accounts'));
   assert.ok(worker.includes('await ensureCustomerSchema(env)'));
@@ -52,6 +53,8 @@ test('admin GrabPoints uses one responsive customer/member profile and one GP ba
   assert.ok(admin.includes('m.customerAccount=account||null'));
   assert.ok(admin.includes('ONE CUSTOMER · GRABPOINTS MEMBER'));
   assert.ok(admin.includes('grid-template-columns:minmax(0,1.65fr)'));
+  assert.ok(d1.includes("!/^rewards_admin_/.test(String(fn||''))"));
+  assert.ok(html.includes('d1-client.js?v=20261204rewardadmin-tokenfix1'));
   assert.ok(html.includes('rewards-admin.js?v=20261204-unifiedcustomer2'));
   assert.ok(!html.includes('Customer balances'));
   assert.ok(!html.includes("sb.from('customer_points')"));
