@@ -24,7 +24,6 @@ Rebuild and harden the full GrabZone experience on an isolated branch while reco
 4. Admin: dashboard, users/customers, vendors, products, orders, commission/platform fee configuration, notices, banners, site settings, access controls.
 5. Checkout/order model: COD, cart validation, inventory reservation/decrement, parent + vendor orders, shipping, cancellation/refund-equivalent workflows, stock restoration, idempotency.
 6. GrabPoints/rewards: ledger, balance, earning/redemption conversion, membership tiers, eligibility and history.
-7. Referral: codes, eligibility, attribution, vendor-specific Rewards Control, duplicate/self-referral prevention and historical data compatibility.
 8. Mystery Box and all other existing customer/marketing features discovered in code.
 9. Feedback surveys and survey routes/assets/analytics discovered in branch history.
 10. Integrations: Cloudflare Worker/D1/R2, analytics/pixel, email/Google integrations and any other configured integrations.
@@ -40,7 +39,7 @@ A. Inventory: inspect entry points, all route handlers, page assets, D1 schema/m
 B. Baseline: record main commit and compare it with feature branches.
 C. Design: map each page/action to its API and database entities before replacing code.
 D. Rebuild: implement in small reviewable slices, starting with security/data integrity, then workflows, then UI polish.
-E. Verification: build/lint, unit/API tests, D1 migration/schema checks, vendor isolation, product CRUD, media upload, COD checkout, multi-vendor orders, shipping/commission, rewards/referrals/mystery box, responsive UI and regression flows.
+E. Verification: build/lint, unit/API tests, D1 migration/schema checks, vendor isolation, product CRUD, media upload, COD checkout, multi-vendor orders, shipping/commission, GrabPoints/rewards/Mystery Box, responsive UI and regression flows.
 F. Release: report exact changed files, commits, tests run, tests not run, known issues and rollback strategy. Keep release blocked until explicit approval.
 
 ## Acceptance criteria
