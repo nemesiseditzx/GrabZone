@@ -2193,19 +2193,11 @@ body.gz-gallery-dragging-active{
   <div class="panel"><h2>Scheduled & Active Drops</h2><p class="muted">Manage product drops here.</p><div id="dropList"></div></div>
 </section>
 
-<!-- GRABPOINTS -->
+<!-- GRABPOINTS: one customer list + one profile/member management system -->
 <section id="tab-loyalty" class="tab">
-  <div class="section-head">
-    <div><h1>🎮 GrabPoints</h1><p>Phone-based loyalty rewards for repeat customers.</p></div>
-    <button class="primary" type="button" onclick="gzLoadLoyalty()">↻ Refresh</button>
-  </div>
-  <div class="panel">
-    <h2>GrabPoints settings are now in Phase B · Growth</h2>
-    <p class="muted">Customers with an active Rewards account automatically earn their current tier's cashback as GP after delivery. Delivery charges are never included. Tier thresholds, cashback rates and tier offers are managed below in Points & Membership.</p>
-  </div>
-  <div class="panel">
-    <h2>Customer balances</h2>
-    <div id="loyaltyList"></div>
+  <div id="gzRewardsAdminLoading" class="panel" role="status">
+    <h1>🎮 GrabPoints & Customer Profiles</h1>
+    <p class="muted">Loading the unified customer and rewards management panel…</p>
   </div>
 </section>
 
@@ -2440,7 +2432,7 @@ body.gz-gallery-dragging-active{
 </div>
 
 <script src="config.js?v=20260901z"></script>
-<script src="d1-client.js?v=20260902authtransport15"></script>
+<script src="d1-client.js?v=20261204rewardadmin-tokenfix1"></script>
 
 <script src="admin.js?v=20260903gpmodel1"></script>
   <script>
@@ -2490,15 +2482,7 @@ async function gzEditDrop(id){
 async function gzDisableDrop(id){const {error}=await sb.from('products').update({drop_enabled:false,updated_at:new Date().toISOString()}).eq('id',id);if(error)alert(error.message);else gzLoadDrops();}
 document.addEventListener('DOMContentLoaded',()=>setTimeout(gzLoadDrops,800));
 </script>
-<script>
-async function gzLoadLoyalty(){
- const list=document.getElementById('loyaltyList');if(!list)return;list.innerHTML='Loading…';
- const {data,error}=await sb.from('customer_points').select('*').order('updated_at',{ascending:false});
- if(error){list.textContent=error.message;return}
- list.innerHTML=(data||[]).filter(x=>Number(x.points||0)>0||Number(x.total_earned||0)>0).map(x=>'<div class="item" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:15px"><div><b>'+esc(x.phone)+'</b><div class="meta">'+Number(x.total_earned||0)+' earned · '+Number(x.total_redeemed||0)+' redeemed</div></div><strong>'+Number(x.points||0)+' GP · ৳'+(Number(x.points||0)/10).toLocaleString('en-BD')+'</strong></div></div>').join('')||'<div class="empty">No GrabPoints customers yet.</div>';
-}
-document.addEventListener('DOMContentLoaded',()=>setTimeout(gzLoadLoyalty,900));
-</script>
+
 
 <script>
 async function gzLoadGrowth(){
@@ -2543,7 +2527,7 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(gzLoadGrowth,1100));
 document.addEventListener('DOMContentLoaded',()=>setTimeout(gzLoadMystery,1000));
 </script>
 <script src="billboard-admin.js?v=20260902authfix4"></script>
-  <script src="rewards-admin.js?v=20261204-customerregistry1"></script>
+  <script src="rewards-admin.js?v=20261204-unifiedcustomer2"></script>
 <script src="phase5-admin.js?v=20260902authfix5"></script>
 
 

@@ -77,6 +77,7 @@ export async function ensureCustomerSchema(env){
    'CREATE TABLE IF NOT EXISTS grabpoints_ledger(id TEXT PRIMARY KEY,phone TEXT NOT NULL,order_id TEXT,points INTEGER NOT NULL,type TEXT NOT NULL,created_at TEXT NOT NULL,reference TEXT,reason TEXT,admin_id TEXT,balance_after INTEGER,qualifying_points INTEGER NOT NULL DEFAULT 0,UNIQUE(order_id,type))',
    'CREATE INDEX IF NOT EXISTS grabpoints_ledger_phone_idx ON grabpoints_ledger(phone,created_at DESC)',
    'CREATE TABLE IF NOT EXISTS rewards_members(id TEXT PRIMARY KEY,member_id TEXT NOT NULL UNIQUE,name TEXT NOT NULL,phone TEXT NOT NULL UNIQUE,email TEXT NOT NULL UNIQUE,pin_hash TEXT NOT NULL,pin_salt TEXT NOT NULL,pin_encrypted TEXT NOT NULL,status TEXT NOT NULL DEFAULT \'Active\',tier_override TEXT,tier_override_reason TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,last_login_at TEXT)',
+   'CREATE TABLE IF NOT EXISTS member_referral_codes(code TEXT PRIMARY KEY,member_id TEXT NOT NULL UNIQUE,created_at TEXT NOT NULL)',
    'CREATE TABLE IF NOT EXISTS membership_tiers(tier TEXT PRIMARY KEY,min_points INTEGER NOT NULL,discount_percent REAL NOT NULL DEFAULT 0,cashback_percent REAL NOT NULL DEFAULT 0,benefits TEXT NOT NULL DEFAULT \'\',updated_at TEXT NOT NULL)',
    'ALTER TABLE orders ADD COLUMN clerk_user_id TEXT',
    'CREATE INDEX IF NOT EXISTS orders_customer_clerk_idx ON orders(clerk_user_id,created_at DESC)'
@@ -110,7 +111,7 @@ async function provisionRewardsMember(profile,env){
  await env.DB.prepare("INSERT OR IGNORE INTO rewards_members(id,member_id,name,phone,email,pin_hash,pin_salt,pin_encrypted,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?, 'Active',?,?)").bind(id,memberId,name,profile.phone,profile.email,pinHash,salt,encrypted,t,t).run();
  const member=await one(env.DB,'SELECT id,phone,email,status,tier_override FROM rewards_members WHERE phone=? OR lower(email)=? LIMIT 1',[profile.phone,profile.email]);
  if(!member)return null;
- await env.DB.prepare('CREATE TABLE IF NOT EXISTS member_referral_codes(code TEXT PRIMARY KEY,member_id TEXT NOT NULL UNIQUE,created_at TEXT NOT NULL)').run();
+ 
  const code='GZ'+crypto.randomUUID().replace(/-/g,'').slice(0,8).toUpperCase();
  await env.DB.prepare('INSERT OR IGNORE INTO member_referral_codes(code,member_id,created_at) VALUES(?,?,?)').bind(code,member.id,t).run();
  await env.DB.prepare('INSERT OR IGNORE INTO customer_points(phone,points,total_earned,total_redeemed,updated_at) VALUES(?,0,0,0,?)').bind(profile.phone,t).run();
@@ -134,7 +135,7 @@ async function resolveAccount(req,env,payload){
  if(profile.email_verified&&profile.email)ownerChecks.push(await one(db,'SELECT clerk_user_id FROM customer_accounts WHERE verified_email=? AND clerk_user_id<>? LIMIT 1',[profile.email,payload.sub]));
  if(profile.phone_verified&&profile.phone)ownerChecks.push(await one(db,'SELECT clerk_user_id FROM customer_accounts WHERE verified_phone=? AND clerk_user_id<>? LIMIT 1',[profile.phone,payload.sub]));
  if(ownerChecks.some(Boolean))throw new CustomerError('This verified email or phone is already linked to another GrabZone customer account.',409);
- if(member){await env.DB.prepare('CREATE TABLE IF NOT EXISTS member_referral_codes(code TEXT PRIMARY KEY,member_id TEXT NOT NULL UNIQUE,created_at TEXT NOT NULL)').run();const existingCode=await one(db,'SELECT code FROM member_referral_codes WHERE member_id=? LIMIT 1',[member.id]);if(!existingCode){const code='GZ'+crypto.randomUUID().replace(/-/g,'').slice(0,8).toUpperCase();await db.prepare('INSERT OR IGNORE INTO member_referral_codes(code,member_id,created_at) VALUES(?,?,?)').bind(code,member.id,now()).run()}}
+ if(member){const existingCode=await one(db,'SELECT code FROM member_referral_codes WHERE member_id=? LIMIT 1',[member.id]);if(!existingCode){const code='GZ'+crypto.randomUUID().replace(/-/g,'').slice(0,8).toUpperCase();await db.prepare('INSERT OR IGNORE INTO member_referral_codes(code,member_id,created_at) VALUES(?,?,?)').bind(code,member.id,now()).run()}}
  const rewardsMemberId=member?.id||current?.rewards_member_id||null;
  const rewardsPhone=legacyPhone(member?.phone||current?.rewards_phone||profile.phone||'')||null;
  if(rewardsPhone){const owner=await one(db,'SELECT clerk_user_id FROM customer_accounts WHERE rewards_phone=? AND clerk_user_id<>? LIMIT 1',[rewardsPhone,payload.sub]);if(owner)throw new CustomerError('This GrabPoints wallet is already linked to another customer account.',409)}
