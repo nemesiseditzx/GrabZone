@@ -43,7 +43,7 @@ test('admin GrabPoints uses one responsive customer/member profile and one GP ba
   assert.ok(admin.includes('grid-template-columns:minmax(0,1.65fr)'));
   assert.ok(d1.includes("!/^rewards_admin_/.test(String(fn||''))"));
   assert.ok(html.includes('d1-client.js?v=20261204rewardadmin-tokenfix1'));
-  assert.ok(html.includes('rewards-admin.js?v=20261204-no-referral1'));
+  assert.ok(html.includes('rewards-admin.js?v=20261204-clean1'));
   assert.ok(!html.includes('Customer balances'));
   assert.ok(!html.includes("sb.from('customer_points')"));
 });
