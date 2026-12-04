@@ -199,7 +199,7 @@ async function syncPendingReferral(env,account,sub){
  if(!account?.rewards_member_id)return{pending:true};
  const own=await one(env.DB,'SELECT id FROM rewards_members WHERE id=?',[account.rewards_member_id]);
  if(!own)return{pending:true};
- const code=text(pending.code).toUpperCase().replace(/\\s+/g,'');
+ const code=text(pending.code).toUpperCase().replace(/\s+/g,'');
  const inviter=await one(env.DB,'SELECT mrc.member_id,rm.id FROM member_referral_codes mrc JOIN rewards_members rm ON rm.id=mrc.member_id WHERE upper(mrc.code)=? LIMIT 1',[code]);
  if(!inviter){await env.DB.prepare('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?').bind(sub).run();return{error:'Saved referral code is no longer valid.'}}
  if(inviter.id===own.id){await env.DB.prepare('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?').bind(sub).run();return{error:'You cannot use your own referral code.'}}
