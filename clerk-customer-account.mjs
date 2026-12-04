@@ -65,6 +65,7 @@ async function ensureCustomerSchema(env){
  let p=schemaCache.get(env.DB);if(!p){p=(async()=>{
   const statements=[
    'CREATE TABLE IF NOT EXISTS customer_accounts(clerk_user_id TEXT PRIMARY KEY,verified_email TEXT,verified_phone TEXT,rewards_member_id TEXT,rewards_phone TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)',
+   'CREATE TABLE IF NOT EXISTS customer_pending_referrals(clerk_user_id TEXT PRIMARY KEY,code TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)',
    'CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_email_unique ON customer_accounts(verified_email) WHERE verified_email IS NOT NULL AND verified_email<>\'\'',
    'CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_phone_unique ON customer_accounts(verified_phone) WHERE verified_phone IS NOT NULL AND verified_phone<>\'\'',
    'CREATE UNIQUE INDEX IF NOT EXISTS customer_accounts_rewards_phone_unique ON customer_accounts(rewards_phone) WHERE rewards_phone IS NOT NULL AND rewards_phone<>\'\'',
@@ -192,19 +193,46 @@ async function addressRoute(req,env,sub,url){
  if(req.method==='PATCH'){let b={};try{b=await req.json()}catch{}if(b.is_default){const t=now();await env.DB.prepare('UPDATE customer_addresses SET is_default=0,updated_at=? WHERE clerk_user_id=?').bind(t,sub).run();await env.DB.prepare('UPDATE customer_addresses SET is_default=1,updated_at=? WHERE id=? AND clerk_user_id=?').bind(t,id,sub).run();return json({ok:true})}return json({error:'Unsupported address update.'},400)}
  return json({error:'Method not allowed.'},405);
 }
+async function syncPendingReferral(env,account,sub){
+ const pending=await one(env.DB,'SELECT code FROM customer_pending_referrals WHERE clerk_user_id=?',[sub]);
+ if(!pending)return null;
+ if(!account?.rewards_member_id)return{pending:true};
+ const own=await one(env.DB,'SELECT id FROM rewards_members WHERE id=?',[account.rewards_member_id]);
+ if(!own)return{pending:true};
+ const code=text(pending.code).toUpperCase().replace(/\\s+/g,'');
+ const inviter=await one(env.DB,'SELECT mrc.member_id,rm.id FROM member_referral_codes mrc JOIN rewards_members rm ON rm.id=mrc.member_id WHERE upper(mrc.code)=? LIMIT 1',[code]);
+ if(!inviter){await env.DB.prepare('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?').bind(sub).run();return{error:'Saved referral code is no longer valid.'}}
+ if(inviter.id===own.id){await env.DB.prepare('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?').bind(sub).run();return{error:'You cannot use your own referral code.'}}
+ const existing=await one(env.DB,'SELECT id,referral_code,status FROM member_referrals WHERE referred_member_id=? LIMIT 1',[own.id]);
+ if(existing){
+  await env.DB.prepare('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?').bind(sub).run();
+  if(String(existing.referral_code).toUpperCase()===code)return{applied:true,already_applied:true,code};
+  return{error:'A different referral code has already been applied to this account.'};
+ }
+ await env.DB.prepare("INSERT OR IGNORE INTO member_referrals(id,referrer_member_id,referred_member_id,referral_code,status,created_at) VALUES(?,?,?,?,'pending',?)").bind(crypto.randomUUID(),inviter.id,own.id,code,now()).run();
+ await env.DB.prepare('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?').bind(sub).run();
+ return{applied:true,code};
+}
 async function applyReferral(req,env,account,sub){
  let b={};try{b=await req.json()}catch{}
- const code=text(b.code).toUpperCase().replace(/\s+/g,'');
+ const code=text(b.code).toUpperCase().replace(/\\s+/g,'').slice(0,32);
  if(!code)return json({error:'Enter a referral code.'},400);
- if(!account?.rewards_member_id)return json({error:'Verify your email and phone in Clerk to activate your GrabPoints account before applying a referral code.'},409);
- const own=await one(env.DB,'SELECT id FROM rewards_members WHERE id=?',[account.rewards_member_id]);
- if(!own)return json({error:'Your GrabPoints member record is not ready.'},409);
  const inviter=await one(env.DB,'SELECT mrc.member_id,rm.id FROM member_referral_codes mrc JOIN rewards_members rm ON rm.id=mrc.member_id WHERE upper(mrc.code)=? LIMIT 1',[code]);
  if(!inviter)return json({error:'Referral code is invalid.'},400);
- if(inviter.id===account.rewards_member_id)return json({error:'You cannot use your own referral code.'},400);
- const existing=await one(env.DB,'SELECT id,referral_code,status FROM member_referrals WHERE referred_member_id=? LIMIT 1',[account.rewards_member_id]);
+ if(!account?.rewards_member_id){
+  const prior=await one(env.DB,'SELECT code FROM customer_pending_referrals WHERE clerk_user_id=?',[sub]);
+  if(prior&&String(prior.code).toUpperCase()!==code)return json({error:'A referral code has already been saved for this account.'},409);
+  const t=now();
+  await env.DB.prepare('INSERT OR IGNORE INTO customer_pending_referrals(clerk_user_id,code,created_at,updated_at) VALUES(?,?,?,?)').bind(sub,code,t,t).run();
+  return json({ok:true,pending_verification:true,code,message:'Referral code saved. Verify your email and phone to activate GrabPoints; the code will be applied automatically.'});
+ }
+ const own=await one(env.DB,'SELECT id FROM rewards_members WHERE id=?',[account.rewards_member_id]);
+ if(!own)return json({error:'Your GrabPoints member record is not ready.'},409);
+ if(inviter.id===own.id)return json({error:'You cannot use your own referral code.'},400);
+ const existing=await one(env.DB,'SELECT id,referral_code,status FROM member_referrals WHERE referred_member_id=? LIMIT 1',[own.id]);
  if(existing){if(String(existing.referral_code).toUpperCase()===code)return json({ok:true,already_applied:true,code});return json({error:'A referral code has already been applied to this account.'},409)}
- await env.DB.prepare("INSERT OR IGNORE INTO member_referrals(id,referrer_member_id,referred_member_id,referral_code,status,created_at) VALUES(?,?,?,?,'pending',?)").bind(crypto.randomUUID(),inviter.id,account.rewards_member_id,code,now()).run();
+ await env.DB.prepare("INSERT OR IGNORE INTO member_referrals(id,referrer_member_id,referred_member_id,referral_code,status,created_at) VALUES(?,?,?,?,'pending',?)").bind(crypto.randomUUID(),inviter.id,own.id,code,now()).run();
+ await env.DB.prepare('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?').bind(sub).run();
  return json({ok:true,code});
 }
 export default{
@@ -220,7 +248,8 @@ export default{
   let payload;try{payload=await verifyClerkSession(req,env)}catch(e){return json({error:e.message||'Sign in required.'},e.status||401)}
   try{
    const{profile,account}=await resolveAccount(req,env,payload);
-   if(req.method==='GET'&&p==='/api/customer/account/me')return json({profile,account:{created_at:account.created_at},rewards:await wallet(env,account)});
+   const referralStatus=await syncPendingReferral(env,account,payload.sub);
+   if(req.method==='GET'&&p==='/api/customer/account/me')return json({profile,account:{created_at:account.created_at},rewards:await wallet(env,account),referral_status:referralStatus});
    if(req.method==='GET'&&p==='/api/customer/account/orders'){
     const page=Math.max(1,Math.min(100,parseInt(url.searchParams.get('page')||'1',10)||1));return json(await ordersList(env,payload.sub,page));
    }
