@@ -351,7 +351,7 @@ async function sendOrderEmail(orderNumber,type='status_updated',statusOverride='
 }
 async function confirmOrder(order){
  const subtotal=Number(order.subtotal||0);
- const referralDiscount=Number(order.referral_discount||0);
+ 
  const voucherDiscount=Number(order.rewards_voucher_discount||0);
  const mysteryDiscount=Number(order.mystery_discount||0);
  const discount=Number(order.discount_amount||voucherDiscount+mysteryDiscount);
