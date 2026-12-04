@@ -171,8 +171,20 @@
           <div>
             <strong>Cash on Delivery</strong>
             <p>Place your order now. Pay only when you receive your product.</p>
+            <p id="gzFunnyPaymentLine" class="gz-funny-payment-line" hidden></p>
           </div>
         </div>
+
+        <section id="gzFunnyPledge" class="gz-funny-pledge" hidden aria-labelledby="gzFunnyPledgeTitle">
+          <label class="gz-funny-pledge-label" for="gzFunnyPledgeCheck">
+            <input id="gzFunnyPledgeCheck" name="order_pledge_confirmed" type="checkbox">
+            <span>
+              <strong id="gzFunnyPledgeTitle">একটু হাসি, তারপর অর্ডার 😄</strong>
+              <span id="gzFunnyPledgeBody">আমি নিশ্চিত, অর্ডারটি সত্যিই নিতে চাই। ঠিকানা ও ফোন নম্বর সঠিক, আর COD-তে পণ্য হাতে পেয়ে টাকা দেব।</span>
+            </span>
+          </label>
+          <p id="gzFunnyPledgeHelper">অর্ডারটি নিতে না পারলে দ্রুত GrabZone-কে জানাবেন।</p>
+        </section>
 
         <div id="checkoutMessage" class="checkout-message" aria-live="polite"></div>
 
@@ -189,6 +201,7 @@
             <h2>Order Confirmed Successfully!</h2>
             <strong>আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে</strong>
             <p>Thank you for shopping with GrabZone!</p>
+            <p id="gzFunnySuccessMessage" class="gz-funny-success-message" hidden></p>
           </div>
           <div class="success-confirm-highlights">
             <div><span aria-hidden="true">🚚</span><b>Cash on Delivery</b><small>Pay when you receive</small></div>
