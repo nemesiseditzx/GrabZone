@@ -42,3 +42,16 @@ test('referral admin portal and referral code endpoints are not wired into the W
   assert.ok(!auth.includes('/api/customer/account/referral'));
   assert.ok(!auth.includes('customer_pending_referrals'));
 });
+
+test('admin customer profile is compact and fresh UI is not served from stale cache', async () => {
+  const admin = await read('admin.html');
+  const rewardsAdmin = await read('rewards-admin.js');
+  const worker = await read('worker.mjs');
+  assert.ok(!admin.includes('Referral Codes'));
+  assert.ok(!admin.includes('Referral Profit'));
+  assert.ok(admin.includes('admin.js?v=20261204-profile-clean2'));
+  assert.ok(admin.includes('rewards-admin.js?v=20261204-profile-clean2'));
+  assert.ok(!rewardsAdmin.includes('m.customerAccount.wallet_id'));
+  assert.ok(!rewardsAdmin.includes('a.wallet_id||'));
+  assert.ok(worker.includes('Cache-Control","no-store, no-cache, must-revalidate'));
+});
