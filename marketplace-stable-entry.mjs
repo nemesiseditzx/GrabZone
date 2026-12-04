@@ -190,6 +190,16 @@ const cleanStorePath=async()=>{
   return inject(asset,rr);
 };
 const cleanStore=await cleanStorePath();if(cleanStore)return cleanStore;
+// Serve the product detail document directly from Cloudflare Assets.
+ // This HTML page is static; its client-side API calls still use the Worker.
+if((req.method==='GET'||req.method==='HEAD')&&p==='/product.html'){
+  if(!env.ASSETS)return json({error:'Static assets binding is not configured.'},503);
+  try{return finish(await env.ASSETS.fetch(new Request(req.url,req)))}
+  catch(assetError){
+    console.error('Product detail asset fetch failed',assetError);
+    return json({error:'Product page is temporarily unavailable.'},503);
+  }
+}
 const go=await googleOAuth(req,env);if(go)return finish(go);let legacy=null;
 if(!(p==='/api/d1'&&req.method==='POST')){
   legacy=await legacyApiBridge(req,env,ctx,(r)=>null);
