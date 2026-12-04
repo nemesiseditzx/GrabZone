@@ -19,7 +19,7 @@ const D1_SCHEMA=["PRAGMA foreign_keys = ON","CREATE TABLE IF NOT EXISTS products
 "CREATE TABLE IF NOT EXISTS product_rewards_eligibility(product_id TEXT PRIMARY KEY,vendor_id TEXT NOT NULL,rewards_eligible INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'not_eligible',updated_by TEXT,updated_at TEXT NOT NULL)",
 
 
-"CREATE TABLE IF NOT EXISTS rewards_order_allocations(id TEXT PRIMARY KEY,order_id TEXT NOT NULL,order_item_id TEXT,vendor_id TEXT NOT NULL,product_id TEXT NOT NULL,rewards_eligible INTEGER NOT NULL DEFAULT 0,referral_eligible INTEGER NOT NULL DEFAULT 0,qualifying_subtotal REAL NOT NULL DEFAULT 0,cashback_percent REAL NOT NULL DEFAULT 0,cashback_points INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(order_id,order_item_id))",
+"CREATE TABLE IF NOT EXISTS rewards_order_allocations(id TEXT PRIMARY KEY,order_id TEXT NOT NULL,order_item_id TEXT,vendor_id TEXT NOT NULL,product_id TEXT NOT NULL,rewards_eligible INTEGER NOT NULL DEFAULT 0,qualifying_subtotal REAL NOT NULL DEFAULT 0,cashback_percent REAL NOT NULL DEFAULT 0,cashback_points INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(order_id,order_item_id))",
 "CREATE INDEX IF NOT EXISTS rewards_alloc_order_idx ON rewards_order_allocations(order_id,status)",
 "CREATE INDEX IF NOT EXISTS rewards_alloc_vendor_idx ON rewards_order_allocations(vendor_id,created_at DESC)",
 "CREATE INDEX IF NOT EXISTS product_rewards_vendor_idx ON product_rewards_eligibility(vendor_id,status)",
