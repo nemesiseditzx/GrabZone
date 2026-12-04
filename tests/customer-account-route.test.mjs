@@ -21,3 +21,14 @@ test('customer account rendering is deduplicated across Clerk session notificati
   assert.match(source,/renderVersion=0,rendering=false,lastSignedIn=null/);
   assert.match(source,/clerk\.addListener\(update\)/);
 });
+
+test('production customer auth never falls back to a Clerk development key',()=>{
+  const account=fs.readFileSync('account.html','utf8');
+  const entry=fs.readFileSync('marketplace-stable-entry.mjs','utf8');
+  const api=fs.readFileSync('customer-account-api.mjs','utf8');
+  assert.ok(!account.includes('pk_test_'));
+  assert.ok(entry.includes("env?.CLERK_PUBLISHABLE_KEY||''"));
+  assert.ok(api.includes("env.CLERK_PUBLISHABLE_KEY||''"));
+  assert.ok(!entry.includes("CLERK_PUBLISHABLE_KEY||'pk_test_"));
+  assert.ok(!api.includes("CLERK_PUBLISHABLE_KEY||'pk_test_"));
+});
