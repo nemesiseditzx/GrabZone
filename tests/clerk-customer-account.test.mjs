@@ -151,10 +151,15 @@ test('referral codes persist server-side until the customer verifies email and p
   assert.ok(auth.includes('A referral code has already been saved for this account.'));
 });
 
-test('production customer auth refuses a Clerk development publishable key with a clear setup message', async () => {
-  const js = await read('customer-account.js');
+test('production customer auth shows a compact actionable Clerk configuration state', async () => {
+  const [js, page] = await Promise.all([read('customer-account.js'), read('account.html')]);
   assert.ok(js.includes("['grabzone.tech','www.grabzone.tech'].includes"));
   assert.ok(js.includes("cfg.publishableKey.startsWith('pk_test_')"));
-  assert.ok(js.includes('connected to Clerk Development mode'));
-  assert.ok(js.includes('production Clerk publishable key, secret key and issuer'));
+  assert.ok(js.includes('Customer sign-in is temporarily unavailable'));
+  assert.ok(js.includes('CLERK_PUBLISHABLE_KEY'));
+  assert.ok(js.includes('CLERK_SECRET_KEY'));
+  assert.ok(js.includes('CLERK_ISSUER'));
+  assert.ok(page.includes('.gz-ac-auth-status{'));
+  assert.ok(page.includes('.gz-auth-config-state{min-height:0!important}'));
+  assert.ok(!js.includes('sk_live_'));
 });
