@@ -32,6 +32,7 @@ async function loadClerk(pk){const domain=clerkDomain(pk),base='https://'+domain
 function showAuth(mode='sign-in'){
  if(!Clerk)return;
  mode=mode==='sign-up'?'sign-up':'sign-in';
+ const pageUrl=new URL(location.href);pageUrl.searchParams.set('mode',mode);history.replaceState(history.state,'',pageUrl.href);
  $('gzAccountAuth').style.display='grid';$('gzAccountDashboard').style.display='none';
  const referralField=$('gzReferralSignupField'),referralInput=$('gzReferralCode'),referralCode=pendingReferralCode();
  if(referralField)referralField.hidden=mode!=='sign-up';
