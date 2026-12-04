@@ -74,6 +74,10 @@ test('customer account and legacy GrabPoints entry use the same Clerk login', as
   ]);
   assert.ok(page.includes('customer-account.js'));
   assert.ok(page.includes('gzAccountDashboard'));
+  assert.ok(!page.includes('data-auth-mode'));
+  assert.ok(page.includes('.gz-ac-auth{width:100%;max-width:none!important;grid-template-columns:minmax(0,1fr) minmax(380px,460px);}'));
+  assert.ok(page.includes('@media(max-width:800px){.gz-ac-auth{grid-template-columns:minmax(0,1fr)!important;max-width:100%!important}'));
+  assert.ok(!js.includes("querySelectorAll('[data-auth-mode]')"));
   assert.ok(js.includes('mountSignIn'));
   assert.ok(js.includes('mountSignUp'));
   assert.ok(js.includes("new URL('/account?mode=sign-up',location.origin).href"));
