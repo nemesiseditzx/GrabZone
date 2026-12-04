@@ -16,5 +16,5 @@ test('checkout sends the selected vendor ID but the server calculates the discou
 
 test('confirmation email uses the server-calculated order total', () => {
   const checkout = read('checkout.js');
-  assert.ok(checkout.includes('total:Number(order.total??Math.max(0,subtotal()+shipping-Number(referralState.discount||0)-Number(order.vendor_coupon_discount||vendorCouponState.discount||0)'));
+  assert.ok(checkout.includes('total:Number(order.total??Math.max(0,subtotal()+shipping-Number(order.vendor_coupon_discount||vendorCouponState.discount||0)-Number(order.rewards_voucher_discount||rewardsVoucherState.discount||0)-Number(order.mystery_discount||0)'));
 });
