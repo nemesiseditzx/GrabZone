@@ -45,7 +45,6 @@ test('the main D1 schema keeps core marketplace and rewards tables', () => {
     'customer_points',
     'grabpoints_ledger',
     'membership_tiers',
-    'referral_codes',
     'rewards_vouchers'
   ]) {
     assert.match(schema, new RegExp('CREATE TABLE IF NOT EXISTS ' + table + '\\b', 'i'), table + ' table must remain in the schema');

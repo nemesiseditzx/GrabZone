@@ -41,7 +41,6 @@ test('customer account links existing rewards records without resetting balances
   assert.ok(auth.includes('verified email and phone match different GrabPoints accounts'));
   assert.ok(auth.includes('UPDATE orders SET clerk_user_id=?'));
   assert.ok(auth.includes('rewards_vouchers'));
-  assert.ok(auth.includes('referral_code:referralCode,referrals'));
 });
 
 test('new authenticated orders attach Clerk user ID while guest COD remains optional', async () => {
@@ -138,24 +137,13 @@ test('customer account page keeps its mobile dock out of desktop document flow',
   assert.ok(page.includes('gz-account-embedded .gz-account-mobile-dock{display:none!important}'));
 });
 
-test('signup surfaces mount errors and carries the referral code through Clerk verification', async () => {
+test('signup surfaces mount errors without referral metadata', async () => {
   const js = await read('customer-account.js');
   const showAuth = js.slice(js.indexOf('function showAuth('), js.indexOf('async function token()'));
-  assert.ok(showAuth.includes('unsafeMetadata:mode===\'sign-up\'&&referralCode?{grabzone_referral_code:referralCode}:undefined'));
   assert.ok(showAuth.includes('Could not open '));
   assert.ok(showAuth.includes('data-auth-retry'));
-  assert.ok(js.includes('Clerk?.user?.unsafeMetadata?.grabzone_referral_code'));
-  assert.ok(js.includes('referralResult?.pending_verification'));
-});
-
-test('referral codes persist server-side until the customer verifies email and phone', async () => {
-  const auth = await read('clerk-customer-account.mjs');
-  assert.ok(auth.includes('CREATE TABLE IF NOT EXISTS customer_pending_referrals'));
-  assert.ok(auth.includes('async function syncPendingReferral'));
-  assert.ok(auth.includes('pending_verification:true'));
-  assert.ok(auth.includes('DELETE FROM customer_pending_referrals WHERE clerk_user_id=?'));
-  assert.ok(auth.includes('referral_status:referralStatus'));
-  assert.ok(auth.includes('A referral code has already been saved for this account.'));
+  assert.ok(!showAuth.includes('unsafeMetadata'));
+  assert.ok(!js.includes('grabzone_referral_code'));
 });
 
 test('customer auth initializes Clerk instead of blocking account access on a publishable-key prefix', async () => {

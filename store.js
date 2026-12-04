@@ -485,7 +485,7 @@ function ensureDMChooser() {
     }
 
     /*
-      WhatsApp gets the current product/referral message
+      WhatsApp gets the current product/order message
       through the existing order button href.
     */
     let finalUrl = url;
@@ -725,10 +725,6 @@ function applySiteSettings() {
   setText("step3Title", SITE.step3_title);
   setText("step3Body", SITE.step3_body);
 
-  setText("referralEyebrow", SITE.referral_eyebrow);
-  setText("referralTitle", SITE.referral_title);
-  setText("referralBody", SITE.referral_body);
-  setText("refDm", SITE.referral_button_text);
   setText("footerText", SITE.footer_text);
 
   setText("nav1", SITE.header_link1_label);
@@ -827,7 +823,6 @@ function applySiteSettings() {
     ["noticeSection", SITE.show_notice],
     ["offers", SITE.show_offer],
     ["how", SITE.show_how],
-    ["referralSection", SITE.show_referral]
   ].forEach(([id, value]) => {
     const element = document.getElementById(id);
 
@@ -1926,7 +1921,7 @@ async function renderDetail() {
     </div>
   `;
 
-  try{const er=await fetch('/api/rewards/eligibility?product_id='+encodeURIComponent(product.id),{cache:'no-store'});if(er.ok){const eligibility=await er.json();const badges=[];if(eligibility.rewards_eligible)badges.push('Rewards Eligible');if(eligibility.referral_eligible)badges.push('Referral Eligible');if(badges.length){const priceEl=element.querySelector('.detail-price');if(priceEl){const wrap=document.createElement('div');wrap.className='gz-product-benefit-badges';wrap.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';wrap.innerHTML=badges.map(x=>'<span style="display:inline-flex;background:#e4f7ea;color:#16723b;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:900">'+x+'</span>').join('');priceEl.parentNode.insertBefore(wrap,priceEl)}}}}catch(e){console.warn('Rewards eligibility unavailable',e)}
+  try{const er=await fetch('/api/rewards/eligibility?product_id='+encodeURIComponent(product.id),{cache:'no-store'});if(er.ok){const eligibility=await er.json();const badges=[];if(eligibility.rewards_eligible)badges.push('Rewards Eligible');if(badges.length){const priceEl=element.querySelector('.detail-price');if(priceEl){const wrap=document.createElement('div');wrap.className='gz-product-benefit-badges';wrap.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';wrap.innerHTML=badges.map(x=>'<span style="display:inline-flex;background:#e4f7ea;color:#16723b;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:900">'+x+'</span>').join('');priceEl.parentNode.insertBefore(wrap,priceEl)}}}}catch(e){console.warn('Rewards eligibility unavailable',e)}
 
   window.__gallery = gallery;
   document.querySelectorAll(".gallery-thumb").forEach((thumb, index) => {

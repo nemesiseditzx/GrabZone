@@ -39,7 +39,7 @@ create table if not exists public.orders (
  order_number text generated always as ('GZ-' || lpad(order_no::text,4,'0')) stored,
  customer_name text not null, email text not null, phone text not null,
  division text not null, district text not null, upazila text, address text not null,
- referral_code text, payment_method text not null default 'Cash on Delivery',
+ payment_method text not null default 'Cash on Delivery',
  shipping_charge numeric not null default 130, subtotal numeric not null default 0,
  total numeric not null default 0, status text not null default 'New',
  admin_note text, created_at timestamptz not null default now(),
@@ -66,10 +66,6 @@ grant select,insert,update,delete on public.orders to authenticated;
 grant select,insert,update,delete on public.order_items to authenticated;
 grant usage,select on sequence public.order_number_seq to authenticated;
 create unique index if not exists orders_order_number_uidx on public.orders(order_number);
--- GrabZone referral system
-alter table public.orders
-  add column if not exists referral_discount numeric not null default 0;
-
 -- Customer order tracking fields
 alter table public.orders
   add column if not exists tracking_number text,
@@ -96,44 +92,8 @@ alter table public.orders
 create unique index if not exists orders_public_tracking_id_uidx
   on public.orders(public_tracking_id);
 
-create table if not exists public.referral_codes (
-  id uuid primary key default gen_random_uuid(),
-  admin_name text not null,
-  admin_phone text,
-  admin_email text,
-  code text not null unique,
-  benefit_type text not null default 'fixed'
-    check (benefit_type in ('fixed','percentage')),
-  benefit_value numeric not null default 0
-    check (benefit_value >= 0),
-  min_order_amount numeric not null default 0
-    check (min_order_amount >= 0),
-  max_discount_amount numeric
-    check (max_discount_amount is null or max_discount_amount >= 0),
-  usage_limit integer
-    check (usage_limit is null or usage_limit >= 0),
-  used_count integer not null default 0
-    check (used_count >= 0),
-  starts_at timestamptz,
-  expires_at timestamptz,
-  active boolean not null default true,
-  note text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-alter table public.referral_codes enable row level security;
-drop policy if exists "authenticated manage referral codes" on public.referral_codes;
-create policy "authenticated manage referral codes"
-on public.referral_codes for all to authenticated
-using (true) with check (true);
-
-revoke all on public.referral_codes from anon;
-grant select, insert, update, delete on public.referral_codes to authenticated;
-
 -- Public order creation
 -- Delivery: Dhaka division = ৳70; all other divisions = ৳130.
--- Referral discounts are controlled from referral_codes.
 
 create or replace function public.create_public_order(payload jsonb)
 returns jsonb
@@ -150,10 +110,7 @@ declare
   fixed_shipping numeric;
   item_total numeric;
   order_id uuid;
-  ref public.referral_codes;
-  calculated_discount numeric := 0;
   normalized_division text;
-  normalized_referral text;
 begin
   if coalesce(trim(payload->>'customer_name'),'') = ''
      or coalesce(trim(payload->>'email'),'') = ''
@@ -177,7 +134,6 @@ begin
   end if;
 
   normalized_division := lower(trim(payload->>'division'));
-  normalized_referral := upper(trim(coalesce(payload->>'referral_code','')));
 
   fixed_shipping := case
     when normalized_division in ('dhaka','ঢাকা') then 70
@@ -186,7 +142,7 @@ begin
 
   insert into public.orders (
     customer_name, email, phone, division, district, upazila, address,
-    referral_code, referral_discount, payment_method, shipping_charge, status
+    payment_method, shipping_charge, status
   )
   values (
     trim(payload->>'customer_name'),
@@ -196,8 +152,6 @@ begin
     trim(payload->>'district'),
     trim(payload->>'upazila'),
     trim(payload->>'address'),
-    nullif(normalized_referral,''),
-    0,
     'Cash on Delivery',
     fixed_shipping,
     'New'
@@ -230,55 +184,9 @@ begin
     );
   end loop;
 
-  if normalized_referral <> '' then
-    select * into ref
-    from public.referral_codes
-    where upper(code) = normalized_referral
-      and active = true
-    limit 1;
-
-    if not found then
-      raise exception 'Invalid or inactive referral code.';
-    end if;
-
-    if ref.starts_at is not null and now() < ref.starts_at then
-      raise exception 'This referral code is not active yet.';
-    end if;
-
-    if ref.expires_at is not null and now() > ref.expires_at then
-      raise exception 'This referral code has expired.';
-    end if;
-
-    if ref.usage_limit is not null and ref.used_count >= ref.usage_limit then
-      raise exception 'This referral code has reached its usage limit.';
-    end if;
-
-    if calculated_subtotal < ref.min_order_amount then
-      raise exception 'Minimum order amount for this referral code is ৳% ', ref.min_order_amount;
-    end if;
-
-    calculated_discount := case
-      when ref.benefit_type = 'percentage'
-        then round(calculated_subtotal * ref.benefit_value / 100, 2)
-      else ref.benefit_value
-    end;
-
-    if ref.max_discount_amount is not null then
-      calculated_discount := least(calculated_discount, ref.max_discount_amount);
-    end if;
-
-    calculated_discount := greatest(0, least(calculated_discount, calculated_subtotal));
-
-    update public.referral_codes
-    set used_count = used_count + 1,
-        updated_at = now()
-    where id = ref.id;
-  end if;
-
   update public.orders
   set subtotal = calculated_subtotal,
-      referral_discount = calculated_discount,
-      total = greatest(0, calculated_subtotal + fixed_shipping - calculated_discount),
+      total = greatest(0, calculated_subtotal + fixed_shipping),
       updated_at = now()
   where id = order_id
   returning * into new_order;
@@ -289,7 +197,6 @@ begin
     'public_tracking_id', new_order.public_tracking_id,
     'subtotal', new_order.subtotal,
     'shipping_charge', new_order.shipping_charge,
-    'referral_discount', new_order.referral_discount,
     'total', new_order.total,
     'status', new_order.status
   );

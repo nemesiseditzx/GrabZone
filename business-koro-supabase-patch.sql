@@ -42,7 +42,7 @@ begin
 
   insert into public.orders(
     customer_name,email,phone,division,district,upazila,address,
-    referral_code,payment_method,shipping_charge,status
+    payment_method,shipping_charge,status
   )
   values(
     trim(payload->>'customer_name'),
@@ -52,7 +52,6 @@ begin
     trim(payload->>'district'),
     nullif(trim(payload->>'upazila'),''),
     trim(payload->>'address'),
-    nullif(trim(payload->>'referral_code'),''),
     'Cash on Delivery',
     fixed_shipping,
     'New'

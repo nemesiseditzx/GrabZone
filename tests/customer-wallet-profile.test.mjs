@@ -13,15 +13,6 @@ test('customer account provisions a stable GrabPoints wallet registry before ver
   assert.ok(auth.includes('Verify your email and Bangladesh phone number'));
 });
 
-test('referral status distinguishes verification from qualifying-order pending', async () => {
-  const auth = await read('clerk-customer-account.mjs');
-  const js = await read('customer-account.js');
-  assert.ok(auth.includes('pending_verification:true'));
-  assert.ok(auth.includes('qualification_pending:true'));
-  assert.ok(js.includes('Referral code linked. The referral reward is pending until the qualifying order is completed.'));
-  assert.ok(js.includes('Pending qualifying order'));
-});
-
 test('customer profile details are optional, validated and persisted to D1', async () => {
   const auth = await read('clerk-customer-account.mjs');
   const js = await read('customer-account.js');
@@ -44,18 +35,15 @@ test('admin GrabPoints uses one responsive customer/member profile and one GP ba
   const html = await read('admin.html');
   assert.ok(worker.includes('rewards_admin_customer_accounts'));
   assert.ok(worker.includes('await ensureCustomerSchema(env)'));
-  assert.ok(worker.includes('customer_pending_referrals'));
   assert.ok(worker.includes('COALESCE(cp.total_earned,0) AS total_earned'));
   assert.ok(worker.includes('COALESCE(cp.total_redeemed,0) AS total_redeemed'));
-  assert.ok(worker.includes('member_referral_codes mrc'));
-  assert.ok(auth.includes('CREATE TABLE IF NOT EXISTS member_referral_codes'));
   assert.ok(admin.includes('rewards_admin_customer_accounts'));
   assert.ok(admin.includes('m.customerAccount=account||null'));
   assert.ok(admin.includes('ONE CUSTOMER · GRABPOINTS MEMBER'));
   assert.ok(admin.includes('grid-template-columns:minmax(0,1.65fr)'));
   assert.ok(d1.includes("!/^rewards_admin_/.test(String(fn||''))"));
   assert.ok(html.includes('d1-client.js?v=20261204rewardadmin-tokenfix1'));
-  assert.ok(html.includes('rewards-admin.js?v=20261204-referral-confirm1'));
+  assert.ok(html.includes('rewards-admin.js?v=20261204-clean1'));
   assert.ok(!html.includes('Customer balances'));
   assert.ok(!html.includes("sb.from('customer_points')"));
 });
