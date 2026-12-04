@@ -6,7 +6,7 @@ const clean=(v,n=160)=>String(v??'').trim().slice(0,n);
 function clerkIssuer(env){
   const configured=String(env.CLERK_ISSUER||'').trim().replace(/\/$/,'');
   if(configured)return configured;
-  const key=String(env.CLERK_PUBLISHABLE_KEY||'pk_test_cmFyZS1lbGVwaGFudC02NDY3LmNsZXJrLmFjY291bnRzLmRldiQ').trim(),encoded=key.split('_')[2];
+  const key=String(env.CLERK_PUBLISHABLE_KEY||'').trim(),encoded=key.split('_')[2];
   if(!encoded)return '';
   try{
     const domain=atob(encoded.replace(/-/g,'+').replace(/_/g,'/')).replace(/\$+$/,'').trim();
