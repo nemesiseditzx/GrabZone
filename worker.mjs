@@ -696,7 +696,7 @@ async function handle(req,env){
     asset=await env.ASSETS.fetch(req);
    }
   }
-  if(!a && asset && ["/admin.html","/rewards-control.html","/policy-admin.html"].includes(incoming.pathname)){
+  if(!a && asset && ["/admin.html","/rewards-control.html","/policy-admin.html","/account","/account/","/account.html","/customer-account.html"].includes(incoming.pathname)){
    const h=new Headers(asset.headers);
    h.set("Cache-Control","no-store, no-cache, must-revalidate");
    h.set("Pragma","no-cache");
