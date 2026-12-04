@@ -44,7 +44,7 @@ function showAuth(mode='sign-in'){
  const returnUrl=new URL('/account',location.origin);
  if(new URLSearchParams(location.search).get('embedded')==='1')returnUrl.searchParams.set('embedded','1');
  const returnTo=returnUrl.href;
- const opts={routing:'hash',signUpUrl:'/account?mode=sign-up',signInUrl:'/account?mode=sign-in',signUpForceRedirectUrl:returnTo,signInForceRedirectUrl:returnTo,signUpFallbackRedirectUrl:returnTo,signInFallbackRedirectUrl:returnTo,fallbackRedirectUrl:returnTo,unsafeMetadata:mode==='sign-up'&&referralCode?{grabzone_referral_code:referralCode}:undefined,appearance:{variables:{colorPrimary:'#f47721',colorBackground:'#ffffff',colorText:'#171717',borderRadius:'12px'}}};
+ const signUpUrl=new URL('/account?mode=sign-up',location.origin).href,signInUrl=new URL('/account?mode=sign-in',location.origin).href;const opts={routing:'hash',signUpUrl,signInUrl,signUpForceRedirectUrl:returnTo,signInForceRedirectUrl:returnTo,signUpFallbackRedirectUrl:returnTo,signInFallbackRedirectUrl:returnTo,fallbackRedirectUrl:returnTo,unsafeMetadata:mode==='sign-up'&&referralCode?{grabzone_referral_code:referralCode}:undefined,appearance:{variables:{colorPrimary:'#f47721',colorBackground:'#ffffff',colorText:'#171717',borderRadius:'12px'}}};
  try{
   mount.innerHTML='';
   if(mode==='sign-up')Clerk.mountSignUp(mount,opts);else Clerk.mountSignIn(mount,opts);
