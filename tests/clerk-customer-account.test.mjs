@@ -150,3 +150,11 @@ test('referral codes persist server-side until the customer verifies email and p
   assert.ok(auth.includes('referral_status:referralStatus'));
   assert.ok(auth.includes('A referral code has already been saved for this account.'));
 });
+
+test('production customer auth refuses a Clerk development publishable key with a clear setup message', async () => {
+  const js = await read('customer-account.js');
+  assert.ok(js.includes("['grabzone.tech','www.grabzone.tech'].includes"));
+  assert.ok(js.includes("cfg.publishableKey.startsWith('pk_test_')"));
+  assert.ok(js.includes('connected to Clerk Development mode'));
+  assert.ok(js.includes('production Clerk publishable key, secret key and issuer'));
+});
