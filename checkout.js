@@ -39,11 +39,33 @@ async function loadMarketplaceShipping(){
 }
 async function loadGlobalShipping(){ return loadMarketplaceShipping(); }
 
+const GZ_FUNNY_DEFAULTS={enabled:true,title:'একটু হাসি, তারপর অর্ডার 😄',body:'আমি নিশ্চিত, অর্ডারটি সত্যিই নিতে চাই। ঠিকানা ও ফোন নম্বর সঠিক, আর COD-তে পণ্য হাতে পেয়ে টাকা দেব। ডেলিভারি ভাইকে “ভাই, পরে নিই” বলে ঘুরাব না!',helper:'অর্ডারটি নিতে না পারলে দ্রুত GrabZone-কে জানাবেন—ডেলিভারি ভাইও মানুষ, GPS না! 😅',paymentLine:'পণ্য হাতে পেয়ে টাকা দিন—ডেলিভারি ভাইয়ের হাসিটাও ফ্রি! 😄',success:'অর্ডার কনফার্ম! এখন আপনার দরজায় আসার জন্য পণ্যটি প্রস্তুতি নিচ্ছে—ডেলিভারি ভাইকে চা খাওয়ানোর দায়িত্ব আপনার! ☕'};
+let gzFunnyConfig={...GZ_FUNNY_DEFAULTS};
 let checkoutItems=[],site={},locationTree=[],vendorCouponState={code:'',vendor_id:'',discount:0,label:'',vendor_name:''},rewardsVoucherState={code:'',discount:0,value:0,expires_at:'',points_redeemed:0},grabPointsState={balance:0,use:0,discount:0},mysteryState={token:'',discount:0},grabPointsEnabled=true,grabPointsEarnRate=10,grabPointsValue=0.1;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch{return fallback}};
 const money=n=>currency+Number(n||0).toLocaleString('en-BD');
+async function loadFunnyCheckoutConfig(){
+ try{
+  const r=await fetch('/api/marketplace/fun-config',{credentials:'same-origin',cache:'no-store'});
+  if(!r.ok)throw Error('Checkout humor settings unavailable');
+  const d=await r.json();
+  gzFunnyConfig={...GZ_FUNNY_DEFAULTS,...(d.config||{})};
+ }catch(e){console.warn('GrabZone checkout humor config:',e)}
+ const enabled=gzFunnyConfig.enabled!==false;
+ const pledge=$('gzFunnyPledge'),check=$('gzFunnyPledgeCheck'),payment=$('gzFunnyPaymentLine'),success=$('gzFunnySuccessMessage');
+ if(pledge){pledge.hidden=!enabled;pledge.style.display=enabled?'':'none'}
+ if(check){check.required=enabled;if(!enabled)check.checked=false}
+ const put=(id,value)=>{const el=$(id);if(el)el.textContent=String(value||'')};
+ put('gzFunnyPledgeTitle',gzFunnyConfig.title);
+ put('gzFunnyPledgeBody',gzFunnyConfig.body);
+ put('gzFunnyPledgeHelper',gzFunnyConfig.helper);
+ put('gzFunnyPaymentLine',gzFunnyConfig.paymentLine);
+ if(payment){payment.hidden=!enabled;payment.style.display=enabled?'':'none'}
+ if(success){success.textContent=String(gzFunnyConfig.success||'');success.hidden=!enabled;success.style.display=enabled?'':'none'}
+}
+
 const getSource=()=>{const buy=read(BUY_NOW_KEY,null);return Array.isArray(buy)&&buy.length?buy:read(CART_KEY,[])};
 async function loadGrabPointsSettings(){try{const{data,error}=await d1.from('site_settings').select('grabpoints_enabled,grabpoints_earn_rate,grabpoints_value').eq('id',1).maybeSingle();if(error)throw error;grabPointsEnabled=Number(data?.grabpoints_enabled??1)===1;grabPointsEarnRate=Number(data?.grabpoints_earn_rate??10);grabPointsValue=Number(data?.grabpoints_value??0.1);const box=document.querySelector('.grabpoints-box'),opt=document.querySelector('.grabpoints-optin');if(box)box.hidden=!grabPointsEnabled;if(opt)opt.hidden=!grabPointsEnabled;}catch{grabPointsEnabled=true;}}
 function loadMystery(){const x=read('grabzone_mystery_v1',null);if(x?.token&&x?.expires_at&&Date.parse(x.expires_at)>Date.now())mysteryState={token:String(x.token),discount:Number(x.discount||0)};else{mysteryState={token:'',discount:0};try{localStorage.removeItem('grabzone_mystery_v1')}catch{}}}
@@ -268,6 +290,8 @@ function formData(){
   };
 }
 function validate(d){
+  if(gzFunnyConfig.enabled!==false&&!$('gzFunnyPledgeCheck')?.checked)
+    return'Please tick the funny order pledge before confirming your order.';
   if(!d.customer_name||!d.phone||!d.email||!d.division||!d.district||!d.upazila||!d.address)
     return'Please complete all required fields.';
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))
@@ -485,6 +509,7 @@ vendor_coupon_code:vendorCouponState.code||null,vendor_coupon_vendor_id:vendorCo
     $('checkoutForm').hidden=true;$('checkoutSuccess').hidden=false;document.querySelector('.checkout-layout')?.classList.add('checkout-completed');const summaryCard=document.querySelector('.summary-card');if(summaryCard)summaryCard.hidden=true;
     $('successOrderNumber').textContent=order.order_number;
     $('successTrackingId').textContent=privateTrackingId;
+    if(gzFunnyConfig.enabled!==false){const funnySuccess=$('gzFunnySuccessMessage');if(funnySuccess){funnySuccess.textContent=String(gzFunnyConfig.success||'');funnySuccess.hidden=!funnySuccess.textContent}}
     const trackLink=$('successTrackLink');
     if(trackLink) trackLink.href='https://grabzone.tech/track-order.html?tracking='+encodeURIComponent(privateTrackingId);
     const emailSent=await sendOrderEmail(
@@ -581,6 +606,7 @@ function setupClerkPrefill(){
 loadGlobalShipping().then(()=>{try{render();renderDeliveryEta()}catch{}}).catch(()=>{});
 document.addEventListener('DOMContentLoaded',async()=>{
   $('checkoutForm')?.addEventListener('submit',submit);
+  loadFunnyCheckoutConfig();
   $('division')?.addEventListener('change',onDivisionChange);
     $('applyVendorCouponBtn')?.addEventListener('click',applyVendorCoupon);
   $('vendorCouponCode')?.addEventListener('input',()=>{vendorCouponState={code:'',vendor_id:'',discount:0,label:'',vendor_name:''};const m=$('vendorCouponMessage');if(m){m.textContent='Enter the code and press Apply Coupon.';m.style.color='#777'}render()});
