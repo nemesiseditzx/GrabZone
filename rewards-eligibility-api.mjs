@@ -10,7 +10,7 @@ async function ensure(db){
  `CREATE TABLE IF NOT EXISTS rewards_order_allocations(id TEXT PRIMARY KEY,order_id TEXT NOT NULL,order_item_id TEXT,vendor_id TEXT NOT NULL,product_id TEXT NOT NULL,rewards_eligible INTEGER NOT NULL DEFAULT 0,qualifying_subtotal REAL NOT NULL DEFAULT 0,cashback_percent REAL NOT NULL DEFAULT 0,cashback_points INTEGER NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(order_id,order_item_id))`,
  `CREATE INDEX IF NOT EXISTS rewards_alloc_order_idx ON rewards_order_allocations(order_id,status)`,
  `CREATE INDEX IF NOT EXISTS rewards_alloc_vendor_idx ON rewards_order_allocations(vendor_id,created_at DESC)`,
- `CREATE INDEX IF NOT EXISTS vendor_rewards_settings_active_idx ON vendor_rewards_settings(eligibility_status,rewards_enabled,)`,
+ `CREATE INDEX IF NOT EXISTS vendor_rewards_settings_active_idx ON vendor_rewards_settings(eligibility_status,rewards_enabled)`,
  `CREATE INDEX IF NOT EXISTS product_rewards_vendor_idx ON product_rewards_eligibility(vendor_id,status)`
  ];
  for(const sql of statements) await db.prepare(sql).run();
@@ -33,7 +33,7 @@ export async function handleRewardsEligibility(req,env,adminSession){
    if(!row)return json({error:"Product not found."},404);
    const global=await one(db,"SELECT enabled FROM rewards_settings WHERE id=1");
    const globallyEnabled=Number(global?.enabled??1)===1;
-   return json({product_id:row.product_id,vendor_id:row.vendor_id,rewards_eligible:!!(globallyEnabled&&Number(row.rewards_enabled)===1),referral_eligible:!!(globallyEnabled&&Number(row.)===1),eligible_store_layout:!!(Number(row.eligible_store_layout)===1)});
+   return json({product_id:row.product_id,vendor_id:row.vendor_id,rewards_eligible:!!(globallyEnabled&&Number(row.rewards_enabled)===1),eligible_store_layout:!!(Number(row.eligible_store_layout)===1)});
   }
   const slug=new URL(req.url).searchParams.get("slug");
   if(slug){
@@ -42,7 +42,7 @@ export async function handleRewardsEligibility(req,env,adminSession){
    const v=await one(db,"SELECT * FROM vendor_rewards_settings WHERE vendor_id=?",vendor.id);
    const global=await one(db,"SELECT enabled FROM rewards_settings WHERE id=1");
    const globallyEnabled=Number(global?.enabled??1)===1;
-   return json({vendor_id:vendor.id,eligible:!!(Number(v?.rewards_enabled)||Number(v?.)||Number(v?.eligible_store_layout)),rewards_enabled:!!(globallyEnabled&&Number(v?.rewards_enabled)===1),referral_enabled:!!(globallyEnabled&&Number(v?.)===1),eligible_store_layout:!!(Number(v?.eligible_store_layout)===1)});
+   return json({vendor_id:vendor.id,eligible:!!(Number(v?.rewards_enabled)||Number(v?.eligible_store_layout)),rewards_enabled:!!(globallyEnabled&&Number(v?.rewards_enabled)===1),eligible_store_layout:!!(Number(v?.eligible_store_layout)===1)});
   }
   return json({error:"Provide product_id or slug."},400);
  }
@@ -61,7 +61,7 @@ export async function handleRewardsEligibility(req,env,adminSession){
   return json({activity:rows});
  }
  if(path==="/api/admin/rewards-eligibility/overview"&&method==="GET"){
-  const stats=await one(db,`SELECT (SELECT COUNT(*) FROM vendor_rewards_settings WHERE eligibility_status='active') eligible_vendors,(SELECT COUNT(*) FROM vendor_rewards_settings WHERE rewards_enabled=1 AND eligibility_status='active') rewards_vendors,(SELECT COUNT(*) FROM products p JOIN vendor_rewards_settings s ON s.vendor_id=p.vendor_id WHERE s.eligibility_status='active' AND s.rewards_enabled=1) eligible_products,(SELECT COALESCE(SUM(CASE WHEN points>0 AND (type='earn' OR type LIKE 'earn:%' OR type LIKE 'referral:%') THEN points ELSE 0 END),0) FROM grabpoints_ledger) gp_issued,(SELECT COALESCE(SUM(CASE WHEN type='redeem' THEN -points ELSE 0 END),0) FROM grabpoints_ledger) gp_redeemed`);
+  const stats=await one(db,`SELECT (SELECT COUNT(*) FROM vendor_rewards_settings WHERE eligibility_status='active') eligible_vendors,(SELECT COUNT(*) FROM vendor_rewards_settings WHERE rewards_enabled=1 AND eligibility_status='active') rewards_vendors,(SELECT COUNT(*) FROM products p JOIN vendor_rewards_settings s ON s.vendor_id=p.vendor_id WHERE s.eligibility_status='active' AND s.rewards_enabled=1) eligible_products,(SELECT COALESCE(SUM(CASE WHEN points>0 AND (type='earn' OR type LIKE 'earn:%') THEN points ELSE 0 END),0) FROM grabpoints_ledger) gp_issued,(SELECT COALESCE(SUM(CASE WHEN type='redeem' THEN -points ELSE 0 END),0) FROM grabpoints_ledger) gp_redeemed`);
   return json({stats:stats||{}});
  }
  if(path==="/api/admin/rewards-eligibility/vendors"&&method==="GET"){
@@ -85,14 +85,11 @@ export async function handleRewardsEligibility(req,env,adminSession){
   const v=await one(db,"SELECT id FROM vendors WHERE id=?",vid);if(!v)return json({error:"Vendor not found."},404);
   const old=await one(db,"SELECT * FROM vendor_rewards_settings WHERE vendor_id=?",vid);
   const flag=(key,previous)=>Number(b[key]??previous??0)?1:0;
-  const rewards=flag("rewards_enabled",old?.rewards_enabled),referral=flag("referral_enabled",old?.),layout=flag("eligible_store_layout",old?.eligible_store_layout);
+  const rewards=flag("rewards_enabled",old?.rewards_enabled),layout=flag("eligible_store_layout",old?.eligible_store_layout);
   const status=(rewards||layout)?"active":"inactive";
   const next={rewards_enabled:rewards,eligible_store_layout:layout,eligibility_status:status};
-  await db.prepare(`INSERT INTO vendor_rewards_settings(vendor_id,rewards_enabled,referral_enabled,eligible_store_layout,eligibility_status,updated_by,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(vendor_id) DO UPDATE SET rewards_enabled=excluded.rewards_enabled,referral_enabled=excluded.referral_enabled,eligible_store_layout=excluded.eligible_store_layout,eligibility_status=excluded.eligibility_status,updated_by=excluded.updated_by,updated_at=excluded.updated_at`).bind(vid,rewards,layout,status,adminId,stamp()).run();
-  await db.prepare(`INSERT INTO product_rewards_eligibility(product_id,vendor_id,rewards_eligible,referral_eligible,status,updated_by,updated_at)
-    SELECT id,vendor_id,?,?,?, ?,? FROM products WHERE vendor_id=?
-    ON CONFLICT(product_id) DO UPDATE SET vendor_id=excluded.vendor_id,rewards_eligible=excluded.rewards_eligible,referral_eligible=excluded.referral_eligible,status=excluded.status,updated_by=excluded.updated_by,updated_at=excluded.updated_at`)
-    .bind(rewards,referral,(rewards||referral)?"eligible":"not_eligible",adminId,stamp(),vid).run();
+  await db.prepare(`INSERT INTO vendor_rewards_settings(vendor_id,rewards_enabled,eligible_store_layout,eligibility_status,updated_by,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(vendor_id) DO UPDATE SET rewards_enabled=excluded.rewards_enabled,eligible_store_layout=excluded.eligible_store_layout,eligibility_status=excluded.eligibility_status,updated_by=excluded.updated_by,updated_at=excluded.updated_at`).bind(vid,rewards,layout,status,adminId,stamp()).run();
+  await db.prepare(`INSERT INTO product_rewards_eligibility(product_id,vendor_id,rewards_eligible,status,updated_by,updated_at) SELECT id,vendor_id,?,?,?,? FROM products WHERE vendor_id=? ON CONFLICT(product_id) DO UPDATE SET vendor_id=excluded.vendor_id,rewards_eligible=excluded.rewards_eligible,status=excluded.status,updated_by=excluded.updated_by,updated_at=excluded.updated_at`).bind(rewards,rewards?"eligible":"not_eligible",adminId,stamp(),vid).run();
   await audit(db,adminId,vid,null,"vendor_eligibility_update",old,next,b.reason);
   return json({ok:true,vendor_id:vid,...next,products_auto_updated:true});
  }
