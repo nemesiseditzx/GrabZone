@@ -138,14 +138,6 @@
           <textarea id="address" name="address" rows="4" placeholder="House #, Road, Area..." required></textarea>
         </div>
 
-        <div class="field">
-          <label for="referralCode">Referral Code <span>(Optional)</span></label>
-          <div style="display:flex;gap:8px">
-            <input id="referralCode" name="referral_code" type="text" placeholder="Enter referral code" autocomplete="off">
-            <button id="applyReferralBtn" type="button" class="dark-btn" style="width:auto;min-width:110px;margin:0;padding:13px 15px">Apply</button>
-          </div>
-          <small id="referralMessage">Have a referral code? Enter it to check your benefit.</small>
-        </div>
         <div class="vendor-coupon-box">
           <div class="vendor-coupon-head"><span class="vendor-coupon-icon">🏷️</span><div><b>Store Coupon</b><p>Use a vendor's coupon. It only discounts products from that vendor's store.</p></div></div>
           <div class="vendor-coupon-row"><input id="vendorCouponCode" type="text" placeholder="ENTER STORE COUPON CODE" autocomplete="off" maxlength="40" style="text-transform:uppercase"><button id="applyVendorCouponBtn" type="button" class="dark-btn">Apply Coupon</button></div>
@@ -223,7 +215,7 @@
       <div id="checkoutItemsSide" class="summary-products"></div>
       <div class="summary-line"><span>Subtotal</span><b id="checkoutSubtotal">৳0</b></div>
       <div class="summary-line"><span>Shipping Charge</span><b id="checkoutShipping">৳0</b></div><div id="checkoutShippingBreakdown" hidden style="padding:0 0 4px"></div>
-      <div class="summary-line" id="checkoutDiscountRow" hidden><span>Referral Discount</span><b id="checkoutDiscount">-৳0</b></div><div class="summary-line points-discount" id="checkoutVendorCouponRow" hidden><span>Store Coupon</span><b id="checkoutVendorCouponDiscount">-৳0</b></div>
+      <div class="summary-line points-discount" id="checkoutVendorCouponRow" hidden><span>Store Coupon</span><b id="checkoutVendorCouponDiscount">-৳0</b></div>
       <div class="summary-line points-discount" id="checkoutPointsRow" hidden><span>GrabPoints Discount</span><b id="checkoutPointsDiscount">-৳0</b></div>
       <div class="summary-line points-discount" id="checkoutMysteryRow" hidden><span>🎁 Mystery Deal</span><b id="checkoutMysteryDiscount">-৳0</b></div>
       <div class="summary-total"><span>Total Bill</span><b id="checkoutTotal">৳0</b></div>
