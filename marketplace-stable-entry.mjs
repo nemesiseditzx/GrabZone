@@ -163,7 +163,7 @@ const cleanStore=await cleanStorePath();if(cleanStore)return cleanStore;
 // Static storefront pages and assets must bypass the API/vendor routing chain.
  // Product pages are ordinary Worker assets; passing them through backend handlers
  // can turn a harmless GET into a 500 before the browser receives product.html.
-if((req.method==='GET'||req.method==='HEAD')&&!p.startsWith('/api/')&&/\\.(?:html|css|js|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|map)$/i.test(p)){
+if((req.method==='GET'||req.method==='HEAD')&&!p.startsWith('/api/')&&/\.(?:html|css|js|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|map)$/i.test(p)){
   try{
     const staticAsset=await env.ASSETS.fetch(req);
     return finish(staticAsset);
