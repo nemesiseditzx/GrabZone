@@ -215,7 +215,7 @@ async function syncPendingReferral(env,account,sub){
 }
 async function applyReferral(req,env,account,sub){
  let b={};try{b=await req.json()}catch{}
- const code=text(b.code).toUpperCase().replace(/\\s+/g,'').slice(0,32);
+ const code=text(b.code).toUpperCase().replace(/\s+/g,'').slice(0,32);
  if(!code)return json({error:'Enter a referral code.'},400);
  const inviter=await one(env.DB,'SELECT mrc.member_id,rm.id FROM member_referral_codes mrc JOIN rewards_members rm ON rm.id=mrc.member_id WHERE upper(mrc.code)=? LIMIT 1',[code]);
  if(!inviter)return json({error:'Referral code is invalid.'},400);
