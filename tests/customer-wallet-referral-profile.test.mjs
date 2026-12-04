@@ -29,7 +29,7 @@ test('customer profile details are optional, validated and persisted to D1', asy
   assert.ok(auth.includes('CREATE TABLE IF NOT EXISTS customer_profile_details'));
   assert.ok(auth.includes('async function profileDetailsRoute'));
   assert.ok(auth.includes('const ages='));
-  assert.ok(auth.includes('const genders='));
+  assert.ok(auth.includes("genders=['','female','male','non_binary','other','prefer_not_to_say']"));
   assert.ok(auth.includes('/api/customer/account/profile'));
   assert.ok(js.includes('gzCustomerPersonalForm'));
   assert.ok(js.includes('method:\'PATCH\''));
