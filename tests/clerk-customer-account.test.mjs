@@ -137,7 +137,7 @@ test('signup surfaces mount errors and carries the referral code through Clerk v
   assert.ok(showAuth.includes('unsafeMetadata:mode===\'sign-up\'&&referralCode?{grabzone_referral_code:referralCode}:undefined'));
   assert.ok(showAuth.includes('Could not open '));
   assert.ok(showAuth.includes('data-auth-retry'));
-  assert.ok(js.includes('Clerk.user?.unsafeMetadata?.grabzone_referral_code'));
+  assert.ok(js.includes('Clerk?.user?.unsafeMetadata?.grabzone_referral_code'));
   assert.ok(js.includes('referralResult?.pending_verification'));
 });
 
