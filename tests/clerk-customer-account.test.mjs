@@ -76,6 +76,9 @@ test('customer account and legacy GrabPoints entry use the same Clerk login', as
   assert.ok(page.includes('gzAccountDashboard'));
   assert.ok(js.includes('mountSignIn'));
   assert.ok(js.includes('mountSignUp'));
+  assert.ok(js.includes("new URL('/account?mode=sign-up',location.origin).href"));
+  assert.ok(js.includes("new URL('/account?mode=sign-in',location.origin).href"));
+  assert.ok(js.includes('const opts={routing:\'hash\',signUpUrl,signInUrl,'));
   assert.ok(js.includes('mountUserProfile'));
   assert.ok(js.includes('data-clerk-publishable-key'));
   assert.ok(js.includes('window.__internal_ClerkUICtor'));
