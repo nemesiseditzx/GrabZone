@@ -155,6 +155,7 @@ test('customer auth initializes Clerk instead of blocking account access on a pu
   const js = await read('customer-account.js');
   assert.ok(js.includes("API+'/api/customer/account/config'"));
   assert.ok(js.includes('await loadClerk(cfg.publishableKey)'));
-  assert.ok(js.includes('Initialize Clerk with the publishable key returned by the account config endpoint'));
+  assert.ok(js.includes('return}await loadClerk(cfg.publishableKey)'));
+  assert.ok(!js.includes('return}// Initialize Clerk'));
   assert.ok(!js.includes("cfg.publishableKey.startsWith('pk_test_')"));
 });
