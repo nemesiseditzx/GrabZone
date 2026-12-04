@@ -97,6 +97,6 @@ CREATE INDEX IF NOT EXISTS idx_vendor_order_notifications_order ON vendor_order_
 CREATE INDEX IF NOT EXISTS idx_vendor_order_notifications_state ON vendor_order_notifications(status,claimed_at);
 
 
--- Referral Profit Portal (2026-10-03)
+-- Product cost fields
 ALTER TABLE products ADD COLUMN cost_price REAL NOT NULL DEFAULT 0;
 ALTER TABLE products ADD COLUMN additional_cost REAL NOT NULL DEFAULT 0;
