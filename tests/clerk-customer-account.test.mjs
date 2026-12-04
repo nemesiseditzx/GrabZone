@@ -179,7 +179,7 @@ test('production Clerk config reports safe key-type diagnostics without exposing
   assert.ok(auth.includes("key.startsWith('pk_live_')?'live':key.startsWith('pk_test_')?'test'"));
   assert.ok(auth.includes("secret.startsWith('sk_live_')?'live':secret.startsWith('sk_test_')?'test'"));
   assert.ok(auth.includes("'production_key_format_unrecognized'"));
-  assert.ok(auth.includes('publishableKeyType,secretKeyType,issuerConfigured,productionHost'));
+  assert.ok(auth.includes('const diagnostics={publishableKeyType,secretKeyType,issuerConfigured:!!issuer,productionHost}'));
   assert.ok(!auth.includes('return json({configured:false,publishableKey:key,secretKey:secret'));
   assert.ok(js.includes('Publishable key: '+"'+d.publishableKeyType"));
   assert.ok(js.includes('Secret key: '+"'+d.secretKeyType"));
