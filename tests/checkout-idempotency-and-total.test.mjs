@@ -16,3 +16,10 @@ test('order confirmation preview includes the vendor coupon discount', () => {
     /const total=Math\.max\(0,subtotal\(\)\+shipping-Number\(referralState\.discount\|\|0\)-Number\(vendorCouponState\.discount\|\|0\)-Number\(rewardsVoucherState\.discount\|\|0\)/,
   );
 });
+
+test('checkout requires the customer order pledge before showing the final confirmation', () => {
+  const html = fs.readFileSync(new URL('../checkout.html', import.meta.url), 'utf8');
+  assert.match(html, /id="checkoutOrderPledge"[^>]*type="checkbox"[^>]*required/);
+  assert.ok(html.indexOf('id="checkoutOrderPledge"') < html.indexOf('id="placeOrderBtn"'));
+  assert.match(source, /if\(!\$\('checkoutOrderPledge'\)\?\.checked\)/);
+});
