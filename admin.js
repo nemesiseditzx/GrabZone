@@ -870,15 +870,39 @@ async function gzLoadLoyalty(){try{const r=await gzD1({type:"table",table:"custo
 /* =========================
    FRIENDLY CHECKOUT HUMOR
 ========================= */
+const GZ_SITE_FUN_MARK='GZ_SITE_FUN_CONTENT';
+async function gzLoadSiteFunSettings(){
+ try{
+  const cfg=await gzSiteConfig();
+  const saved=gzCfgRead(cfg,GZ_SITE_FUN_MARK,{enabled:true,messages:{}})||{enabled:true,messages:{}};
+  const base=window.GZ_SITE_FUN_DEFAULTS?.messages||{};
+  const messages={...base,...(saved.messages||{})};
+  $('gzSiteFunEnabled').value=String(saved.enabled!==false);
+  $('gzSiteFunMessages').value=JSON.stringify(messages,null,2);
+  $('gzSiteFunPreview').textContent=messages['Your cart is empty.']||messages['Your cart is empty']||'Friendly copy preview';
+  $('gzSiteFunMsg').textContent='Loaded '+Object.keys(messages).length+' message entries.';
+ }catch(e){$('gzSiteFunMsg').textContent='Could not load site-wide messages: '+e.message}
+}
+async function gzSaveSiteFunSettings(){
+ try{
+  const parsed=JSON.parse($('gzSiteFunMessages').value);
+  if(!parsed||Array.isArray(parsed)||typeof parsed!=='object')throw Error('JSON must be an object of message keys and text values.');
+  const entries=Object.entries(parsed);
+  if(entries.length>250)throw Error('Maximum 250 message entries.');
+  for(const[k,v]of entries){if(!k.trim()||typeof v!=='string'||!v.trim())throw Error('Every key and replacement must be non-empty text.');if(k.length>300||v.length>500)throw Error('Each key must be ≤300 characters and each message ≤500 characters.');}
+  await gzSaveSiteConfig(GZ_SITE_FUN_MARK,{enabled:$('gzSiteFunEnabled').value==='true',messages:parsed});
+  $('gzSiteFunPreview').textContent=parsed['Your cart is empty.']||parsed['Your cart is empty']||'Saved. Add a matching key to preview it.';
+  $('gzSiteFunMsg').textContent='Saved '+entries.length+' site-wide message entries. Refresh customer pages to see the published copy.';
+ }catch(e){$('gzSiteFunMsg').textContent='✕ '+e.message}
+}
+async function gzResetSiteFunSettings(){
+ const messages=window.GZ_SITE_FUN_DEFAULTS?.messages||{};
+ $('gzSiteFunEnabled').value='true';$('gzSiteFunMessages').value=JSON.stringify(messages,null,2);
+ await gzSaveSiteFunSettings();
+}
+document.addEventListener('input',e=>{if(e.target?.id==='gzSiteFunMessages'){try{const x=JSON.parse(e.target.value);$('gzSiteFunPreview').textContent=x['Your cart is empty.']||x['Your cart is empty']||'Preview unavailable until JSON is valid.'}catch{$('gzSiteFunPreview').textContent='JSON needs to be valid before preview.'}}});
 const GZ_FUNNY_MARK='GZ_CHECKOUT_HUMOR_CONFIG';
-const GZ_FUNNY_DEFAULTS={
- enabled:true,
- title:'একটু হাসি, তারপর অর্ডার 😄',
- body:'আমি নিশ্চিত, অর্ডারটি সত্যিই নিতে চাই। ঠিকানা ও ফোন নম্বর সঠিক, আর COD-তে পণ্য হাতে পেয়ে টাকা দেব। ডেলিভারি ভাইকে “ভাই, পরে নিই” বলে ঘুরাব না!',
- helper:'অর্ডারটি নিতে না পারলে দ্রুত GrabZone-কে জানাবেন—ডেলিভারি ভাইও মানুষ, GPS না! 😅',
- paymentLine:'পণ্য হাতে পেয়ে টাকা দিন—ডেলিভারি ভাইয়ের হাসিটাও ফ্রি! 😄',
- success:'অর্ডার কনফার্ম! এখন আপনার দরজায় আসার জন্য পণ্যটি প্রস্তুতি নিচ্ছে—ডেলিভারি ভাইকে চা খাওয়ানোর দায়িত্ব আপনার! ☕'
-};
+const GZ_FUNNY_DEFAULTS={enabled:true,title:'অর্ডার দিচ্ছি, কথা দিচ্ছি! 😎',body:'আমি অর্ডারটি নিতে চাই। আমার ঠিকানা ও ফোন নম্বর সঠিক। COD হলে পণ্য হাতে পেয়ে টাকা পরিশোধ করব। ভুল অর্ডার দিয়ে ডেলিভারি ভাইকে ঘোরাব না! 😄',helper:'Order দেওয়ার আগে ঠিকানা ও ফোন নম্বর আরেকবার মিলিয়ে নিন—ভুল হলে parcel-ও confused হয়ে যায়! 😅',paymentLine:'পণ্য নেব, টাকা দেব—ডেলিভারি ভাইকে হাসিমুখে বিদায় দেব! 💸',success:'অর্ডার কনফার্ম! 🎉 এবার ফোনটা কাছে রাখুন—আপনার parcel আসছে! 📦'};
 function gzFunnyReadForm(x){
  $('gzFunnyEnabled').value=String(x.enabled!==false);
  $('gzFunnyTitle').value=x.title||GZ_FUNNY_DEFAULTS.title;
@@ -957,7 +981,7 @@ function switchTab(tab){
  if(tab === "flash-sales") gzLoadFlashSales();
  if(tab === "drops") gzLoadDrops();
  if(tab === "loyalty") gzLoadLoyalty();
- if(tab === "funny") gzLoadFunnySettings();
+ if(tab === "funny") gzLoadFunnySettings();\n if(tab === "funny") gzLoadSiteFunSettings();
 }
 
 document.addEventListener("click",e=>{
