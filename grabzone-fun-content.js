@@ -93,7 +93,7 @@
     }
   }
   async function load() {
-    if (/^\/(?:admin|vendor-admin|marketplace-admin-orders|marketplace-vendor-control-v2|vendor-dashboard)(?:\.html)?$/i.test(location.pathname)) return;
+    if (/^\/(?:admin|marketplace-admin-orders)(?:\.html)?$/i.test(location.pathname)) return;
     try {
       const res = await fetch('/api/marketplace/fun-config', { credentials:'same-origin', cache:'no-store' });
       if (!res.ok) return;
