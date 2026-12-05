@@ -24,6 +24,8 @@ test('Clerk session verification validates RS256, issuer, expiry, and authorized
   assert.ok(auth.includes("payload.iss!==issuer"));
   assert.ok(auth.includes("Number.isFinite(Number(payload.exp))"));
   assert.ok(auth.includes("allowedParties(env)"));
+  assert.ok(auth.includes("const canonical=['https://grabzone.tech','https://www.grabzone.tech']"));
+  assert.ok(auth.includes("...configured,...canonical"));
   assert.ok(auth.includes("crypto.subtle.verify('RSASSA-PKCS1-v1_5'"));
   assert.ok(auth.includes("CLERK_SECRET_KEY"));
   assert.ok(auth.includes("secret.startsWith('sk_live_')"));
