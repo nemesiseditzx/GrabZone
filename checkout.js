@@ -52,7 +52,6 @@ async function loadFunnyCheckoutConfig(){
   if(!r.ok)throw Error('Checkout humor settings unavailable');
   const d=await r.json();
   gzFunnyConfig={...GZ_FUNNY_DEFAULTS,...(d.config||{})};
-  if(d.siteContent?.enabled===false)gzFunnyConfig.enabled=false;
  }catch(e){console.warn('GrabZone checkout humor config:',e)}
  const enabled=gzFunnyConfig.enabled!==false;
  const pledge=$('gzFunnyPledge'),check=$('gzFunnyPledgeCheck'),payment=$('gzFunnyPaymentLine'),success=$('gzFunnySuccessMessage');
