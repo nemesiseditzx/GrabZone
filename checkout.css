@@ -235,3 +235,19 @@ input:focus,select:focus,textarea:focus{border-color:#ff9a54!important;box-shado
 .grabpoints-icon{background:linear-gradient(135deg,#ff8a32,#ed5b05)!important}
 .grabpoints-box{border-color:#ffd7b9!important;background:linear-gradient(145deg,#fff,#fff8f1)!important}
 .grabpoints-balance{color:#b64b06!important;background:#fff0e4!important;border-color:#ffddc2!important}
+
+
+/* Admin-configurable, family-friendly checkout humor */
+.gz-funny-pledge{margin:14px 0 16px;padding:14px 15px;border:1px solid #ead8d8;border-radius:14px;background:#fff8f7;color:#2c2525}
+.gz-funny-pledge[hidden],.gz-funny-payment-line[hidden],.gz-funny-success-message[hidden]{display:none!important}
+.gz-funny-pledge-label{display:flex;align-items:flex-start;gap:11px;cursor:pointer}
+.gz-funny-pledge-label input{flex:0 0 20px;width:20px;height:20px;margin:3px 0 0;accent-color:#e76f24;cursor:pointer}
+.gz-funny-pledge-label>span{display:block;min-width:0}
+.gz-funny-pledge-label strong{display:block;margin:0 0 5px;font-size:14px;font-weight:850;line-height:1.4}
+.gz-funny-pledge-label>span>span{display:block;font-size:13px;line-height:1.65;color:#514646}
+.gz-funny-pledge>p{margin:9px 0 0;padding-left:31px;font-size:11px;line-height:1.55;color:#7c6868}
+.gz-funny-pledge:has(input:focus-visible){outline:2px solid #e76f24;outline-offset:2px}
+.gz-funny-pledge input:checked+span strong{color:#237b43}
+.gz-funny-payment-line{margin-top:6px!important;color:#d86d22!important;font-size:12px!important;font-weight:700}
+.gz-funny-success-message{margin-top:8px;color:#b8621b;font-weight:700}
+@media(max-width:560px){.gz-funny-pledge{padding:12px}.gz-funny-pledge-label{gap:9px}.gz-funny-pledge-label strong{font-size:13px}.gz-funny-pledge-label>span>span{font-size:12px}.gz-funny-pledge>p{padding-left:29px}}

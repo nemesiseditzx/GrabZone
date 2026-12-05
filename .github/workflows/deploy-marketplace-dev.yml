@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - vendor-system-dev
+      - fix/product-page-server-error-main
   workflow_dispatch:
 
 concurrency:

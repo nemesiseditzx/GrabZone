@@ -542,6 +542,17 @@ body.gz-gallery-dragging-active{
 
       <button
         class="side-link"
+        data-tab="funny"
+        type="button"
+      >
+        😄
+        <span>
+          Fun & Checkout Humor
+        </span>
+      </button>
+
+      <button
+        class="side-link"
         data-tab="notices"
         type="button"
       >
@@ -2142,6 +2153,56 @@ body.gz-gallery-dragging-active{
       <!-- =================================================
            NOTICES
       ================================================== -->
+
+      <section id="tab-funny" class="tab">
+        <div class="page-title">
+          <div>
+            <div class="eyebrow">STORE PERSONALITY</div>
+            <h1>Fun & Checkout Humor 😄</h1>
+            <p>Control the playful, family-friendly checkout messages. Changes are saved centrally and can be switched off anytime.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="form-grid">
+            <label class="full">Feature status
+              <select id="gzFunnyEnabled">
+                <option value="true">Enabled — show playful checkout content</option>
+                <option value="false">Disabled — use normal checkout</option>
+              </select>
+            </label>
+            <label>Checkbox heading
+              <input id="gzFunnyTitle" maxlength="120">
+            </label>
+            <label>Checkbox text
+              <textarea id="gzFunnyBody" rows="4" maxlength="500"></textarea>
+            </label>
+            <label class="full">Small reminder below checkbox
+              <input id="gzFunnyHelper" maxlength="240">
+            </label>
+            <label class="full">Funny line in the payment area
+              <input id="gzFunnyPaymentLine" maxlength="180">
+            </label>
+            <label class="full">Order success message
+              <input id="gzFunnySuccess" maxlength="180">
+            </label>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+            <button class="primary" type="button" onclick="gzSaveFunnySettings()">Save humor settings</button>
+            <button class="ghost" type="button" onclick="gzResetFunnySettings()">Restore default funny text</button>
+          </div>
+          <div id="gzFunnyMsg" class="save-message" aria-live="polite"></div>
+          
+<div class="panel" style="margin-top:16px;background:#fffaf6">
+            <div class="eyebrow">PREVIEW</div>
+            <h3 id="gzFunnyPreviewTitle">একটু হাসি, তারপর অর্ডার 😄</h3>
+            <p id="gzFunnyPreviewBody">আমি নিশ্চিত, অর্ডারটি সত্যিই নিতে চাই। ঠিকানা ও ফোন নম্বর সঠিক, আর COD-তে পণ্য হাতে পেয়ে টাকা দেব। ডেলিভারি ভাইকে “ভাই, পরে নিই” বলে ঘুরাব না!</p>
+            <small id="gzFunnyPreviewHelper">অর্ডারটি নিতে না পারলে দ্রুত GrabZone-কে জানাবেন—ডেলিভারি ভাইও মানুষ, GPS না! 😅</small>
+
+            <p id="gzFunnyPreviewPayment" style="margin-top:8px;font-weight:700;color:#d86d22"></p>
+            <p id="gzFunnyPreviewSuccess" style="margin-top:8px;font-weight:700;color:#b8621b"></p>          </div>
+        </div>
+      </section>
 
       <section
         id="tab-notices"

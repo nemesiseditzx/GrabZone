@@ -190,6 +190,38 @@ const cleanStorePath=async()=>{
   return inject(asset,rr);
 };
 const cleanStore=await cleanStorePath();if(cleanStore)return cleanStore;
+// Serve the product detail document directly from Cloudflare Assets.
+ // This HTML page is static; its client-side API calls still use the Worker.
+if((req.method==='GET'||req.method==='HEAD')&&p==='/product.html'){
+  if(!env.ASSETS)return json({error:'Static assets binding is not configured.'},503);
+  try{return finish(await env.ASSETS.fetch(new Request(req.url,req)))}
+  catch(assetError){
+    console.error('Product detail asset fetch failed',assetError);
+    return json({error:'Product page is temporarily unavailable.'},503);
+  }
+}
+// Public, read-only checkout humor settings. Admin saves this JSON in a
+// managed custom_css marker; only approved text fields are exposed to customers.
+if(p==='/api/marketplace/fun-config'&&req.method==='GET'){
+ const defaults={enabled:true,title:'অর্ডার দিচ্ছি, কথা দিচ্ছি! 😎',body:'আমি অর্ডারটি নিতে চাই। আমার ঠিকানা ও ফোন নম্বর সঠিক। COD হলে পণ্য হাতে পেয়ে টাকা পরিশোধ করব। ভুল অর্ডার দিয়ে ডেলিভারি ভাইকে ঘোরাব না! 😄',helper:'Order দেওয়ার আগে ঠিকানা ও ফোন নম্বর আরেকবার মিলিয়ে নিন—ভুল হলে parcel-ও confused হয়ে যায়! 😅',paymentLine:'পণ্য নেব, টাকা দেব—ডেলিভারি ভাইকে হাসিমুখে বিদায় দেব! 💸',success:'অর্ডার কনফার্ম! 🎉 এবার ফোনটা কাছে রাখুন—আপনার parcel আসছে! 📦'};
+ try{
+  const row=(await env.DB.prepare('SELECT custom_css FROM site_settings WHERE id=1 LIMIT 1').all()).results?.[0]||{};
+  const marker=String(row.custom_css||'').match(/\/\*\s*GZ_CHECKOUT_HUMOR_CONFIG\s+([\s\S]*?)\*\//);
+  let saved={};try{if(marker)saved=JSON.parse(marker[1].trim())}catch{}
+  const config={
+   enabled:saved.enabled!==false,
+   title:String(saved.title||defaults.title).slice(0,120),
+   body:String(saved.body||defaults.body).slice(0,500),
+   helper:String(saved.helper||defaults.helper).slice(0,240),
+   paymentLine:String(saved.paymentLine||defaults.paymentLine).slice(0,180),
+   success:String(saved.success||defaults.success).slice(0,180)
+  };
+  return json({config});
+ }catch(error){
+  console.error('Checkout humor settings read failed',error);
+  return json({config:defaults},200);
+ }
+}
 const go=await googleOAuth(req,env);if(go)return finish(go);let legacy=null;
 if(!(p==='/api/d1'&&req.method==='POST')){
   legacy=await legacyApiBridge(req,env,ctx,(r)=>null);

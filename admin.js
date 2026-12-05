@@ -868,6 +868,65 @@ async function gzLoadLoyalty(){try{const r=await gzD1({type:"table",table:"custo
 
 
 /* =========================
+   FRIENDLY CHECKOUT HUMOR
+========================= */
+const GZ_FUNNY_MARK='GZ_CHECKOUT_HUMOR_CONFIG';
+const GZ_FUNNY_DEFAULTS={enabled:true,title:'অর্ডার দিচ্ছি, কথা দিচ্ছি! 😎',body:'আমি অর্ডারটি নিতে চাই। আমার ঠিকানা ও ফোন নম্বর সঠিক। COD হলে পণ্য হাতে পেয়ে টাকা পরিশোধ করব। ভুল অর্ডার দিয়ে ডেলিভারি ভাইকে ঘোরাব না! 😄',helper:'Order দেওয়ার আগে ঠিকানা ও ফোন নম্বর আরেকবার মিলিয়ে নিন—ভুল হলে parcel-ও confused হয়ে যায়! 😅',paymentLine:'পণ্য নেব, টাকা দেব—ডেলিভারি ভাইকে হাসিমুখে বিদায় দেব! 💸',success:'অর্ডার কনফার্ম! 🎉 এবার ফোনটা কাছে রাখুন—আপনার parcel আসছে! 📦'};
+function gzFunnyReadForm(x){
+ $('gzFunnyEnabled').value=String(x.enabled!==false);
+ $('gzFunnyTitle').value=x.title||GZ_FUNNY_DEFAULTS.title;
+ $('gzFunnyBody').value=x.body||GZ_FUNNY_DEFAULTS.body;
+ $('gzFunnyHelper').value=x.helper||GZ_FUNNY_DEFAULTS.helper;
+ $('gzFunnyPaymentLine').value=x.paymentLine||GZ_FUNNY_DEFAULTS.paymentLine;
+ $('gzFunnySuccess').value=x.success||GZ_FUNNY_DEFAULTS.success;
+ gzFunnyPreview();
+}
+function gzFunnyForm(){
+ return {
+  enabled:$('gzFunnyEnabled').value==='true',
+  title:$('gzFunnyTitle').value.trim(),
+  body:$('gzFunnyBody').value.trim(),
+  helper:$('gzFunnyHelper').value.trim(),
+  paymentLine:$('gzFunnyPaymentLine').value.trim(),
+  success:$('gzFunnySuccess').value.trim()
+ };
+}
+function gzFunnyPreview(){
+ const x=gzFunnyForm();
+ $('gzFunnyPreviewTitle').textContent=x.title||GZ_FUNNY_DEFAULTS.title;
+ $('gzFunnyPreviewBody').textContent=x.body||GZ_FUNNY_DEFAULTS.body;
+ $('gzFunnyPreviewHelper').textContent=x.helper||GZ_FUNNY_DEFAULTS.helper;
+ $('gzFunnyPreviewPayment').textContent=x.paymentLine||GZ_FUNNY_DEFAULTS.paymentLine;
+ $('gzFunnyPreviewSuccess').textContent=x.success||GZ_FUNNY_DEFAULTS.success;
+}
+async function gzLoadFunnySettings(){
+ try{
+  const css=await gzSiteConfig();
+  const x=gzCfgRead(css,GZ_FUNNY_MARK,GZ_FUNNY_DEFAULTS);
+  gzFunnyReadForm({...GZ_FUNNY_DEFAULTS,...x});
+  $('gzFunnyMsg').textContent=x.enabled===false?'Humor is currently OFF.':'Loaded saved checkout humor settings.';
+ }catch(e){$('gzFunnyMsg').textContent='✕ '+e.message}
+}
+async function gzSaveFunnySettings(){
+ try{
+  const x=gzFunnyForm();
+  if(!x.title||!x.body||!x.helper||!x.paymentLine||!x.success)throw Error('Fill all text fields, or restore the defaults.');
+  await gzSaveSiteConfig(GZ_FUNNY_MARK,x);
+  $('gzFunnyMsg').textContent='✓ Saved. Checkout humor is '+(x.enabled?'ON':'OFF')+'.';
+  gzFunnyReadForm(x);
+ }catch(e){$('gzFunnyMsg').textContent='✕ '+e.message}
+}
+async function gzResetFunnySettings(){
+ const current=gzFunnyForm();
+ const x={...GZ_FUNNY_DEFAULTS,enabled:current.enabled};
+ gzFunnyReadForm(x);
+ await gzSaveFunnySettings();
+}
+document.addEventListener('input',e=>{
+ if(e.target?.id?.startsWith('gzFunny'))gzFunnyPreview();
+});
+
+/* =========================
    TABS
 ========================= */
 
@@ -894,6 +953,7 @@ function switchTab(tab){
  if(tab === "flash-sales") gzLoadFlashSales();
  if(tab === "drops") gzLoadDrops();
  if(tab === "loyalty") gzLoadLoyalty();
+ if(tab === "funny") gzLoadFunnySettings();
 }
 
 document.addEventListener("click",e=>{
