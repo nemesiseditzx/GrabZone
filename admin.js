@@ -981,7 +981,8 @@ function switchTab(tab){
  if(tab === "flash-sales") gzLoadFlashSales();
  if(tab === "drops") gzLoadDrops();
  if(tab === "loyalty") gzLoadLoyalty();
- if(tab === "funny") gzLoadFunnySettings();\n if(tab === "funny") gzLoadSiteFunSettings();
+ if(tab === "funny") gzLoadFunnySettings();
+ if(tab === "funny") gzLoadSiteFunSettings();
 }
 
 document.addEventListener("click",e=>{
