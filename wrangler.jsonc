@@ -4,6 +4,12 @@
   "main": "./marketplace-stable-entry.mjs",
   "compatibility_date": "2026-08-28",
   "keep_vars": true,
+  // Ensure the live custom domains execute this Worker (not an older Worker
+  // still attached to the zone). Preview Workers remain unaffected.
+  "routes": [
+    { "pattern": "grabzone.tech/*", "zone_name": "grabzone.tech" },
+    { "pattern": "www.grabzone.tech/*", "zone_name": "grabzone.tech" }
+  ],
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
