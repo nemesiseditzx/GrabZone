@@ -263,4 +263,4 @@ async function gzFinalize(req,env,res){
     return res;
   }
 }
-export default{async fetch(req,env,ctx){const res=await gzFinalize(req,env,await gzRoute(req,env,ctx));return gzApplyCors(res,req,env)}};
+export default{async fetch(req,env,ctx){const url=new URL(req.url);if(url.hostname.endsWith('.workers.dev')){url.hostname='grabzone.tech';url.protocol='https:';return Response.redirect(url.toString(),302)}if(url.hostname==='www.grabzone.tech'){url.hostname='grabzone.tech';url.protocol='https:';return Response.redirect(url.toString(),301)}const res=await gzFinalize(req,env,await gzRoute(req,env,ctx));return gzApplyCors(res,req,env)}};
