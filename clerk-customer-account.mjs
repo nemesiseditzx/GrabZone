@@ -9,7 +9,7 @@ const legacyPhone=(v)=>{let s=text(v).replace(/\D/g,'');if(s.startsWith('00880')
 const b64url=(s)=>{const t=String(s).replace(/-/g,'+').replace(/_/g,'/');return atob(t+'='.repeat((4-t.length%4)%4))};
 const decodePart=(s)=>JSON.parse(new TextDecoder().decode(Uint8Array.from(b64url(s),c=>c.charCodeAt(0))));
 const bearer=(req)=>{const h=req.headers.get('Authorization')||'';if(/^Bearer\s+/i.test(h))return h.replace(/^Bearer\s+/i,'').trim();for(const c of(req.headers.get('Cookie')||'').split(';')){const [k,...v]=c.trim().split('=');if(k==='__session')return decodeURIComponent(v.join('='))}return''};
-const allowedParties=(env)=>String(env.CLERK_AUTHORIZED_PARTIES||'https://grabzone.tech,https://www.grabzone.tech').split(',').map(x=>x.trim().replace(/\/$/,'')).filter(Boolean);
+const allowedParties=(env)=>{const configured=String(env.CLERK_AUTHORIZED_PARTIES||'').split(',').map(x=>x.trim().replace(/\/$/,'')).filter(Boolean);const canonical=['https://grabzone.tech','https://www.grabzone.tech'];return [...new Set([...configured,...canonical])];};
 let jwksCache={expires:0,keys:[],source:''};
 const userCache=new Map();
 const accountResolutionCache=new Map();
