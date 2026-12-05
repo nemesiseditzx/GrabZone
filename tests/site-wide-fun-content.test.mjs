@@ -20,6 +20,7 @@ test('site-wide content runtime includes all major GrabZone feature areas', () =
   ]) assert.ok(runtime.includes(JSON.stringify(key)), 'missing message key: ' + key);
   assert.match(runtime, /window\.GZ_SITE_FUN_DEFAULTS\s*=\s*defaults/);
   assert.match(runtime, /data\.siteContent/);
+  assert.match(checkoutJs, /d\.siteContent\?\.enabled===false/);
 });
 
 test('Cloudflare Worker injects runtime and exposes only saved site-copy fields', () => {
