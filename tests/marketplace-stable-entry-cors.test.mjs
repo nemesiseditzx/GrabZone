@@ -43,7 +43,9 @@ test('OPTIONS preflight is successful for the main admin origin', () => {
 
 test('stable Worker applies CORS to the final response from every routed handler', async () => {
   const entry = await readFile(new URL('../marketplace-stable-entry.mjs', import.meta.url), 'utf8');
-  assert.match(entry, /url\.hostname\.endsWith\('\.workers\.dev'\)/);\n  assert.match(entry, /url\.hostname='grabzone\.tech'/);\n  assert.match(entry, /const res=await gzFinalize\(req,env,await gzRoute\(req,env,ctx\)\);return gzApplyCors\(res,req,env\)/);
+  assert.match(entry, /url\.hostname\.endsWith\('\.workers\.dev'\)/);
+  assert.match(entry, /url\.hostname='grabzone\.tech'/);
+  assert.match(entry, /const res=await gzFinalize\(req,env,await gzRoute\(req,env,ctx\)\);return gzApplyCors\(res,req,env\)/);
 });
 
 test('account clean URL is served by Cloudflare Assets as account.html', async () => {
@@ -56,4 +58,10 @@ test('account clean URL is served by Cloudflare Assets as account.html', async (
   assert.ok(page.includes('customer-account.js'));
   assert.ok(page.includes('data-account-tab="grabpoints"'));
 });
-\n\ntest('preview Worker hosts redirect to the canonical production domain', async () => {\n  const entry = await readFile(new URL('../marketplace-stable-entry.mjs', import.meta.url), 'utf8');\n  assert.match(entry, /Response\.redirect\(url\.toString\(\),302\)/);\n  assert.match(entry, /url\.hostname==='www\.grabzone\.tech'/);\n});\n
+
+
+test('preview Worker hosts redirect to the canonical production domain', async () => {
+  const entry = await readFile(new URL('../marketplace-stable-entry.mjs', import.meta.url), 'utf8');
+  assert.match(entry, /Response\.redirect\(url\.toString\(\),302\)/);
+  assert.match(entry, /url\.hostname==='www\.grabzone\.tech'/);
+});
