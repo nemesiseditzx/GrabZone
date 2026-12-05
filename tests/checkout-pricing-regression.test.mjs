@@ -21,3 +21,11 @@ test('vendor order totals include shipping and percentage commission cannot exce
   assert.ok(finalizer.includes('shipping_charge:delivery,delivery_charge:delivery,total:netSubtotal+delivery'));
   assert.ok(finalizer.includes("Math.min(netSubtotal,Math.round(netSubtotal*Math.max(0,g.commission_value)/100*100)/100)"));
 });
+
+
+test('checkout summary and confirmation totals subtract only defined discounts', () => {
+  const checkout = read('checkout.js');
+  assert.ok(checkout.includes("sub+shipping-vendorCouponDiscount-pointsDiscount-mysteryDiscount"));
+  assert.ok(checkout.includes("confirmSubtotal+shipping-confirmVendorCoupon-confirmRewards-confirmMystery"));
+  assert.ok(!checkout.includes("sub+shipping-discount-vendorCouponDiscount"));
+});
