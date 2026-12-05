@@ -208,7 +208,10 @@ if(p==='/api/marketplace/fun-config'&&req.method==='GET'){
   const row=(await env.DB.prepare('SELECT custom_css FROM site_settings WHERE id=1 LIMIT 1').all()).results?.[0]||{};
   const marker=String(row.custom_css||'').match(/\/\*\s*GZ_CHECKOUT_HUMOR_CONFIG\s+([\s\S]*?)\*\//);
   let saved={};try{if(marker)saved=JSON.parse(marker[1].trim())}catch{}
-  const siteMarker=String(row.custom_css||'').match(/\\/\\*\\s*GZ_SITE_FUN_CONTENT\\s+([\\s\\S]*?)\\*\\//);\n  let savedSite={};try{if(siteMarker)savedSite=JSON.parse(siteMarker[1].trim())}catch{}\n  const siteContent={enabled:savedSite.enabled!==false,messages:savedSite.messages&&typeof savedSite.messages==='object'&&!Array.isArray(savedSite.messages)?savedSite.messages:{}};\n  const config={
+  const siteMarker=String(row.custom_css||'').match(/\/\*\s*GZ_SITE_FUN_CONTENT\s+([\s\S]*?)\*\//);
+  let savedSite={};try{if(siteMarker)savedSite=JSON.parse(siteMarker[1].trim())}catch{}
+  const siteContent={enabled:savedSite.enabled!==false,messages:savedSite.messages&&typeof savedSite.messages==='object'&&!Array.isArray(savedSite.messages)?savedSite.messages:{}}; 
+  const config={
    enabled:saved.enabled!==false,
    title:String(saved.title||defaults.title).slice(0,120),
    body:String(saved.body||defaults.body).slice(0,500),
