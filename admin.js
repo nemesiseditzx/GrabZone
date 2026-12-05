@@ -870,40 +870,6 @@ async function gzLoadLoyalty(){try{const r=await gzD1({type:"table",table:"custo
 /* =========================
    FRIENDLY CHECKOUT HUMOR
 ========================= */
-const GZ_SITE_FUN_MARK='GZ_SITE_FUN_CONTENT';
-async function gzLoadSiteFunSettings(cfgValue){
- try{
-  const cfg=typeof cfgValue==='string'?cfgValue:await gzSiteConfig();
-  const saved=gzCfgRead(cfg,GZ_SITE_FUN_MARK,{enabled:true,messages:{}})||{enabled:true,messages:{}};
-  const base=window.GZ_SITE_FUN_DEFAULTS?.messages||{};
-  const messages={...base,...(saved.messages||{})};
-  $('gzSiteFunEnabled').value=String(saved.enabled!==false);
-  $('gzSiteFunMessages').value=JSON.stringify(messages,null,2);
-  $('gzSiteFunPreview').textContent=messages['Your cart is empty.']||messages['Your cart is empty']||'Friendly copy preview';
-  $('gzSiteFunMsg').textContent='Loaded '+Object.keys(messages).length+' message entries.';
- }catch(e){$('gzSiteFunMsg').textContent='Could not load site-wide messages: '+e.message}
-}
-async function gzSaveSiteFunSettings(){
- try{
-  const parsed=JSON.parse($('gzSiteFunMessages').value);
-  if(!parsed||Array.isArray(parsed)||typeof parsed!=='object')throw Error('JSON must be an object of message keys and text values.');
-  const entries=Object.entries(parsed);
-  const payload=JSON.stringify(parsed);
-  if(payload.length>12000)throw Error('Message dictionary is too large (maximum 12 KB).');
-  if(payload.includes('*/'))throw Error('Do not use the marker-ending sequence */ in message text.');
-  if(entries.length>250)throw Error('Maximum 250 message entries.');
-  for(const[k,v]of entries){if(!k.trim()||typeof v!=='string'||!v.trim())throw Error('Every key and replacement must be non-empty text.');if(k.length>300||v.length>500)throw Error('Each key must be ≤300 characters and each message ≤500 characters.');}
-  await gzSaveSiteConfig(GZ_SITE_FUN_MARK,{enabled:$('gzSiteFunEnabled').value==='true',messages:parsed});
-  $('gzSiteFunPreview').textContent=parsed['Your cart is empty.']||parsed['Your cart is empty']||'Saved. Add a matching key to preview it.';
-  $('gzSiteFunMsg').textContent='Saved '+entries.length+' site-wide message entries. Refresh customer pages to see the published copy.';
- }catch(e){$('gzSiteFunMsg').textContent='✕ '+e.message}
-}
-async function gzResetSiteFunSettings(){
- const messages=window.GZ_SITE_FUN_DEFAULTS?.messages||{};
- $('gzSiteFunEnabled').value='true';$('gzSiteFunMessages').value=JSON.stringify(messages,null,2);
- await gzSaveSiteFunSettings();
-}
-document.addEventListener('input',e=>{if(e.target?.id==='gzSiteFunMessages'){try{const x=JSON.parse(e.target.value);$('gzSiteFunPreview').textContent=x['Your cart is empty.']||x['Your cart is empty']||'Preview unavailable until JSON is valid.'}catch{$('gzSiteFunPreview').textContent='JSON needs to be valid before preview.'}}});
 const GZ_FUNNY_MARK='GZ_CHECKOUT_HUMOR_CONFIG';
 const GZ_FUNNY_DEFAULTS={enabled:true,title:'অর্ডার দিচ্ছি, কথা দিচ্ছি! 😎',body:'আমি অর্ডারটি নিতে চাই। আমার ঠিকানা ও ফোন নম্বর সঠিক। COD হলে পণ্য হাতে পেয়ে টাকা পরিশোধ করব। ভুল অর্ডার দিয়ে ডেলিভারি ভাইকে ঘোরাব না! 😄',helper:'Order দেওয়ার আগে ঠিকানা ও ফোন নম্বর আরেকবার মিলিয়ে নিন—ভুল হলে parcel-ও confused হয়ে যায়! 😅',paymentLine:'পণ্য নেব, টাকা দেব—ডেলিভারি ভাইকে হাসিমুখে বিদায় দেব! 💸',success:'অর্ডার কনফার্ম! 🎉 এবার ফোনটা কাছে রাখুন—আপনার parcel আসছে! 📦'};
 function gzFunnyReadForm(x){
@@ -938,7 +904,6 @@ async function gzLoadFunnySettings(){
   const css=await gzSiteConfig();
   const x=gzCfgRead(css,GZ_FUNNY_MARK,GZ_FUNNY_DEFAULTS);
   gzFunnyReadForm({...GZ_FUNNY_DEFAULTS,...x});
-  await gzLoadSiteFunSettings(css);
   $('gzFunnyMsg').textContent=x.enabled===false?'Humor is currently OFF.':'Loaded saved checkout humor settings.';
  }catch(e){$('gzFunnyMsg').textContent='✕ '+e.message}
 }
