@@ -58,7 +58,7 @@
   const skip = new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','CODE','PRE','NOSCRIPT']);
   function applyText(root=document.body) {
     if (!state.enabled || !root) return;
-    const nodes = root.querySelectorAll ? root.querySelectorAll('*') : [];
+    const nodes = root.querySelectorAll ? (root.matches ? [root, ...root.querySelectorAll('*')] : root.querySelectorAll('*')) : [];
     for (const el of nodes) {
       if (skip.has(el.tagName) || el.closest('[data-gz-fun-ignore]')) continue;
       if (el.children.length) continue;
