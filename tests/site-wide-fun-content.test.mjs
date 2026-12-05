@@ -54,5 +54,5 @@ test('final approved checkout copy is consistent across admin, checkout and Work
     assert.ok(worker.includes(text), 'Worker missing: ' + text);
   }
   assert.ok(checkoutHtml.includes(approved[0]));
-  assert.ok(checkoutHtml.includes(approved[2]));
+  assert.ok(checkoutHtml.includes('Thank you for shopping with GrabZone!'));
 });
