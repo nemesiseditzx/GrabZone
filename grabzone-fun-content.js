@@ -53,6 +53,7 @@
       "Access denied": "এই অংশে ঢোকার অনুমতি নেই—সঠিক account দিয়ে চেষ্টা করুন। 🔐"
     }
   };
+  window.GZ_SITE_FUN_DEFAULTS = defaults;
   const state = { ...defaults, messages: { ...defaults.messages } };
   const skip = new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','OPTION','SELECT','CODE','PRE','NOSCRIPT']);
   function applyText(root=document.body) {
@@ -74,6 +75,7 @@
     }
   }
   async function load() {
+    if (/^\/(?:admin|vendor-admin|marketplace-admin-orders|marketplace-vendor-control-v2|vendor-dashboard)(?:\.html)?$/i.test(location.pathname)) return;
     try {
       const res = await fetch('/api/marketplace/fun-config', { credentials:'same-origin', cache:'no-store' });
       if (!res.ok) return;
