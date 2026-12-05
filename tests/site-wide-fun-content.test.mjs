@@ -3,56 +3,38 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
-const runtime = read('../grabzone-fun-content.js');
 const worker = read('../marketplace-stable-entry.mjs');
 const adminHtml = read('../admin.html');
 const adminJs = read('../admin.js');
 const checkoutHtml = read('../checkout.html');
 const checkoutJs = read('../checkout.js');
 
-test('site-wide content runtime includes all major GrabZone feature areas', () => {
-  for (const key of [
-    'Your cart is empty.', 'No orders yet.', 'No reviews yet.',
-    'Insufficient GrabPoints',
-    'Mystery Box', 'Open Mystery Box', 'Vendor approved',
-    'No products listed yet', 'Low stock', 'Settings saved',
-    'Network error', 'Page not found', 'Access denied'
-  ]) assert.ok(runtime.includes(JSON.stringify(key)), 'missing message key: ' + key);
-  assert.match(runtime, /window\.GZ_SITE_FUN_DEFAULTS\s*=\s*defaults/);
-  assert.match(runtime, /data\.siteContent/);
-  assert.match(checkoutJs, /d\.siteContent\?\.enabled===false/);
-});
-
-test('Cloudflare Worker injects runtime and exposes only saved site-copy fields', () => {
-  assert.match(worker, /const FUN_CONTENT=/);
-  assert.match(worker, /data-grabzone-fun-content/);
-  assert.match(worker, /if\(!b\.includes\('data-grabzone-fun-content'\)\)s\.push\(FUN_CONTENT\)/);
-  assert.match(worker, /p==='\/api\/marketplace\/fun-config'&&req\.method==='GET'/);
-  assert.match(worker, /GZ_SITE_FUN_CONTENT/);
-  assert.match(worker, /return json\(\{config,siteContent\}\)/);
-  assert.match(worker, /savedSite\.messages&&typeof savedSite\.messages==='object'&&!Array\.isArray/);
-});
-
-test('admin Fun Studio can edit, disable, save and restore all site copy', () => {
-  assert.match(adminHtml, /id="gzSiteFunEnabled"/);
-  assert.match(adminHtml, /id="gzSiteFunMessages"/);
-  assert.match(adminJs, /gzSaveSiteFunSettings/);
-  assert.match(adminJs, /gzResetSiteFunSettings/);
-  assert.match(adminJs, /GZ_SITE_FUN_CONTENT/);
-  assert.match(adminJs, /gzSaveSiteConfig\(GZ_SITE_FUN_MARK/);
-});
-
-test('final approved checkout copy is consistent across admin, checkout and Worker defaults', () => {
-  const approved = [
-    'অর্ডার দিচ্ছি, কথা দিচ্ছি! 😎',
-    'পণ্য নেব, টাকা দেব—ডেলিভারি ভাইকে হাসিমুখে বিদায় দেব! 💸',
-    'অর্ডার কনফার্ম! 🎉 এবার ফোনটা কাছে রাখুন—আপনার parcel আসছে! 📦'
-  ];
-  for (const text of approved) {
-    assert.ok(adminJs.includes(text), 'admin missing: ' + text);
-    assert.ok(checkoutJs.includes(text), 'checkout.js missing: ' + text);
-    assert.ok(worker.includes(text), 'Worker missing: ' + text);
+test('Fun Studio contains only the new checkout humor controls, not duplicate site-wide copy editing', () => {
+  for (const id of ['gzFunnyEnabled','gzFunnyTitle','gzFunnyBody','gzFunnyHelper','gzFunnyPaymentLine','gzFunnySuccess']) {
+    assert.match(adminHtml, new RegExp('id="' + id + '"'));
   }
-  assert.ok(checkoutHtml.includes(approved[0]));
-  assert.ok(checkoutHtml.includes('Thank you for shopping with GrabZone!'));
+  assert.doesNotMatch(adminHtml, /SITE-WIDE COPY|gzSiteFunEnabled|gzSiteFunMessages|gzSiteFunPreview/);
+  assert.doesNotMatch(adminJs, /GZ_SITE_FUN_CONTENT|gzLoadSiteFunSettings|gzSaveSiteFunSettings|gzResetSiteFunSettings/);
+  assert.match(adminJs, /gzSaveFunnySettings/);
+  assert.match(adminJs, /gzLoadFunnySettings/);
+});
+
+test('Worker no longer injects a global text-replacement overlay', () => {
+  assert.doesNotMatch(worker, /grabzone-fun-content\.js|data-grabzone-fun-content|FUN_CONTENT|siteContent/);
+  assert.match(worker, /p==='\/api\/marketplace\/fun-config'&&req\.method==='GET'/);
+  assert.match(worker, /return json\(\{config\}\)/);
+});
+
+test('checkout humor remains configurable and pledge validation follows its enabled state', () => {
+  assert.match(worker, /GZ_CHECKOUT_HUMOR_CONFIG/);
+  assert.match(checkoutJs, /fetch\('\/api\/marketplace\/fun-config'/);
+  assert.match(checkoutJs, /gzFunnyConfig\.enabled!==false/);
+  assert.match(checkoutJs, /check\.required=enabled/);
+  assert.match(checkoutHtml, /id="gzFunnyPledgeCheck"/);
+  assert.match(checkoutHtml, /id="gzFunnyPaymentLine"/);
+  assert.match(checkoutHtml, /id="gzFunnySuccessMessage"/);
+  const validateAt = checkoutJs.indexOf('function validate(d)');
+  const confirmAt = checkoutJs.indexOf('async function submit(e)');
+  assert.ok(validateAt >= 0 && confirmAt > validateAt);
+  assert.match(checkoutJs.slice(validateAt, confirmAt), /gzFunnyPledgeCheck/);
 });
