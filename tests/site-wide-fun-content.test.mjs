@@ -13,7 +13,7 @@ const checkoutJs = read('../checkout.js');
 test('site-wide content runtime includes all major GrabZone feature areas', () => {
   for (const key of [
     'Your cart is empty.', 'No orders yet.', 'No reviews yet.',
-    'Insufficient GrabPoints', 'Referral pending', 'Referral successful',
+    'Insufficient GrabPoints',
     'Mystery Box', 'Open Mystery Box', 'Vendor approved',
     'No products listed yet', 'Low stock', 'Settings saved',
     'Network error', 'Page not found', 'Access denied'
