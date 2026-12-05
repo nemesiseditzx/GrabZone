@@ -927,6 +927,8 @@ function gzFunnyPreview(){
  $('gzFunnyPreviewTitle').textContent=x.title||GZ_FUNNY_DEFAULTS.title;
  $('gzFunnyPreviewBody').textContent=x.body||GZ_FUNNY_DEFAULTS.body;
  $('gzFunnyPreviewHelper').textContent=x.helper||GZ_FUNNY_DEFAULTS.helper;
+ $('gzFunnyPreviewPayment').textContent=x.paymentLine||GZ_FUNNY_DEFAULTS.paymentLine;
+ $('gzFunnyPreviewSuccess').textContent=x.success||GZ_FUNNY_DEFAULTS.success;
 }
 async function gzLoadFunnySettings(){
  try{
