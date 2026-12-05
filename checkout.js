@@ -329,7 +329,7 @@ function render(){
   const couponRow=$('checkoutVendorCouponRow');if(couponRow)couponRow.hidden=vendorCouponDiscount<=0;const couponEl=$('checkoutVendorCouponDiscount');if(couponEl)couponEl.textContent='-'+money(vendorCouponDiscount);
   const pointsRow=$('checkoutPointsRow');if(pointsRow)pointsRow.hidden=pointsDiscount<=0;const pointsEl=$('checkoutPointsDiscount');if(pointsEl)pointsEl.textContent='-'+money(pointsDiscount);
   const mysteryRow=$('checkoutMysteryRow');if(mysteryRow)mysteryRow.hidden=mysteryDiscount<=0;const mysteryEl=$('checkoutMysteryDiscount');if(mysteryEl)mysteryEl.textContent='-'+money(mysteryDiscount);
-  $('checkoutTotal').textContent=money(Math.max(0,sub+shipping-discount-vendorCouponDiscount-pointsDiscount-mysteryDiscount));
+  $('checkoutTotal').textContent=money(Math.max(0,sub+shipping-vendorCouponDiscount-pointsDiscount-mysteryDiscount));
   renderDeliveryEta();
 }
 async function applyVendorCoupon(){
@@ -439,7 +439,7 @@ function openOrderConfirm(d){
     const modal=$('orderConfirmModal');
     if(!modal){resolve(window.confirm('Please review your order details carefully before placing the order.'));return}
     const shipping=shippingForLocation();
-    const total=Math.max(0,subtotal()+shipping-Number(rewardsVoucherState.discount||0)-Math.min(subtotal(),subtotal()*Number(mysteryState.discount||0)/100));
+    const confirmSubtotal=subtotal(),confirmVendorCoupon=Number(vendorCouponState.discount||0),confirmRewards=Number(rewardsVoucherState.discount||0),confirmMystery=Math.min(confirmSubtotal,confirmSubtotal*Number(mysteryState.discount||0)/100);const total=Math.max(0,confirmSubtotal+shipping-confirmVendorCoupon-confirmRewards-confirmMystery);
     const address=[d.address,d.upazila,d.district,d.division].filter(Boolean).join(', ');
     $('confirmCustomer').textContent=d.customer_name||'—';
     $('confirmPhone').textContent=d.phone||'—';
