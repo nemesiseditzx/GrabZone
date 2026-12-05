@@ -871,9 +871,9 @@ async function gzLoadLoyalty(){try{const r=await gzD1({type:"table",table:"custo
    FRIENDLY CHECKOUT HUMOR
 ========================= */
 const GZ_SITE_FUN_MARK='GZ_SITE_FUN_CONTENT';
-async function gzLoadSiteFunSettings(){
+async function gzLoadSiteFunSettings(cfgValue){
  try{
-  const cfg=await gzSiteConfig();
+  const cfg=typeof cfgValue==='string'?cfgValue:await gzSiteConfig();
   const saved=gzCfgRead(cfg,GZ_SITE_FUN_MARK,{enabled:true,messages:{}})||{enabled:true,messages:{}};
   const base=window.GZ_SITE_FUN_DEFAULTS?.messages||{};
   const messages={...base,...(saved.messages||{})};
@@ -935,8 +935,10 @@ function gzFunnyPreview(){
 }
 async function gzLoadFunnySettings(){
  try{
-  const x=gzCfgRead(await gzSiteConfig(),GZ_FUNNY_MARK,GZ_FUNNY_DEFAULTS);
+  const css=await gzSiteConfig();
+  const x=gzCfgRead(css,GZ_FUNNY_MARK,GZ_FUNNY_DEFAULTS);
   gzFunnyReadForm({...GZ_FUNNY_DEFAULTS,...x});
+  await gzLoadSiteFunSettings(css);
   $('gzFunnyMsg').textContent=x.enabled===false?'Humor is currently OFF.':'Loaded saved checkout humor settings.';
  }catch(e){$('gzFunnyMsg').textContent='✕ '+e.message}
 }
@@ -987,7 +989,6 @@ function switchTab(tab){
  if(tab === "drops") gzLoadDrops();
  if(tab === "loyalty") gzLoadLoyalty();
  if(tab === "funny") gzLoadFunnySettings();
- if(tab === "funny") gzLoadSiteFunSettings();
 }
 
 document.addEventListener("click",e=>{
