@@ -39,7 +39,7 @@ async function loadMarketplaceShipping(){
 }
 async function loadGlobalShipping(){ return loadMarketplaceShipping(); }
 
-const GZ_FUNNY_DEFAULTS={enabled:true,title:'একটু হাসি, তারপর অর্ডার 😄',body:'আমি নিশ্চিত, অর্ডারটি সত্যিই নিতে চাই। ঠিকানা ও ফোন নম্বর সঠিক, আর COD-তে পণ্য হাতে পেয়ে টাকা দেব। ডেলিভারি ভাইকে “ভাই, পরে নিই” বলে ঘুরাব না!',helper:'অর্ডারটি নিতে না পারলে দ্রুত GrabZone-কে জানাবেন—ডেলিভারি ভাইও মানুষ, GPS না! 😅',paymentLine:'পণ্য হাতে পেয়ে টাকা দিন—ডেলিভারি ভাইয়ের হাসিটাও ফ্রি! 😄',success:'অর্ডার কনফার্ম! এখন আপনার দরজায় আসার জন্য পণ্যটি প্রস্তুতি নিচ্ছে—ডেলিভারি ভাইকে চা খাওয়ানোর দায়িত্ব আপনার! ☕'};
+const GZ_FUNNY_DEFAULTS={enabled:true,title:'অর্ডার দিচ্ছি, কথা দিচ্ছি! 😎',body:'আমি অর্ডারটি নিতে চাই। আমার ঠিকানা ও ফোন নম্বর সঠিক। COD হলে পণ্য হাতে পেয়ে টাকা পরিশোধ করব। ভুল অর্ডার দিয়ে ডেলিভারি ভাইকে ঘোরাব না! 😄',helper:'Order দেওয়ার আগে ঠিকানা ও ফোন নম্বর আরেকবার মিলিয়ে নিন—ভুল হলে parcel-ও confused হয়ে যায়! 😅',paymentLine:'পণ্য নেব, টাকা দেব—ডেলিভারি ভাইকে হাসিমুখে বিদায় দেব! 💸',success:'অর্ডার কনফার্ম! 🎉 এবার ফোনটা কাছে রাখুন—আপনার parcel আসছে! 📦'};
 let gzFunnyConfig={...GZ_FUNNY_DEFAULTS};
 let checkoutItems=[],site={},locationTree=[],vendorCouponState={code:'',vendor_id:'',discount:0,label:'',vendor_name:''},rewardsVoucherState={code:'',discount:0,value:0,expires_at:'',points_redeemed:0},grabPointsState={balance:0,use:0,discount:0},mysteryState={token:'',discount:0},grabPointsEnabled=true,grabPointsEarnRate=10,grabPointsValue=0.1;
 const $=id=>document.getElementById(id);
