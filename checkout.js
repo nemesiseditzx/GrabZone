@@ -44,6 +44,10 @@ let gzFunnyConfig={...GZ_FUNNY_DEFAULTS};
 let checkoutItems=[],site={},locationTree=[],vendorCouponState={code:'',vendor_id:'',discount:0,label:'',vendor_name:''},rewardsVoucherState={code:'',discount:0,value:0,expires_at:'',points_redeemed:0},grabPointsState={balance:0,use:0,discount:0},mysteryState={token:'',discount:0},grabPointsEnabled=true,grabPointsEarnRate=10,grabPointsValue=0.1;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+/* Admin uploads made from a preview Worker are stored with an absolute
+   *.workers.dev host that 404s on the live domain. Rewrite GrabZone hosts to
+   relative paths so the checkout and invoice logo always resolve. */
+const gzLocalAssetUrl=v=>{const raw=String(v??'').trim();if(!raw)return'';const m=raw.match(/^https?:\/\/[^/]+(\/.+)$/i);if(!m)return raw;try{const h=new URL(raw).hostname.toLowerCase();if(h.endsWith('.workers.dev')||h==='grabzone.tech'||h==='www.grabzone.tech')return m[1]}catch(e){}return raw};
 const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch{return fallback}};
 const money=n=>currency+Number(n||0).toLocaleString('en-BD');
 async function loadFunnyCheckoutConfig(){
@@ -365,7 +369,7 @@ async function loadSite(){
   if(!d1)return;
   const{data}=await d1.from('site_settings').select('store_name,logo_url').eq('id',1).maybeSingle();
   site=data||{};document.title='Checkout — '+(site.store_name||'GRABZONE');
-  if(site.logo_url&&$('checkoutLogo'))$('checkoutLogo').src=site.logo_url;
+  if(site.logo_url&&$('checkoutLogo'))$('checkoutLogo').src=gzLocalAssetUrl(site.logo_url);
 }
 async function hydrate(){
   const raw=getSource();
@@ -561,7 +565,7 @@ vendor_coupon_code:vendorCouponState.code||null,vendor_coupon_vendor_id:vendorCo
       const invoiceTotal=Math.max(0,invoiceSubtotal+shipping-invoiceDiscount);
       const invoiceDate=new Date().toLocaleString('en-BD',{year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dhaka'});
       const invoiceItems=checkoutItems.map((item,index)=>'<tr><td class="success-invoice-product"><span class="success-invoice-index">'+(index+1)+'</span>'+(item.image_url?'<img src="'+esc(item.image_url)+'" alt="">':'')+'<div><strong>'+esc(item.name)+'</strong><small>🏬 Store: '+esc(item.vendor_name||item.brand_name||'GrabZone')+'</small><small>SKU: '+esc(item.variation_sku||item.sku||'—')+(item.variation_options&&typeof item.variation_options==='object'?' · '+Object.entries(item.variation_options).map(([k,v])=>esc(k)+': '+esc(v)).join(' · '):'')+'</small></div></td><td>'+money(item.price)+'</td><td>'+Number(item.quantity||1)+'</td><td><b>'+money(Number(item.price||0)*Number(item.quantity||1))+'</b></td></tr>').join('');
-      invoiceBox.innerHTML='<div class="success-invoice-head"><div class="success-invoice-brand"><img src="'+esc(site.logo_url||'favicon.png')+'" alt="GrabZone"><span>Grab<strong>Zone</strong><small>GADGETS • FASHION • MORE FOR YOU</small></span></div><div class="success-invoice-title"><span>ORDER INVOICE</span><small>Thank you for shopping with GrabZone!</small><time>'+esc(invoiceDate)+'</time></div></div>'+
+      invoiceBox.innerHTML='<div class="success-invoice-head"><div class="success-invoice-brand"><img src="'+esc(gzLocalAssetUrl(site.logo_url)||'favicon.png')+'" alt="GrabZone"><span>Grab<strong>Zone</strong><small>GADGETS • FASHION • MORE FOR YOU</small></span></div><div class="success-invoice-title"><span>ORDER INVOICE</span><small>Thank you for shopping with GrabZone!</small><time>'+esc(invoiceDate)+'</time></div></div>'+
         '<div class="success-invoice-meta"><div><span>Order Number</span><b>'+esc(order.order_number)+'</b><span>Tracking ID</span><b>'+esc(privateTrackingId)+'</b></div><div><span>Payment Method</span><b>Cash on Delivery</b><span>Order Status</span><b class="success-invoice-status">● Processing</b></div></div>'+
         '<div class="success-invoice-customer"><div><h3>👤 Customer Information</h3><b>'+esc(d.customer_name)+'</b><p>☎ '+esc(d.phone)+'<br>✉ '+esc(d.email)+'</p></div><div><h3>📍 Shipping Address</h3><p>'+esc([d.address,d.upazila,d.district,d.division].filter(Boolean).join(', '))+'</p></div></div>'+
         '<div class="success-invoice-table-wrap"><table class="success-invoice-table"><thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead><tbody>'+invoiceItems+'</tbody></table></div>'+

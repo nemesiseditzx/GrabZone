@@ -102,6 +102,31 @@ function escAttr(x) {
   return esc(x).replace(/`/g, "&#96;");
 }
 
+/*
+  Admin uploads made from a preview Worker are stored as
+  https://<worker>.nemesiseditzx984.workers.dev/api/r2/...
+  That host 404s on the live domain, which left the header and footer
+  logo broken sitewide. Rewrite any GrabZone host back to a relative path
+  so a stored absolute URL can never break the storefront again.
+*/
+function localAssetUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  const pathMatch = raw.match(/^https?:\/\/[^/]+(\/.+)$/i);
+  if (!pathMatch) return raw;
+  try {
+    const host = new URL(raw).hostname.toLowerCase();
+    if (
+      host.endsWith(".workers.dev") ||
+      host === "grabzone.tech" ||
+      host === "www.grabzone.tech"
+    ) {
+      return pathMatch[1];
+    }
+  } catch (e) {}
+  return raw;
+}
+
 function dmLink(text) {
   const base = SITE.whatsapp || C?.whatsapp || "";
 
@@ -745,7 +770,7 @@ function applySiteSettings() {
     Website Design -> Logo in the Admin Panel is the storefront logo source.
     Fall back to the bundled GrabZone header mark only when no admin logo exists.
   */
-  const brandLogo = String(SITE.logo_url || "").trim() ||
+  const brandLogo = localAssetUrl(SITE.logo_url) ||
     "/grabzone-header.svg?v=20261001-logo-final";
 
   ["brandMark", "footerMark"].forEach(id => {
