@@ -107,6 +107,13 @@ body.gzm-on .hero h1 .gz-text-word:last-child {
   -webkit-text-fill-color: transparent;
 }
 
+/* --------------------------------------------- brand grid: fill the row */
+/* The brands grid is hard-coded to four tracks, so with two stores half the
+   row sat empty. auto-fit collapses the unused tracks and the cards grow. */
+body.gzm-on .gz-home-brand-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)) !important;
+}
+
 /* --------------------------------------------------------- product cards */
 body.gzm-on .product-card {
   transition: transform 0.45s var(--gzm-ease), box-shadow 0.45s var(--gzm-ease),
