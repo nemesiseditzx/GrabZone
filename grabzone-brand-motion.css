@@ -1,0 +1,290 @@
+/*!
+ * GrabZone — brand motion layer (additive, removable)
+ * Loaded last. Everything is scoped behind `body.gzm-on`, so deleting the
+ * <link>/<script> tags from the page removes the layer completely.
+ * Motion is transform/opacity only and fully disabled for
+ * prefers-reduced-motion and for `?motion=off`.
+ */
+
+/* ---------------------------------------------------------------- tokens */
+body.gzm-on {
+  --gzm-accent: #ff6b00;
+  --gzm-accent-soft: #ffa14a;
+  --gzm-ink: #111418;
+  --gzm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gzm-hair: color-mix(in srgb, #111418 10%, transparent);
+}
+
+/* ------------------------------------------------------- scroll progress */
+#gzmProgress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--gzm-accent), var(--gzm-accent-soft));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--gzm-accent) 55%, transparent);
+}
+
+/* --------------------------------------------------- header: glass + lift */
+body.gzm-on .header {
+  transition: background-color 0.35s var(--gzm-ease),
+    box-shadow 0.35s var(--gzm-ease), backdrop-filter 0.35s var(--gzm-ease),
+    padding 0.35s var(--gzm-ease);
+}
+
+body.gzm-on.gzm-scrolled .header {
+  background: color-mix(in srgb, #ffffff 78%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 1px 0 rgba(17, 20, 24, 0.06), 0 12px 34px -22px rgba(17, 20, 24, 0.5);
+}
+
+/* ------------------------------------------------------ reveal on scroll */
+body.gzm-on [data-gzm-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.72s var(--gzm-ease), transform 0.72s var(--gzm-ease);
+  transition-delay: var(--gzm-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+body.gzm-on [data-gzm-reveal].gzm-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+body.gzm-on [data-gzm-reveal].gzm-in {
+  will-change: auto;
+}
+
+/* stagger children of a revealed group without touching markup */
+body.gzm-on [data-gzm-group] > * {
+  transition-delay: calc(var(--gzm-index, 0) * 70ms);
+}
+
+/* --------------------------------------------------------------- hero glow */
+body.gzm-on .hero {
+  position: relative;
+}
+
+body.gzm-on .hero::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10% auto auto;
+  width: min(720px, 68vw);
+  height: min(720px, 68vw);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--gzm-accent) 16%, transparent),
+    transparent 62%
+  );
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.gzm-on .hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+/* the live headline is split into word spans by the site's own text animator,
+   so the accent lands on the final word */
+body.gzm-on .hero h1 em,
+body.gzm-on .hero h1 .gz-text-word:last-child {
+  background: linear-gradient(
+    96deg,
+    var(--gzm-accent) 0%,
+    var(--gzm-accent-soft) 55%,
+    var(--gzm-accent) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* --------------------------------------------------------- product cards */
+body.gzm-on .product-card {
+  transition: transform 0.45s var(--gzm-ease), box-shadow 0.45s var(--gzm-ease),
+    border-color 0.45s var(--gzm-ease);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.gzm-on .product-card:hover {
+    box-shadow: 0 26px 60px -28px rgba(17, 20, 24, 0.45),
+      0 2px 0 0 var(--gzm-hair);
+  }
+
+  body.gzm-on .product-card:hover img {
+    transform: scale(1.055);
+  }
+
+  body.gzm-on .product-card img {
+    transition: transform 0.7s var(--gzm-ease);
+  }
+}
+
+/* --------------------------------------------------------------- buttons */
+body.gzm-on .btn,
+body.gzm-on .hero-buttons a {
+  transition: transform 0.3s var(--gzm-ease), box-shadow 0.3s var(--gzm-ease),
+    background-color 0.3s var(--gzm-ease);
+  will-change: transform;
+}
+
+body.gzm-on .btn:focus-visible,
+body.gzm-on .hero-buttons a:focus-visible,
+body.gzm-on .product-card:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--gzm-accent) 60%, transparent);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------- brand ticker */
+#gzmTicker {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background: var(--gzm-ink);
+  color: #fff;
+  isolation: isolate;
+}
+
+#gzmTicker .gzm-ticker-track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  width: max-content;
+  padding: 13px 0;
+  animation: gzm-marquee 34s linear infinite;
+}
+
+#gzmTicker:hover .gzm-ticker-track,
+body.gzm-on.gzm-motion-off #gzmTicker .gzm-ticker-track {
+  animation-play-state: paused;
+}
+
+#gzmTicker .gzm-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 22px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+}
+
+#gzmTicker .gzm-ticker-item b {
+  color: var(--gzm-accent-soft);
+  font-size: 13px;
+}
+
+@keyframes gzm-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* ------------------------------------------------------- mobile sticky CTA */
+#gzmStickyCta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px max(12px, env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-right));
+  background: color-mix(in srgb, #ffffff 84%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  border-top: 1px solid var(--gzm-hair);
+  transform: translate3d(0, 120%, 0);
+  transition: transform 0.45s var(--gzm-ease);
+}
+
+#gzmStickyCta.gzm-show {
+  transform: translate3d(0, 0, 0);
+}
+
+#gzmStickyCta .gzm-cta-primary,
+#gzmStickyCta .gzm-cta-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
+  font-weight: 900;
+  font-size: 13px;
+  text-decoration: none;
+  min-height: 46px;
+  padding: 0 16px;
+}
+
+#gzmStickyCta .gzm-cta-primary {
+  flex: 1;
+  background: var(--gzm-ink);
+  color: #fff;
+}
+
+#gzmStickyCta .gzm-cta-ghost {
+  background: color-mix(in srgb, var(--gzm-accent) 14%, #fff);
+  color: var(--gzm-ink);
+  border: 1px solid color-mix(in srgb, var(--gzm-accent) 34%, transparent);
+}
+
+@media (min-width: 861px) {
+  #gzmStickyCta {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------- a11y off */
+@media (prefers-reduced-motion: reduce) {
+  body.gzm-on [data-gzm-reveal],
+  body.gzm-on [data-gzm-reveal].gzm-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  body.gzm-on .product-card,
+  body.gzm-on .product-card img,
+  body.gzm-on .btn,
+  body.gzm-on .hero-buttons a {
+    transform: none !important;
+    transition: box-shadow 0.2s linear !important;
+  }
+
+  #gzmTicker .gzm-ticker-track {
+    animation: none !important;
+  }
+
+  #gzmProgress {
+    display: none;
+  }
+}
+
+body.gzm-on.gzm-reduced [data-gzm-reveal],
+body.gzm-on.gzm-reduced [data-gzm-reveal].gzm-in {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+body.gzm-on.gzm-reduced #gzmTicker .gzm-ticker-track {
+  animation: none !important;
+}
