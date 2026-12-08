@@ -216,8 +216,19 @@ export default{
    const diagnostics={publishableKeyType,secretKeyType,issuerConfigured:!!issuer,productionHost};
    if(!key||!secret||!issuer)return json({configured:false,publishableKey:null,reason:'missing_worker_configuration',diagnostics},200);
    if(productionHost&&(publishableKeyType!=='live'||secretKeyType!=='live')){
-    const reason=publishableKeyType==='test'||secretKeyType==='test'?'production_development_key':'production_key_format_unrecognized';
-    return json({configured:false,publishableKey:null,reason,diagnostics},200);
+    /*
+      Production normally refuses development (pk_test_/sk_test_) keys so a
+      preview key can never be served to real customers by accident.
+      Set the Worker variable CLERK_ALLOW_DEVELOPMENT_KEYS=1 to opt out: the
+      account then runs on the Clerk development instance until production
+      keys are installed. Remove the variable once real keys exist.
+    */
+    const allowDevelopmentKeys=String(env.CLERK_ALLOW_DEVELOPMENT_KEYS||'').trim()==='1';
+    if(!allowDevelopmentKeys){
+     const reason=publishableKeyType==='test'||secretKeyType==='test'?'production_development_key':'production_key_format_unrecognized';
+     return json({configured:false,publishableKey:null,reason,diagnostics},200);
+    }
+    diagnostics.developmentKeysAllowed=true;
    }
    return json({configured:true,publishableKey:key,diagnostics});
   }
