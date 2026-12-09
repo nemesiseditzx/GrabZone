@@ -201,10 +201,7 @@
       function onKey(e) {
         if (!active) { document.removeEventListener('keydown', onKey, true); return; }
         if (e.key === 'Escape') { e.preventDefault(); close(false); return; }
-        if (e.key === 'Enter') {
-          if (opts.kind === 'prompt' || document.activeElement !== ui.cancel) { e.preventDefault(); submit(); }
-          return;
-        }
+        if (e.key === 'Enter') { e.preventDefault(); submit(); return; }
         if (e.key === 'Tab') {
           var f = focusables(ui.card);
           if (!f.length) return;
@@ -218,7 +215,7 @@
 
       setTimeout(function () {
         if (ui.field) { ui.field.focus(); if (opts.selectText !== false) ui.field.select?.(); }
-        else (ui.cancel || ui.ok).focus();
+        else ui.ok.focus();
       }, 30);
     });
   }
