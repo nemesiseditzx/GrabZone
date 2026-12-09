@@ -1,0 +1,238 @@
+/*!
+ * GrabZone — PDP patterns (Amazon / Walmart / Home Depot derived)
+ * Additive layer for product.html. Nothing here rewrites existing markup:
+ * the breadcrumb, savings badge, trust row and sticky bar are built at runtime.
+ */
+
+body.gz-pdp {
+  --pdp-ink: #14110e;
+  --pdp-soft: #55504a;
+  --pdp-orange: #ff6b00;
+  --pdp-green: #16794a;
+  --pdp-line: rgba(20, 17, 14, 0.1);
+  --pdp-glass: rgba(255, 255, 255, 0.72);
+}
+
+/* ------------------------------------------------------------- breadcrumb */
+.gzp-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pdp-soft);
+}
+
+.gzp-breadcrumb a {
+  color: var(--pdp-soft);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.gzp-breadcrumb a:hover {
+  color: var(--pdp-ink);
+  border-bottom-color: currentColor;
+}
+
+.gzp-breadcrumb .sep {
+  opacity: 0.45;
+}
+
+.gzp-breadcrumb .here {
+  color: var(--pdp-ink);
+  font-weight: 800;
+  max-width: 46ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------- price + savings */
+.gzp-price-head {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gzp-savings {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(180, 35, 24, 0.08);
+  color: #b42318;
+  border: 1px solid rgba(180, 35, 24, 0.22);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+/* ---------------------------------------------------------- trust + delivery */
+.gzp-trust {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--pdp-line);
+  border-bottom: 1px solid var(--pdp-line);
+}
+
+.gzp-trust-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--pdp-ink);
+}
+
+.gzp-trust-item span:first-child {
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+.gzp-trust-item small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--pdp-soft);
+  margin-top: 2px;
+}
+
+/* -------------------------------------------------- "about this item" list */
+.gzp-about h2,
+.gzp-about h3 {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 900;
+  margin: 18px 0 10px;
+  color: var(--pdp-ink);
+}
+
+.gzp-about ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+
+.gzp-about li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--pdp-soft);
+}
+
+.gzp-about li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pdp-orange);
+  opacity: 0.85;
+}
+
+/* ------------------------------------------------------------- buy box card */
+@media (min-width: 861px) {
+  body.gz-pdp .dm-box {
+    background: var(--pdp-glass) !important;
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    border-radius: 18px !important;
+    padding: 16px 18px !important;
+    box-shadow: 0 22px 55px -40px rgba(20, 17, 14, 0.5);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+}
+
+/* ---------------------------------------------------- sticky mobile buy bar */
+#gzpBuyBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9500;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.9);
+  border-top: 1px solid rgba(20, 17, 14, 0.12);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  transform: translate3d(0, 120%, 0);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#gzpBuyBar.show {
+  transform: translate3d(0, 0, 0);
+}
+
+#gzpBuyBar .gzp-bar-price {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+#gzpBuyBar .gzp-bar-price b {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+#gzpBuyBar .gzp-bar-price s {
+  font-size: 11px;
+  color: var(--pdp-soft);
+  white-space: nowrap;
+}
+
+#gzpBuyBar button {
+  flex: 1;
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--pdp-ink);
+  color: #fff;
+  font-weight: 900;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  #gzpBuyBar {
+    display: flex;
+  }
+
+  body.gz-pdp {
+    padding-bottom: 68px;
+  }
+
+  .gzp-trust {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  .gz-pdp .gz-test-none {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gzpBuyBar {
+    transition: none;
+  }
+}
