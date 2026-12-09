@@ -201,7 +201,7 @@ function renderVariationRows(){
    }finally{btn.disabled=false}
  });
  body.querySelectorAll('.vp-save-variation').forEach(btn=>btn.onclick=saveVariation);
- body.querySelectorAll('.vp-disable-variation').forEach(btn=>btn.onclick=async()=>{const row=btn.closest('tr'),id=row?.dataset.variationId;if(!id||!confirm('Remove this variation from sale? Existing order history will be preserved.'))return;btn.disabled=true;try{await api('/api/vendor/variations/'+encodeURIComponent(id)+'?product_id='+encodeURIComponent($('#vpId').value),{method:'DELETE',body:JSON.stringify({product_id:$('#vpId').value})});const v=state.variations.find(x=>String(x.id)===String(id));if(v)v.status='Disabled';await loadVariations($('#vpId').value)}catch(err){notify(err.message)}finally{btn.disabled=false}});
+ body.querySelectorAll('.vp-disable-variation').forEach(btn=>btn.onclick=async()=>{const row=btn.closest('tr'),id=row?.dataset.variationId;if(!id||!await GZDialogs.confirm('Remove this variation from sale? Existing order history will be preserved.',{title:'Remove variation?',danger:true,confirmText:'Remove variation'}))return;btn.disabled=true;try{await api('/api/vendor/variations/'+encodeURIComponent(id)+'?product_id='+encodeURIComponent($('#vpId').value),{method:'DELETE',body:JSON.stringify({product_id:$('#vpId').value})});const v=state.variations.find(x=>String(x.id)===String(id));if(v)v.status='Disabled';await loadVariations($('#vpId').value)}catch(err){notify(err.message)}finally{btn.disabled=false}});
 }
 async function saveVariation(e){
  const row=e.currentTarget.closest('tr'),id=row?.dataset.variationId;if(!id)return;

@@ -1,0 +1,257 @@
+/* GrabZone dialogs — modal + toast surfaces (replaces native browser dialogs) */
+
+html.gzd-locked { overflow: hidden; }
+
+.gzd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 4vw, 32px);
+  background: rgba(18, 16, 14, 0.46);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: gzd-fade 0.18s ease both;
+}
+
+.gzd-overlay.gzd-out { animation: gzd-fade-out 0.2s ease both; }
+
+.gzd-card {
+  width: min(460px, 100%);
+  max-height: min(86vh, 720px);
+  overflow: auto;
+  background: #fffdfa;
+  color: #14110e;
+  border: 1px solid rgba(20, 17, 14, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 40px 90px -40px rgba(20, 17, 14, 0.7);
+  padding: 22px 22px 18px;
+  font: 500 14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  transform: translateY(10px) scale(0.985);
+  opacity: 0;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s ease;
+}
+
+.gzd-card.gzd-in { transform: none; opacity: 1; }
+
+.gzd-head { margin-bottom: 10px; }
+
+.gzd-title {
+  margin: 0;
+  font-size: clamp(17px, 2vw, 19px);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: #14110e;
+}
+
+.gzd-sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.gzd-body { margin-bottom: 4px; }
+
+.gzd-message {
+  margin: 0 0 14px;
+  color: #55504a;
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.gzd-field { margin: 4px 0 16px; }
+
+.gzd-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a7268;
+  margin-bottom: 6px;
+}
+
+.gzd-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  font: inherit;
+  color: #14110e;
+  background: #fff;
+  border: 1px solid rgba(20, 17, 14, 0.16);
+  border-radius: 11px;
+  outline: 0;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gzd-input:focus {
+  border-color: #f47721;
+  box-shadow: 0 0 0 4px rgba(244, 119, 33, 0.16);
+}
+
+.gzd-input.gzd-invalid {
+  border-color: #d92d20;
+  box-shadow: 0 0 0 4px rgba(217, 45, 32, 0.12);
+}
+
+.gzd-error {
+  min-height: 0;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b42318;
+}
+
+.gzd-error:empty { display: none; }
+
+.gzd-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.gzd-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 19px;
+  font: 800 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+.gzd-btn:focus-visible {
+  outline: 2px solid #f47721;
+  outline-offset: 2px;
+}
+
+.gzd-btn-ghost {
+  background: #f2ece3;
+  color: #3c352d;
+}
+
+.gzd-btn-ghost:hover { background: #e9e1d5; }
+
+.gzd-btn-primary {
+  background: linear-gradient(135deg, #f47721, #ff9a4d);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(244, 119, 33, 0.8);
+}
+
+.gzd-btn-primary:hover { transform: translateY(-1px); }
+
+.gzd-btn-danger {
+  background: linear-gradient(135deg, #d92d20, #f04438);
+  box-shadow: 0 10px 24px -12px rgba(217, 45, 32, 0.8);
+}
+
+.gzd-btn[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* ------------------------------------------------------------------ toasts */
+.gzd-stack {
+  position: fixed;
+  z-index: 2147483100;
+  right: clamp(10px, 2vw, 22px);
+  bottom: clamp(10px, 2vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-width: min(380px, calc(100vw - 20px));
+  pointer-events: none;
+}
+
+.gzd-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: #fffdfa;
+  border: 1px solid rgba(20, 17, 14, 0.1);
+  box-shadow: 0 24px 50px -30px rgba(20, 17, 14, 0.7);
+  font: 700 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #14110e;
+  animation: gzd-toast-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.gzd-toast.gzd-out { animation: gzd-toast-out 0.2s ease both; }
+
+.gzd-toast-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff;
+  background: #7a7268;
+  margin-top: 1px;
+}
+
+.gzd-toast-success .gzd-toast-icon { background: #16a34a; }
+.gzd-toast-error .gzd-toast-icon { background: #d92d20; }
+.gzd-toast-success { border-color: rgba(22, 163, 74, 0.28); }
+.gzd-toast-error { border-color: rgba(217, 45, 32, 0.3); }
+
+.gzd-toast-text { flex: 1 1 auto; overflow-wrap: anywhere; }
+
+.gzd-toast-close {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #8a8175;
+  font-size: 17px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.gzd-toast-close:hover { color: #14110e; }
+
+/* busy state for buttons that stay on the page */
+.gzd-busy {
+  position: relative;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.gzd-busy::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  animation: gzd-spin 0.7s linear infinite;
+}
+
+@keyframes gzd-spin { to { transform: rotate(360deg); } }
+@keyframes gzd-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gzd-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes gzd-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes gzd-toast-out { to { opacity: 0; transform: translateY(6px); } }
+
+@media (max-width: 520px) {
+  .gzd-card { border-radius: 16px; padding: 18px 16px 14px; }
+  .gzd-actions { flex-direction: column-reverse; }
+  .gzd-actions .gzd-btn { width: 100%; }
+  .gzd-stack { left: 10px; right: 10px; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gzd-overlay, .gzd-card, .gzd-toast, .gzd-busy::after { animation: none !important; transition: none !important; }
+}

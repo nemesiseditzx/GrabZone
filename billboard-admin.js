@@ -148,14 +148,14 @@ async function gzSaveBillboard(){
 
 async function gzToggleBillboard(id,active){
   const {error}=await sb.from("billboards").update({active:!active,updated_at:new Date().toISOString()}).eq("id",id);
-  if(error) alert(error.message);
+  if(error) GZDialogs.notify(error.message, 'error');
   await gzLoadBillboardsAdmin();
 }
 
 async function gzDeleteBillboard(id){
-  if(!confirm("Delete this billboard?")) return;
+  if(!await GZDialogs.confirm('Delete this billboard? It will disappear from the storefront.',{title:'Delete billboard?',danger:true,confirmText:'Delete billboard'})) return;
   const {error}=await sb.from("billboards").delete().eq("id",id);
-  if(error) return alert(error.message);
+  if(error) return GZDialogs.notify(error.message, 'error');
   await gzLoadBillboardsAdmin();
 }
 
