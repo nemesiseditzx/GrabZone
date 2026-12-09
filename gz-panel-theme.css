@@ -1,0 +1,314 @@
+/*!
+ * GrabZone — panel theme (admin + vendor)
+ * Loaded LAST on admin.html, vendor-dashboard.html, vendor-login.html.
+ * Additive: it only restyles surfaces, type and controls. Layout grids and all
+ * JavaScript hooks stay untouched, so every existing feature keeps working.
+ */
+
+:root {
+  --gzt-ink: #14110e;
+  --gzt-ink-soft: #55504a;
+  --gzt-cream: #f6f1e9;
+  --gzt-orange: #ff6b00;
+  --gzt-orange-soft: #ffa14a;
+  --gzt-line: rgba(20, 17, 14, 0.1);
+  --gzt-glass: rgba(255, 255, 255, 0.62);
+  --gzt-glass-strong: rgba(255, 255, 255, 0.82);
+  --gzt-glass-line: rgba(255, 255, 255, 0.72);
+  --gzt-shadow: 0 22px 55px -34px rgba(20, 17, 14, 0.45);
+  --gzt-shadow-soft: 0 8px 22px -18px rgba(20, 17, 14, 0.4);
+  --gzt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------------------------------------------------------------- canvas */
+body.gz-theme {
+  background: var(--gzt-cream) !important;
+  color: var(--gzt-ink);
+}
+
+body.gz-theme::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(44rem 30rem at 90% -8%, rgba(255, 107, 0, 0.18), transparent 62%),
+    radial-gradient(36rem 28rem at 4% 104%, rgba(255, 161, 74, 0.2), transparent 60%),
+    radial-gradient(28rem 22rem at 55% 44%, rgba(15, 123, 108, 0.08), transparent 66%),
+    linear-gradient(180deg, #f9f5ee 0%, #f2ece2 100%);
+}
+
+body.gz-theme .login-page {
+  background: transparent !important;
+}
+
+/* ---------------------------------------------------------------- topbar */
+body.gz-theme .topbar {
+  background: rgba(255, 255, 255, 0.62) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 1px 0 rgba(20, 17, 14, 0.05), 0 18px 40px -40px rgba(20, 17, 14, 0.6);
+}
+
+body.gz-theme .brand small { color: var(--gzt-ink-soft) !important; }
+
+body.gz-theme .brand-badge,
+body.gz-theme .logo-badge {
+  background: linear-gradient(145deg, #241d16, #0f0c09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 18px -12px rgba(0, 0, 0, 0.8);
+}
+
+body.gz-theme .view-store {
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  font-weight: 800 !important;
+  box-shadow: var(--gzt-shadow-soft);
+}
+
+/* --------------------------------------------------------------- sidebar */
+body.gz-theme .sidebar {
+  background: rgba(255, 255, 255, 0.5) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.7) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+body.gz-theme .side-link {
+  border-radius: 12px !important;
+  padding: 11px 12px !important;
+  font-weight: 800 !important;
+  color: var(--gzt-ink-soft) !important;
+  transition: background-color 0.18s var(--gzt-ease), color 0.18s var(--gzt-ease),
+    transform 0.18s var(--gzt-ease) !important;
+}
+
+body.gz-theme .side-link:hover {
+  background: rgba(255, 255, 255, 0.72) !important;
+  color: var(--gzt-ink) !important;
+  transform: translateX(2px);
+}
+
+body.gz-theme .side-link.active {
+  background: linear-gradient(145deg, #241d16, #100d0a) !important;
+  color: #fff !important;
+  box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.8);
+}
+
+body.gz-theme .side-help {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid var(--gzt-glass-line);
+  color: var(--gzt-ink-soft) !important;
+  border-radius: 14px !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* ----------------------------------------------------------------- cards */
+body.gz-theme .panel,
+body.gz-theme .stat,
+body.gz-theme .quick,
+body.gz-theme .item,
+body.gz-theme .notice,
+body.gz-theme .gz-kpi,
+body.gz-theme .gz-card,
+body.gz-theme .gz-stat,
+body.gz-theme .gz-setting-card,
+body.gz-theme .gz-editor-section,
+body.gz-theme .admin-gallery-item,
+body.gz-theme .login-card {
+  background: var(--gzt-glass) !important;
+  border: 1px solid var(--gzt-glass-line) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--gzt-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+}
+
+body.gz-theme .panel { padding: 20px !important; }
+
+body.gz-theme .panel h2,
+body.gz-theme .gz-panel-title h3 {
+  letter-spacing: -0.02em;
+  font-weight: 900;
+}
+
+/* lift on hover for clickable tiles */
+body.gz-theme .quick:hover,
+body.gz-theme .item:hover,
+body.gz-theme .admin-gallery-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 26px 50px -30px rgba(20, 17, 14, 0.55);
+}
+
+body.gz-theme .quick,
+body.gz-theme .item,
+body.gz-theme .admin-gallery-item {
+  transition: transform 0.24s var(--gzt-ease), box-shadow 0.24s var(--gzt-ease),
+    border-color 0.24s var(--gzt-ease);
+}
+
+/* KPI numbers */
+body.gz-theme .gz-kpi b,
+body.gz-theme .stat b {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+body.gz-theme .gz-kpi span,
+body.gz-theme .eyebrow {
+  color: var(--gzt-orange) !important;
+}
+
+/* --------------------------------------------------------------- controls */
+body.gz-theme input,
+body.gz-theme textarea,
+body.gz-theme select {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(20, 17, 14, 0.16) !important;
+  border-radius: 12px !important;
+  transition: border-color 0.2s var(--gzt-ease), box-shadow 0.2s var(--gzt-ease);
+}
+
+body.gz-theme input:focus,
+body.gz-theme textarea:focus,
+body.gz-theme select:focus {
+  outline: none !important;
+  border-color: var(--gzt-ink) !important;
+  box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.16) !important;
+}
+
+body.gz-theme .primary,
+body.gz-theme .ghost,
+body.gz-theme .gz-btn,
+body.gz-theme .set-main-btn,
+body.gz-theme .make-main,
+body.gz-theme .file-button {
+  border-radius: 999px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.02em;
+  transition: transform 0.18s var(--gzt-ease), background-color 0.18s var(--gzt-ease),
+    color 0.18s var(--gzt-ease), box-shadow 0.18s var(--gzt-ease) !important;
+}
+
+body.gz-theme .primary,
+body.gz-theme .gz-btn.primary {
+  background: var(--gzt-ink) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 16px 30px -20px rgba(20, 17, 14, 0.9);
+}
+
+body.gz-theme .ghost,
+body.gz-theme .gz-btn.light {
+  background: rgba(255, 255, 255, 0.8) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  color: var(--gzt-ink) !important;
+  box-shadow: var(--gzt-shadow-soft);
+}
+
+body.gz-theme .primary:hover,
+body.gz-theme .ghost:hover,
+body.gz-theme .gz-btn:hover {
+  transform: translateY(-1px);
+}
+
+body.gz-theme .primary:active,
+body.gz-theme .ghost:active,
+body.gz-theme .gz-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+body.gz-theme .tab {
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+}
+
+body.gz-theme .tab.active {
+  background: var(--gzt-ink) !important;
+  color: #fff !important;
+}
+
+/* visible focus for keyboard users */
+body.gz-theme a:focus-visible,
+body.gz-theme button:focus-visible,
+body.gz-theme .side-link:focus-visible {
+  outline: 3px solid rgba(255, 107, 0, 0.55) !important;
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- login */
+body.gz-theme .login-card {
+  padding: 32px !important;
+  box-shadow: 0 44px 90px -60px rgba(20, 17, 14, 0.7), var(--gzt-shadow) !important;
+}
+
+body.gz-theme .login-card h1 { letter-spacing: -0.035em; }
+
+/* --------------------------------------------------------- vendor panel */
+body.gz-theme .gz-head {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.8) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+body.gz-theme .gz-login { background: transparent !important; }
+
+body.gz-theme .gz-login-card {
+  background: var(--gzt-glass-strong) !important;
+  border: 1px solid var(--gzt-glass-line) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 44px 90px -60px rgba(20, 17, 14, 0.7), var(--gzt-shadow) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+}
+
+body.gz-theme .gz-section {
+  scroll-margin-top: 90px;
+}
+
+/* --------------------------------------------------------------- motion */
+body.gz-theme .gzt-reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition: opacity 0.6s var(--gzt-ease), transform 0.6s var(--gzt-ease);
+  transition-delay: var(--gzt-delay, 0ms);
+}
+
+body.gz-theme .gzt-reveal.gzt-in {
+  opacity: 1;
+  transform: none;
+}
+
+body.gz-theme .tab.active {
+  animation: gzt-fade 0.4s var(--gzt-ease) both;
+}
+
+@keyframes gzt-fade {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+body.gz-theme.gz-topbar-scrolled .topbar {
+  box-shadow: 0 1px 0 rgba(20, 17, 14, 0.06), 0 24px 50px -40px rgba(20, 17, 14, 0.75) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.gz-theme .gzt-reveal,
+  body.gz-theme .gzt-reveal.gzt-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  body.gz-theme .tab.active { animation: none !important; }
+  body.gz-theme * { transition-duration: 0.01ms !important; }
+}
+
+@media (max-width: 700px) {
+  body.gz-theme .panel { padding: 14px !important; border-radius: 16px !important; }
+  body.gz-theme .sidebar { border-radius: 0 !important; }
+}
