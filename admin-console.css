@@ -55,6 +55,12 @@ a { color: inherit; }
 /* ============================== login ============================== */
 .gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 
+/* CRITICAL: .gate sets display:grid, which beats the UA [hidden] rule.
+   Without this the hidden login screen still occupied a full viewport and
+   pushed the whole console below it — the "content opens at the bottom" bug. */
+.gate[hidden],
+.app[hidden] { display: none !important; }
+
 .gate-card {
   width: min(420px, 100%);
   background: var(--glass-strong);

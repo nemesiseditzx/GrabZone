@@ -208,7 +208,11 @@ body.gzm-on .gz-billboard img {
    BRANDS — arch-fronted rail
    ====================================================================== */
 body.gzm-on .gz-home-brands-section {
-  max-width: var(--gz-max);
+  /* width: auto, not a fixed 1440px — with `margin: 0 auto` a wider-than-parent
+     box produces negative side margins and drifts the whole block off the rail
+     (it sat at 39px instead of 46px) */
+  width: 100% !important;
+  max-width: var(--gz-max) !important;
   margin: 0 auto !important;
   padding: clamp(30px, 4vw, 64px) var(--gz-pad) !important;
   background: transparent !important;
