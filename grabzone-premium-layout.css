@@ -763,3 +763,83 @@ body.gzm-on .footer-links a:hover {
     transition: none !important;
   }
 }
+
+/* ======================================================================
+   PRODUCT CARDS — price hierarchy, badges, hover
+   The card markup already carried badges, an old price and a rating row, all
+   competing for attention. This gives the price the lead and the secondary
+   data a quieter voice.
+   ====================================================================== */
+
+body.gzm-on .product-card {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+body.gzm-on .product-card:hover {
+  transform: translateY(-4px);
+  border-color: #ddd2c1 !important;
+  box-shadow: 0 26px 50px -34px rgba(23, 25, 29, .5) !important;
+}
+
+body.gzm-on .product-card .product-image {
+  overflow: hidden;
+}
+
+body.gzm-on .product-card .product-image img {
+  transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+}
+
+body.gzm-on .product-card:hover .product-image img {
+  transform: scale(1.045);
+}
+
+body.gzm-on .gz-p5-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+body.gzm-on .gz-p5-badge {
+  border-radius: 999px !important;
+  padding: 3px 8px !important;
+  font-size: 9.5px !important;
+  font-weight: 900 !important;
+  letter-spacing: .04em;
+  line-height: 1.5;
+}
+
+body.gzm-on .gz-p5-badge.discount {
+  background: #fff1e6 !important;
+  color: #c2410c !important;
+  border: 1px solid #ffd9c2 !important;
+}
+
+body.gzm-on .gz-p5-badge.stock {
+  background: #eefaf1 !important;
+  color: #15803d !important;
+  border: 1px solid #cfeddb !important;
+}
+
+body.gzm-on .product-card .price {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 17px !important;
+  font-weight: 900 !important;
+  letter-spacing: -.02em;
+  color: var(--gz-ink) !important;
+  margin-top: 2px;
+}
+
+body.gzm-on .product-card .price .old {
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  color: #9a9287 !important;
+  text-decoration: line-through;
+}
+
+body.gzm-on .product-card .gz-p5-rating {
+  font-size: 11px !important;
+  color: #8a8175 !important;
+}
