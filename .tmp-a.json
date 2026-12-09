@@ -1,0 +1,48 @@
+[
+  {
+    "results": [
+      {
+        "phone_null": 0,
+        "phone_empty": 1,
+        "phone_len": 0,
+        "rp_null": 0,
+        "rm_null": 0,
+        "has_email": 1
+      },
+      {
+        "phone_null": 1,
+        "phone_empty": null,
+        "phone_len": 0,
+        "rp_null": 0,
+        "rm_null": 0,
+        "has_email": 0
+      },
+      {
+        "phone_null": 1,
+        "phone_empty": null,
+        "phone_len": 0,
+        "rp_null": 1,
+        "rm_null": 1,
+        "has_email": 0
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "ENAM",
+      "served_by_colo": "EWR",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.2805
+      },
+      "duration": 0.2805,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 19890176,
+      "rows_read": 3,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]

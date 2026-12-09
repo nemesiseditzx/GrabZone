@@ -132,7 +132,20 @@ async function resolveAccount(req,env,payload){
  if(profile.phone_verified&&profile.phone)ownerChecks.push(await one(db,'SELECT clerk_user_id FROM customer_accounts WHERE verified_phone=? AND clerk_user_id<>? LIMIT 1',[profile.phone,payload.sub]));
  if(ownerChecks.some(Boolean))throw new CustomerError('This verified email or phone is already linked to another GrabZone customer account.',409);
  const rewardsMemberId=member?.id||current?.rewards_member_id||null;
- const rewardsPhone=legacyPhone(member?.phone||current?.rewards_phone||profile.phone||'')||null;
+ let rewardsPhone=legacyPhone(member?.phone||current?.rewards_phone||profile.phone||'')||null;
+ /* Existing GrabZone customers placed orders long before Clerk existed, so their
+    wallet is keyed by the phone they checked out with. Adopt that phone only when
+    the wallet really exists and belongs to no other account - otherwise a second
+    Clerk account could adopt a balance that is not its own. */
+ if(!rewardsPhone){
+  const ord=await one(db,"SELECT phone FROM orders WHERE clerk_user_id=? AND phone IS NOT NULL AND phone<>'' ORDER BY created_at ASC LIMIT 1",[payload.sub]);
+  const candidate=legacyPhone(ord?.phone||'')||null;
+  if(candidate){
+   const taken=await one(db,'SELECT clerk_user_id FROM customer_accounts WHERE rewards_phone=? AND clerk_user_id<>? LIMIT 1',[candidate,payload.sub]);
+   const exists=await one(db,'SELECT phone FROM customer_points WHERE phone=? LIMIT 1',[candidate]);
+   if(!taken&&exists)rewardsPhone=candidate;
+  }
+ }
  if(rewardsPhone){const owner=await one(db,'SELECT clerk_user_id FROM customer_accounts WHERE rewards_phone=? AND clerk_user_id<>? LIMIT 1',[rewardsPhone,payload.sub]);if(owner)throw new CustomerError('This GrabPoints wallet is already linked to another customer account.',409)}
  const t=now();
  await db.prepare('INSERT INTO customer_accounts(clerk_user_id,verified_email,verified_phone,rewards_member_id,rewards_phone,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(clerk_user_id) DO UPDATE SET verified_email=COALESCE(excluded.verified_email,customer_accounts.verified_email),verified_phone=COALESCE(excluded.verified_phone,customer_accounts.verified_phone),rewards_member_id=COALESCE(excluded.rewards_member_id,customer_accounts.rewards_member_id),rewards_phone=COALESCE(excluded.rewards_phone,customer_accounts.rewards_phone),updated_at=excluded.updated_at').bind(payload.sub,profile.email_verified?profile.email:null,profile.phone_verified?profile.phone:null,rewardsMemberId,rewardsPhone,t,t).run();
