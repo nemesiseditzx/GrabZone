@@ -9,6 +9,35 @@
   var AUTH = (window.grabzoneD1 && window.grabzoneD1.auth) || null;
   var DB = window.grabzoneD1 || null;
 
+  /* ?shell=1 renders the console with sample rows and NEVER calls the API.
+     It exists so the layout can be checked without an admin session; it is not
+     an auth bypass — every real request still needs the Bearer token. */
+  var SHELL = /(?:^|[?&])shell=1(?:&|$)/.test(location.search);
+
+  var SAMPLE = {
+    orders: [
+      { id: "1", order_number: "GZ-1041", customer_name: "Rakib Hasan", phone: "01711 000111", total: 1620, status: "Delivered", payment_method: "COD", created_at: "2026-12-08T10:12:00Z" },
+      { id: "2", order_number: "GZ-1042", customer_name: "Nusrat Jahan", phone: "01822 000222", total: 2750, status: "Processing", payment_method: "COD", created_at: "2026-12-08T14:40:00Z" },
+      { id: "3", order_number: "GZ-1043", id: "3", customer_name: "Sabbir Ahmed", phone: "01933 000333", total: 750, status: "Pending", payment_method: "COD", created_at: "2026-12-09T09:02:00Z" },
+      { id: "4", order_number: "GZ-1044", customer_name: "Tania Akter", phone: "01644 000444", total: 3400, status: "Delivered", payment_method: "COD", created_at: "2026-12-07T18:20:00Z" }
+    ],
+    products: [
+      { id: "p1", name: "Polo Shirt For Men", category: "Polo Shirt", price: 500, old_price: 550, stock: 12, published: 1, image_url: "", updated_at: "2026-12-01T10:00:00Z" },
+      { id: "p2", name: "Koti Style Borka (Only Borka)", category: "Borkha", price: 1050, old_price: 1100, stock: 3, published: 1, image_url: "", updated_at: "2026-12-02T10:00:00Z" },
+      { id: "p3", name: "26 Inch Self Defense Stick", category: "Tools", price: 750, old_price: 840, stock: 0, published: 1, image_url: "", updated_at: "2026-12-03T10:00:00Z" },
+      { id: "p4", name: "Ven-Dens 50000mAh Power Bank", category: "Electronics", price: 2599, old_price: 2799, stock: 7, published: 0, image_url: "", updated_at: "2026-12-04T10:00:00Z" }
+    ],
+    vendors: [
+      { id: "v1", brand_name: "GrabZone", business_name: "GrabZone", slug: "grabzone", status: "Active", shipping_fee: 120, logo_url: "" },
+      { id: "v2", brand_name: "GrabZone Fashion", business_name: "GrabZone Fashion", slug: "grabzonefashion", status: "Active", shipping_fee: 120, logo_url: "" }
+    ],
+    customers: [
+      { clerk_user_id: "u1", email: "rakib@example.com", phone: "01711000111", created_at: "2026-11-20T10:00:00Z" },
+      { clerk_user_id: "u2", email: "nusrat@example.com", phone: "01822000222", created_at: "2026-11-28T10:00:00Z" }
+    ]
+  };
+
+
   var state = {
     user: null,
     view: "dashboard",
@@ -64,6 +93,12 @@
   }
 
   async function bootAuth() {
+    if (SHELL) {
+      state.user = { email: "preview@grabzone.tech" };
+      showApp();
+      route();
+      return;
+    }
     if (!AUTH) {
       showGate("Authentication client did not load. Check config.js and d1-client.js.");
       return;
@@ -124,6 +159,12 @@
 
   async function ensure(name) {
     if (state.data[name]) return state.data[name];
+
+    if (SHELL) {
+      state.data[name] = SAMPLE[name] || [];
+      return state.data[name];
+    }
+
     if (state.loading[name]) return state.loading[name];
     var spec = {
       products: ["id,name,category,price,old_price,image_url,published,stock,updated_at", "*"],
@@ -371,6 +412,7 @@
 
   async function route() {
     if (!state.user) return;
+    window.scrollTo(0, 0);
     var hash = (location.hash || "").replace(/^#\/?/, "") || "dashboard";
     var name = VIEWS[hash] ? hash : "dashboard";
     state.view = name;
