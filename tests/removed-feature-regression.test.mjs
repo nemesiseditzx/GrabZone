@@ -49,7 +49,7 @@ test('admin customer profile is compact and fresh UI is not served from stale ca
   const worker = await read('worker.mjs');
   assert.ok(!admin.includes('Referral Codes'));
   assert.ok(!admin.includes('Referral Profit'));
-  assert.ok(admin.includes('admin.js?v=20261209-twoup1'));
+  assert.ok(admin.includes('admin.js?v=20261209-twoup2'));
   assert.ok(admin.includes('rewards-admin.js?v=20261204-profile-clean2'));
   assert.ok(!rewardsAdmin.includes('m.customerAccount.wallet_id'));
   assert.ok(!rewardsAdmin.includes('a.wallet_id||'));

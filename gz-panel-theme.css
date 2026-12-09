@@ -414,7 +414,8 @@ body.gz-theme .tab.active:has(> .panel + .panel):not(#tab-orders) {
   align-items: start;
 }
 
-body.gz-theme .tab.active:has(> .panel + .panel):not(#tab-orders) > .page-title {
+body.gz-theme .tab.active:has(> .panel + .panel):not(#tab-orders) > .page-title,
+body.gz-theme .tab.active:has(> .panel + .panel):not(#tab-orders) > .section-head {
   grid-column: 1 / -1;
   margin-bottom: 0;
 }
