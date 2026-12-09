@@ -951,7 +951,11 @@ function switchTab(tab){
    .querySelector(`.side-link[data-tab="${tab}"]`)
    ?.classList.add("active");
 
- scrollTo(0,0);
+ /* Chrome's scroll anchoring keeps the old scroll offset when the tab body is
+    swapped, so the new section appeared to open further down the page. Reset
+    every scroller, then reset again after layout and after the reveal
+    animations settle. */
+ gzResetAdminScroll();
 
  /* Every section loader is guarded: if it throws (expired session, API error,
     missing table) the panel shows the real message instead of going blank. */
@@ -966,6 +970,20 @@ function switchTab(tab){
  if(tab === "funny") gzTabRun(tab, gzLoadFunnySettings);
 
  gzTabNotBlank(tab);
+}
+
+/* hard scroll reset for tab switches (see switchTab) */
+function gzResetAdminScroll(){
+ const reset=()=>{
+   try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }catch(e){ window.scrollTo(0,0); }
+   if(document.documentElement) document.documentElement.scrollTop=0;
+   if(document.body) document.body.scrollTop=0;
+   ["content","app"].forEach(id=>{ const el=document.getElementById(id); if(el) el.scrollTop=0; });
+ };
+ reset();
+ requestAnimationFrame(reset);
+ setTimeout(reset,60);
+ setTimeout(reset,240);
 }
 
 /* run a section loader and surface any failure inside the panel */
