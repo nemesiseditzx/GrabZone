@@ -50,7 +50,7 @@ test('admin customer profile is compact and fresh UI is not served from stale ca
   assert.ok(!admin.includes('Referral Codes'));
   assert.ok(!admin.includes('Referral Profit'));
   assert.ok(admin.includes('admin.js?v=20261210-struct1'));
-  assert.ok(admin.includes('rewards-admin.js?v=20261204-profile-clean2'));
+  assert.ok(admin.includes('rewards-admin.js?v=20261210-gzd1'));
   assert.ok(!rewardsAdmin.includes('m.customerAccount.wallet_id'));
   assert.ok(!rewardsAdmin.includes('a.wallet_id||'));
   assert.ok(worker.includes('Cache-Control","no-store, no-cache, must-revalidate'));

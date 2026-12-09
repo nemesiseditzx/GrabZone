@@ -504,8 +504,9 @@ function ensureDMChooser() {
 
     if (!url) {
       GZDialogs.notify(
-        "This contact option is not available right now."
-      , 'error');
+        "This contact option is not available right now.",
+        "error"
+      );
       return;
     }
 
