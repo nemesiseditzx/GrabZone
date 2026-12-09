@@ -107,7 +107,9 @@ body.gzm-on .hero {
   margin: 0 auto;
   padding: clamp(36px, 5vw, 76px) var(--gz-pad) clamp(28px, 4vw, 56px) !important;
   display: grid !important;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+  /* the promo graphic is a wide 3:2 upload — give its column the extra width so
+     it can be tall without being cropped */
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) !important;
   gap: clamp(24px, 3.4vw, 64px) !important;
   /* stretch, not center: the promo card has to fill the same height as the
      copy column or it reads as a small thumbnail next to a tall headline */
@@ -200,27 +202,29 @@ body.gzm-on .gz-billboard {
   border: 1px solid var(--gz-line) !important;
   box-shadow: var(--gz-shadow) !important;
   background: var(--gz-paper) !important;
-  /* the banner was rendering at its natural ~450px while the copy column grew,
-     so it looked like a small thumbnail. It now fills the hero row. */
+  /* the upload is 1536x1024 (3:2). Forcing `cover` into the copy column's
+     height cropped ~32% of the width, which cut the banner's own text. The
+     card now takes the image's natural height and never crops. */
   display: flex !important;
-  align-self: stretch !important;
+  align-self: center !important;
   height: auto !important;
-  min-height: clamp(420px, 38vw, 560px);
+  min-height: 0 !important;
 }
 
 body.gzm-on .gz-billboard .gz-billboard-viewport,
 body.gzm-on .gz-billboard > * {
   flex: 1 1 auto;
   width: 100% !important;
-  height: 100% !important;
+  height: auto !important;
   min-height: 0;
 }
 
 body.gzm-on .gz-billboard img {
   border-radius: 0 !important;
   width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
+  height: auto !important;
+  max-height: clamp(320px, 40vw, 560px);
+  object-fit: contain !important;
   display: block;
 }
 
@@ -306,9 +310,14 @@ body.gzm-on .gz-home-brand-card {
 body.gzm-on .gz-home-brand-banner {
   border-radius: 999px 999px var(--gz-rad) var(--gz-rad) !important;
   border: 1px solid var(--gz-line) !important;
-  aspect-ratio: 4 / 4.4;
+  /* the vendor banner is painted through --gz-brand-banner by
+     loadBrandBanners(); a plain `background:` shorthand here wiped it out, so
+     the store card showed only its logo. Layer the image over the tint. */
+  aspect-ratio: 16 / 7;
   overflow: hidden;
-  background: var(--gz-cream-deep) !important;
+  background:
+    var(--gz-brand-banner, none) center/cover no-repeat,
+    var(--gz-cream-deep) !important;
 }
 
 body.gzm-on .gz-home-brand-banner img {
