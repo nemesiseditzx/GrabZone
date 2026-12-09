@@ -99,7 +99,7 @@ function ensureManager(){
     form.insertAdjacentElement('afterend',box);
     $('#gzAvManage').onclick=()=>{
       const id=$('#gzAvProductSelect')?.value;
-      if(!id)return alert('Select a product first.');
+      if(!id)return GZDialogs.notify('Select a product first.', 'error');
       const name=$('#gzAvProductSelect')?.selectedOptions?.[0]?.textContent||'Product';
       openVariationManager(id,name);
     };
@@ -131,22 +131,22 @@ function renderVariationEditor(pid,d,name){
   };
   $('#gzAvGenerate').onclick=async()=>{
     const options=[...document.querySelectorAll('#gzAvOpts .gz-av-opt')].map(r=>({name:r.querySelector('.gz-av-name').value,values:r.querySelector('.gz-av-values').value.split(',').map(x=>x.trim()).filter(Boolean)})).filter(x=>x.name&&x.values.length);
-    if(!options.length)return alert('Add at least one option with values.');
+    if(!options.length)return GZDialogs.notify('Add at least one option with values.', 'error');
     try{
       const r=await api('/api/marketplace/admin/variations',{method:'POST',body:JSON.stringify({product_id:pid,options})});
-      alert(`${r.count} variations generated.`);await openVariationManager(pid,name);
-    }catch(e){alert(e.message)}
+      GZDialogs.notify(`${r.count} variations generated.`, 'success');await openVariationManager(pid,name);
+    }catch(e){GZDialogs.notify(e.message, 'error')}
   };
   $('#gzAvBulk').onclick=async()=>{
     const regular=$('#gzAvPrice').value;
     const rows=[...body.querySelectorAll('.gz-av-table tbody tr[data-id]')];
-    if(!rows.length)return alert('There are no variations to update.');
-    try{for(const tr of rows){if(regular!=='')await api('/api/marketplace/admin/variations/'+encodeURIComponent(tr.dataset.id),{method:'PATCH',body:JSON.stringify({product_id:pid,regular_price:Number(regular)})});}await openVariationManager(pid,name)}catch(e){alert(e.message)}
+    if(!rows.length)return GZDialogs.notify('There are no variations to update.', 'error');
+    try{for(const tr of rows){if(regular!=='')await api('/api/marketplace/admin/variations/'+encodeURIComponent(tr.dataset.id),{method:'PATCH',body:JSON.stringify({product_id:pid,regular_price:Number(regular)})});}await openVariationManager(pid,name)}catch(e){GZDialogs.notify(e.message, 'error')}
   };
   body.querySelectorAll('.gz-av-save').forEach(button=>button.onclick=async()=>{
     const tr=button.closest('tr'),value=k=>tr.querySelector('[data-k="'+k+'"]')?.value??'';
     const payload={product_id:pid,sku:value('sku'),regular_price:Number(value('regular')||0),sale_price:value('sale')===''?null:Number(value('sale')),old_price:value('old')===''?null:Number(value('old')),stock:Number(value('stock')||0),stock_mode:value('stock_mode'),min_qty:Number(value('min_qty')||1),max_qty:value('max_qty')===''?null:Number(value('max_qty')),status:value('status'),image_url:value('image')};
-    try{await api('/api/marketplace/admin/variations/'+encodeURIComponent(tr.dataset.id),{method:'PATCH',body:JSON.stringify(payload)});button.textContent='Saved ✓';setTimeout(()=>button.textContent='Save',900)}catch(e){alert(e.message)}
+    try{await api('/api/marketplace/admin/variations/'+encodeURIComponent(tr.dataset.id),{method:'PATCH',body:JSON.stringify(payload)});button.textContent='Saved ✓';setTimeout(()=>button.textContent='Save',900)}catch(e){GZDialogs.notify(e.message, 'error')}
   });
   body.querySelectorAll('.gz-av-disable').forEach(button=>button.onclick=async()=>{const tr=button.closest('tr');if(!tr)return;try{await api('/api/marketplace/admin/variations/'+encodeURIComponent(tr.dataset.id)+'?product_id='+encodeURIComponent(pid),{method:'DELETE'});await openVariationManager(pid,name)}catch(e){$('#gzAvBody').insertAdjacentHTML('afterbegin','<div class="gz-av-error">'+esc(e.message)+'</div>')}});
 

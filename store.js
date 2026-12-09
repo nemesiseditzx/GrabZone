@@ -503,9 +503,9 @@ function ensureDMChooser() {
     const url = getSocialUrl(type);
 
     if (!url) {
-      alert(
+      GZDialogs.notify(
         "This contact option is not available right now."
-      );
+      , 'error');
       return;
     }
 
