@@ -19,6 +19,10 @@
   var queue = [];
   var active = null;
 
+  document.addEventListener('keydown', function (e) {
+    if (active && typeof active.onKey === 'function') active.onKey(e);
+  }, true);
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -144,7 +148,7 @@
       document.body.appendChild(ui.overlay);
       requestAnimationFrame(function () { ui.card.classList.add('gzd-in'); });
 
-      active = { ui: ui, resolve: resolve, opts: opts };
+      active = { ui: ui, resolve: resolve, opts: opts, onKey: null };
 
       function close(result) {
         if (!active) return;
@@ -194,7 +198,6 @@
         ui.err.textContent = '';
       });
 
-      document.addEventListener('keydown', onKey, true);
       function onKey(e) {
         if (!active) { document.removeEventListener('keydown', onKey, true); return; }
         if (e.key === 'Escape') { e.preventDefault(); close(false); return; }
@@ -210,6 +213,8 @@
           else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         }
       }
+
+      active.onKey = onKey;
 
       setTimeout(function () {
         if (ui.field) { ui.field.focus(); if (opts.selectText !== false) ui.field.select?.(); }
