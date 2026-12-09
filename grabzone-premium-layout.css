@@ -1,0 +1,716 @@
+/*!
+ * GrabZone — premium layout layer (v1)
+ * Re-composes the existing homepage without touching markup or JS hooks.
+ * Every rule is scoped behind body.gzm-on; delete the <link> to revert.
+ */
+
+body.gzm-on {
+  /* ---- design tokens ------------------------------------------------- */
+  --gz-ink: #12100e;
+  --gz-ink-soft: #4a443e;
+  --gz-cream: #f7f3ec;
+  --gz-cream-deep: #efe8dd;
+  --gz-paper: #fffdfa;
+  --gz-orange: #ff6b00;
+  --gz-orange-soft: #ffa14a;
+  --gz-line: rgba(18, 16, 14, 0.1);
+  --gz-line-strong: rgba(18, 16, 14, 0.18);
+  --gz-rad-sm: 12px;
+  --gz-rad: 18px;
+  --gz-rad-lg: 26px;
+  --gz-max: 1440px;
+  --gz-pad: clamp(18px, 3.2vw, 56px);
+  --gz-shadow: 0 30px 80px -46px rgba(18, 16, 14, 0.55);
+
+  background: var(--gz-cream) !important;
+  color: var(--gz-ink);
+}
+
+/* ---- global typography ---------------------------------------------- */
+body.gzm-on h1,
+body.gzm-on h2,
+body.gzm-on h3 {
+  letter-spacing: -0.038em !important;
+  font-weight: 900 !important;
+  color: var(--gz-ink);
+}
+
+body.gzm-on .eyebrow,
+body.gzm-on [class*="eyebrow"] {
+  font-size: 10.5px !important;
+  letter-spacing: 0.26em !important;
+  text-transform: uppercase !important;
+  font-weight: 900 !important;
+  color: var(--gz-orange) !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+body.gzm-on .eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.55;
+  display: inline-block;
+}
+
+/* ======================================================================
+   HEADER — floating glass pill
+   ====================================================================== */
+body.gzm-on .header {
+  position: sticky !important;
+  top: 0;
+  z-index: 800 !important;
+  margin: 12px auto 0;
+  max-width: var(--gz-max);
+  width: calc(100% - 2 * var(--gz-pad) * 0.6) !important;
+  padding: 10px 16px !important;
+  border: 1px solid transparent;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--gz-cream) 90%, transparent) !important;
+  transition: background-color 0.4s var(--gzm-ease), border-color 0.4s var(--gzm-ease),
+    box-shadow 0.4s var(--gzm-ease), margin 0.4s var(--gzm-ease);
+}
+
+body.gzm-on.gzm-scrolled .header {
+  margin-top: 8px;
+  background: color-mix(in srgb, #ffffff 86%, transparent) !important;
+  border-color: var(--gz-line) !important;
+  box-shadow: var(--gz-shadow) !important;
+}
+
+body.gzm-on .header nav a {
+  font-size: 12px !important;
+  letter-spacing: 0.04em;
+  font-weight: 800 !important;
+  border-radius: 999px;
+  padding: 8px 12px !important;
+  transition: background-color 0.25s var(--gzm-ease), color 0.25s var(--gzm-ease);
+}
+
+body.gzm-on .header nav a:hover {
+  background: var(--gz-cream-deep);
+}
+
+body.gzm-on .header-actions a,
+body.gzm-on .header-actions button {
+  border-radius: 999px !important;
+}
+
+/* ======================================================================
+   HERO — asymmetric editorial split
+   ====================================================================== */
+body.gzm-on .hero {
+  max-width: var(--gz-max);
+  margin: 0 auto;
+  padding: clamp(36px, 5vw, 76px) var(--gz-pad) clamp(28px, 4vw, 56px) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+  gap: clamp(24px, 3.4vw, 64px) !important;
+  align-items: center;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+body.gzm-on .hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+body.gzm-on .hero h1 {
+  font-size: clamp(40px, 6.4vw, 92px) !important;
+  line-height: 1.02 !important;
+  padding-bottom: 0.06em;
+  margin: 0 !important;
+  max-width: 13ch;
+}
+
+body.gzm-on .hero p,
+body.gzm-on #heroDescription {
+  font-size: clamp(14px, 1.15vw, 16.5px) !important;
+  line-height: 1.65 !important;
+  color: var(--gz-ink-soft) !important;
+  max-width: 46ch;
+}
+
+body.gzm-on .hero-buttons {
+  display: flex !important;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+body.gzm-on .hero-buttons .btn,
+body.gzm-on .hero-buttons a.btn {
+  border-radius: 999px !important;
+  padding: 15px 26px !important;
+  font-size: 13px !important;
+  letter-spacing: 0.02em;
+  font-weight: 900 !important;
+  background: var(--gz-ink) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 18px 40px -22px rgba(18, 16, 14, 0.8);
+}
+
+body.gzm-on .hero-buttons .text-link {
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  border-bottom: 1.5px solid var(--gz-ink) !important;
+  padding-bottom: 2px;
+  text-decoration: none !important;
+}
+
+/* trust row under the buttons */
+body.gzm-on .hero .trust,
+body.gzm-on .trust {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+body.gzm-on .trust span,
+body.gzm-on .trust li,
+body.gzm-on .trust > * {
+  font-size: 11px !important;
+  letter-spacing: 0.06em;
+  font-weight: 800 !important;
+  color: var(--gz-ink-soft) !important;
+  background: var(--gz-paper) !important;
+  border: 1px solid var(--gz-line) !important;
+  border-radius: 999px !important;
+  padding: 7px 12px !important;
+}
+
+/* the billboard / promo card */
+body.gzm-on .gz-billboard {
+  border-radius: var(--gz-rad-lg) !important;
+  overflow: hidden !important;
+  border: 1px solid var(--gz-line) !important;
+  box-shadow: var(--gz-shadow) !important;
+  background: var(--gz-paper) !important;
+  min-height: 340px;
+}
+
+body.gzm-on .gz-billboard img {
+  border-radius: 0 !important;
+}
+
+/* ======================================================================
+   BRANDS — arch-fronted rail
+   ====================================================================== */
+body.gzm-on .gz-home-brands-section {
+  max-width: var(--gz-max);
+  margin: 0 auto !important;
+  padding: clamp(30px, 4vw, 64px) var(--gz-pad) !important;
+  background: transparent !important;
+}
+
+body.gzm-on .gz-home-brands-head {
+  display: flex !important;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(20px, 2.6vw, 36px) !important;
+}
+
+body.gzm-on .gz-home-brands-head h2 {
+  font-size: clamp(28px, 3.4vw, 52px) !important;
+  line-height: 1.06 !important;
+  padding-bottom: 0.04em;
+  margin: 6px 0 0 !important;
+}
+
+body.gzm-on .gz-home-brands-head h2 em {
+  font-style: normal;
+  color: var(--gz-orange);
+}
+
+body.gzm-on .gz-home-marketplace-btn {
+  border: 1px solid var(--gz-ink) !important;
+  border-radius: 999px !important;
+  padding: 11px 18px !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 900 !important;
+  background: transparent !important;
+  color: var(--gz-ink) !important;
+  white-space: nowrap;
+}
+
+body.gzm-on .gz-home-marketplace-btn:hover {
+  background: var(--gz-ink) !important;
+  color: #fff !important;
+}
+
+body.gzm-on .gz-home-brand-grid {
+  gap: clamp(12px, 1.6vw, 22px) !important;
+}
+
+body.gzm-on .gz-home-brand-card {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+body.gzm-on .gz-home-brand-banner {
+  border-radius: 999px 999px var(--gz-rad) var(--gz-rad) !important;
+  border: 1px solid var(--gz-line) !important;
+  aspect-ratio: 4 / 4.4;
+  overflow: hidden;
+  background: var(--gz-cream-deep) !important;
+}
+
+body.gzm-on .gz-home-brand-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body.gzm-on .gz-home-brand-logo {
+  border-radius: 50% !important;
+  border: 3px solid var(--gz-paper) !important;
+  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.5) !important;
+  background: var(--gz-paper) !important;
+}
+
+body.gzm-on .gz-home-brand-body {
+  padding: 16px 4px 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+body.gzm-on .gz-home-brand-body strong {
+  font-size: 15px !important;
+  letter-spacing: -0.01em;
+  font-weight: 900 !important;
+}
+
+body.gzm-on .gz-home-brand-store {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 8px 4px 0 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gz-ink-soft) !important;
+}
+
+/* ======================================================================
+   COLLECTION — editorial grid
+   ====================================================================== */
+body.gzm-on .shop-section {
+  max-width: var(--gz-max);
+  margin: 0 auto !important;
+  padding: clamp(34px, 4.4vw, 72px) var(--gz-pad) !important;
+  background: transparent !important;
+}
+
+body.gzm-on .section-head {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 24px;
+  padding-bottom: 18px !important;
+  border-bottom: 1px solid var(--gz-line-strong) !important;
+  margin-bottom: clamp(18px, 2vw, 28px) !important;
+}
+
+body.gzm-on .section-head h2 {
+  font-size: clamp(30px, 3.6vw, 56px) !important;
+  line-height: 1.06 !important;
+  padding-bottom: 0.04em;
+  margin: 4px 0 0 !important;
+}
+
+body.gzm-on .product-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: clamp(14px, 1.8vw, 26px) clamp(12px, 1.4vw, 20px) !important;
+}
+
+body.gzm-on .product-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+body.gzm-on .product-card .product-image {
+  border-radius: var(--gz-rad) !important;
+  border: 1px solid var(--gz-line) !important;
+  background: var(--gz-paper) !important;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+body.gzm-on .product-card .product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+body.gzm-on .product-card .product-info {
+  padding: 0 2px !important;
+  background: transparent !important;
+  border: 0 !important;
+  gap: 4px;
+}
+
+body.gzm-on .product-card .product-cat {
+  font-size: 9.5px !important;
+  letter-spacing: 0.2em !important;
+  text-transform: uppercase !important;
+  color: var(--gz-ink-soft) !important;
+  font-weight: 800 !important;
+  opacity: 0.75;
+}
+
+body.gzm-on .product-card .product-name {
+  font-size: 14.5px !important;
+  line-height: 1.32 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.012em !important;
+  color: var(--gz-ink) !important;
+  min-height: 2.64em;
+}
+
+body.gzm-on .product-card .price {
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.01em;
+}
+
+body.gzm-on .product-card .price .old,
+body.gzm-on .product-card .price del,
+body.gzm-on .product-card .price span.old {
+  font-size: 12px !important;
+  color: var(--gz-ink-soft) !important;
+  opacity: 0.6;
+  font-weight: 700 !important;
+}
+
+body.gzm-on .gz-p5-badges {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+body.gzm-on .gz-p5-badge {
+  font-size: 9px !important;
+  letter-spacing: 0.12em;
+  padding: 4px 8px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--gz-line-strong) !important;
+  background: transparent !important;
+  color: var(--gz-ink) !important;
+  font-weight: 900 !important;
+}
+
+body.gzm-on .gz-p5-badge.discount {
+  background: var(--gz-orange) !important;
+  border-color: var(--gz-orange) !important;
+  color: #fff !important;
+}
+
+body.gzm-on .product-card .gz-card-actions {
+  margin-top: 2px;
+  display: flex;
+  gap: 6px;
+}
+
+body.gzm-on .product-card .gz-card-actions button {
+  flex: 1;
+  border-radius: 999px !important;
+  border: 1px solid var(--gz-line-strong) !important;
+  background: transparent !important;
+  color: var(--gz-ink) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 900 !important;
+  padding: 10px 8px !important;
+  transition: background-color 0.25s var(--gzm-ease), color 0.25s var(--gzm-ease);
+}
+
+body.gzm-on .product-card .gz-card-actions button:hover {
+  background: var(--gz-ink) !important;
+  color: #fff !important;
+}
+
+body.gzm-on .product-card .gz-card-actions button.buy {
+  background: var(--gz-ink) !important;
+  color: #fff !important;
+  border-color: var(--gz-ink) !important;
+}
+
+/* section pagination */
+body.gzm-on .shop-section nav {
+  margin-top: clamp(24px, 3vw, 44px) !important;
+}
+
+body.gzm-on .shop-section nav a,
+body.gzm-on .shop-section nav button {
+  border-radius: 999px !important;
+  border: 1px solid var(--gz-line-strong) !important;
+  font-weight: 900 !important;
+  font-size: 12px !important;
+}
+
+body.gzm-on .shop-section nav a[aria-current],
+body.gzm-on .shop-section nav .active {
+  background: var(--gz-ink) !important;
+  color: #fff !important;
+  border-color: var(--gz-ink) !important;
+}
+
+/* ======================================================================
+   HOW TO ORDER — numbered tickets
+   ====================================================================== */
+body.gzm-on .how-section {
+  max-width: var(--gz-max);
+  margin: 0 auto !important;
+  padding: clamp(34px, 4.4vw, 76px) var(--gz-pad) !important;
+  background: var(--gz-cream-deep) !important;
+  border-radius: clamp(20px, 2.4vw, 36px);
+}
+
+body.gzm-on .how-intro h2 {
+  font-size: clamp(26px, 3vw, 44px) !important;
+  line-height: 1.06 !important;
+  padding-bottom: 0.04em;
+}
+
+body.gzm-on .steps {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  margin-top: clamp(20px, 2.4vw, 34px) !important;
+}
+
+body.gzm-on .step {
+  background: var(--gz-paper) !important;
+  border: 1px solid var(--gz-line) !important;
+  border-radius: var(--gz-rad) !important;
+  padding: 18px 16px !important;
+  min-height: 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+body.gzm-on .step-number {
+  font-size: 11px !important;
+  letter-spacing: 0.2em;
+  font-weight: 900 !important;
+  color: var(--gz-orange) !important;
+}
+
+body.gzm-on .step h3,
+body.gzm-on .step strong {
+  font-size: 14.5px !important;
+  font-weight: 900 !important;
+  line-height: 1.25 !important;
+}
+
+body.gzm-on .step p {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  color: var(--gz-ink-soft) !important;
+}
+
+/* ======================================================================
+   GRABPOINTS — dark statement band
+   ====================================================================== */
+body.gzm-on .gz-points-section {
+  max-width: var(--gz-max);
+  margin: clamp(24px, 3vw, 48px) auto !important;
+  padding: clamp(34px, 4.4vw, 74px) var(--gz-pad) !important;
+  background: var(--gz-ink) !important;
+  border-radius: clamp(22px, 2.6vw, 40px);
+  color: #fff !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) !important;
+  gap: clamp(20px, 3vw, 48px) !important;
+  align-items: center;
+}
+
+body.gzm-on .gz-points-copy h2,
+body.gzm-on .gz-points-copy p {
+  color: #fff !important;
+}
+
+body.gzm-on .gz-points-copy h2 {
+  font-size: clamp(30px, 3.8vw, 58px) !important;
+  line-height: 1.04 !important;
+  padding-bottom: 0.04em;
+}
+
+body.gzm-on .gz-points-copy p {
+  color: rgba(255, 255, 255, 0.72) !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  max-width: 44ch;
+}
+
+body.gzm-on .gz-points-section .eyebrow,
+body.gzm-on .gz-points-section [class*="eyebrow"] {
+  color: var(--gz-orange-soft) !important;
+}
+
+body.gzm-on .gz-points-card {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: var(--gz-rad-lg) !important;
+  backdrop-filter: blur(6px);
+}
+
+body.gzm-on .gz-points-card a,
+body.gzm-on .gz-points-card button {
+  border-radius: 999px !important;
+  background: var(--gz-orange) !important;
+  color: #fff !important;
+  border: 0 !important;
+  font-weight: 900 !important;
+}
+
+/* ======================================================================
+   FOOTER
+   ====================================================================== */
+body.gzm-on footer {
+  max-width: var(--gz-max);
+  margin: 0 auto !important;
+  padding: clamp(32px, 4vw, 64px) var(--gz-pad) clamp(26px, 3vw, 44px) !important;
+  border-top: 1px solid var(--gz-line-strong) !important;
+  display: grid !important;
+  grid-template-columns: 1.2fr 0.8fr auto !important;
+  gap: clamp(18px, 2.4vw, 40px);
+  align-items: center;
+  color: var(--gz-ink-soft) !important;
+}
+
+body.gzm-on footer .brand {
+  gap: 12px !important;
+}
+
+body.gzm-on footer .brand .brand-mark {
+  border-radius: 50% !important;
+  border: 1px solid var(--gz-line) !important;
+  background: var(--gz-paper) !important;
+}
+
+body.gzm-on .footer-links {
+  display: flex !important;
+  gap: 18px !important;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+body.gzm-on .footer-links a {
+  font-size: 11.5px !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 900 !important;
+  color: var(--gz-ink-soft) !important;
+  text-decoration: none !important;
+}
+
+body.gzm-on .footer-links a:hover {
+  color: var(--gz-ink) !important;
+}
+
+/* ======================================================================
+   RESPONSIVE
+   ====================================================================== */
+@media (max-width: 1100px) {
+  body.gzm-on .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  body.gzm-on .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 860px) {
+  body.gzm-on .header {
+    width: calc(100% - 24px);
+    margin-top: 8px;
+    padding: 8px 12px !important;
+  }
+
+  body.gzm-on .hero {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding-top: 26px !important;
+  }
+
+  body.gzm-on .hero h1 {
+    font-size: clamp(34px, 10vw, 52px) !important;
+    max-width: none;
+  }
+
+  body.gzm-on .gz-points-section {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.gzm-on footer {
+    grid-template-columns: minmax(0, 1fr) !important;
+    text-align: left;
+  }
+
+  body.gzm-on .footer-links {
+    justify-content: flex-start;
+  }
+
+  body.gzm-on .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 620px) {
+  body.gzm-on .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px 10px !important;
+  }
+
+  body.gzm-on .product-card .product-name {
+    font-size: 13px !important;
+    min-height: 2.3em;
+  }
+
+  body.gzm-on .steps {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body.gzm-on .section-head {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+
+  body.gzm-on .how-section,
+  body.gzm-on .gz-points-section {
+    border-radius: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.gzm-on .header,
+  body.gzm-on .product-card .gz-card-actions button {
+    transition: none !important;
+  }
+}
