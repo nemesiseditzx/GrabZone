@@ -264,6 +264,18 @@ body.gz-theme .gz-section {
   scroll-margin-top: 90px;
 }
 
+/* Chrome's scroll anchoring drags the scroll position along when a tab body is
+   swapped, which made the new section look like it opened further down. */
+body.gz-theme,
+body.gz-theme .content,
+body.gz-theme .tab {
+  overflow-anchor: none;
+}
+
+body.gz-theme {
+  scroll-behavior: auto;
+}
+
 /* ------------------------------------------- sidebar stays beside content */
 /* admin.css at max-width:800px turns .sidebar into a full-width horizontal
    strip (flex-direction:row, width:100%), which pushes .content underneath it —
