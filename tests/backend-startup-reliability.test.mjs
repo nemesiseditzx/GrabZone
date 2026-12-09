@@ -2,11 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const worker = await readFile(new URL('../worker.mjs', import.meta.url), 'utf8');
-const marketplace = await readFile(new URL('../vendor-marketplace-complete.mjs', import.meta.url), 'utf8');
-const client = await readFile(new URL('../d1-client.js', import.meta.url), 'utf8');
-const store = await readFile(new URL('../store.js', import.meta.url), 'utf8');
-const index = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+/* Read as LF-normalised text: these assertions compare exact source snippets, and
+   a Windows checkout materialises the same files with CRLF. */
+const readText = async (path) =>
+  (await readFile(new URL(path, import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
+const worker = await readText('../worker.mjs');
+const marketplace = await readText('../vendor-marketplace-complete.mjs');
+const client = await readText('../d1-client.js');
+const store = await readText('../store.js');
+const index = await readText('../index.html');
 
 test('public storefront table reads bypass full schema bootstrap on cold isolates', () => {
   assert.ok(worker.includes('const publicTableRead=p.type==="table"&&String(p.action||"select")==="select"&&PUBLIC_TABLES.has'));
