@@ -202,28 +202,30 @@ body.gzm-on .gz-billboard {
   border: 1px solid var(--gz-line) !important;
   box-shadow: var(--gz-shadow) !important;
   background: var(--gz-paper) !important;
-  /* the upload is 1536x1024 (3:2). Forcing `cover` into the copy column's
-     height cropped ~32% of the width, which cut the banner's own text. The
-     card now takes the image's natural height and never crops. */
-  display: flex !important;
+  /* the upload is 1536x1024 (3:2). `height:auto` collapsed the card: the slides
+     are absolutely positioned, so nothing in the track had a height (700x2px).
+     An explicit aspect-ratio gives the card its height back, and `contain`
+     shows the whole graphic instead of cropping it. */
+  display: block !important;
+  aspect-ratio: 3 / 2;
   align-self: center !important;
   height: auto !important;
   min-height: 0 !important;
 }
 
 body.gzm-on .gz-billboard .gz-billboard-viewport,
+body.gzm-on .gz-billboard .gz-billboard-track,
+body.gzm-on .gz-billboard .gz-billboard-slide,
 body.gzm-on .gz-billboard > * {
-  flex: 1 1 auto;
   width: 100% !important;
-  height: auto !important;
+  height: 100% !important;
   min-height: 0;
 }
 
 body.gzm-on .gz-billboard img {
   border-radius: 0 !important;
   width: 100% !important;
-  height: auto !important;
-  max-height: clamp(320px, 40vw, 560px);
+  height: 100% !important;
   object-fit: contain !important;
   display: block;
 }
