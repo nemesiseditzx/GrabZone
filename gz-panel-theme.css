@@ -402,6 +402,39 @@ body.gz-theme .gz-bb-note {
   line-height: 1.5;
 }
 
+/* --------------------------------------------------- two-up section pages */
+/* Sections that are a form plus a list (notices, flash sales, drops, tracking,
+   growth, appearance, content) read better side by side than stacked. The page
+   title spans the full width; every .panel becomes one column.
+   Orders is excluded — its table needs the full width. */
+body.gz-theme .tab.active:has(> .panel + .panel):not(#tab-orders) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+body.gz-theme .tab.active:has(> .panel + .panel):not(#tab-orders) > .page-title {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+body.gz-theme .tab.active:has(> .panel + .panel):not(#tab-orders) > .panel {
+  margin-bottom: 0 !important;
+  min-width: 0;
+}
+
+/* with four panels the second pair should still sit as a pair */
+body.gz-theme .tab.active:has(> .panel + .panel + .panel + .panel) {
+  grid-auto-flow: row dense;
+}
+
+@media (max-width: 900px) {
+  body.gz-theme .tab.active:has(> .panel + .panel):not(#tab-orders) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* keep the other two-column sections side by side on smaller windows too */
 @media (min-width: 761px) {
   body.gz-theme .product-create {

@@ -186,10 +186,15 @@ async function loadDashboardAnalytics(){
 function showApp(){
  $("loginBox").classList.add("hidden");
  $("app").classList.remove("hidden");
- loadSettings();
- loadProducts();
- loadNotices();
- loadDashboardAnalytics();
+ /* one failing loader must not stop the rest: each runs on its own and reports
+    into its own panel (this is why the notice list could stay empty) */
+ [["settings",loadSettings],["products",loadProducts],["notices",loadNotices],
+  ["analytics",loadDashboardAnalytics]].forEach(([name,fn])=>{
+   try{
+     const out=fn();
+     if(out&&typeof out.then==="function") out.catch(err=>console.warn("Admin "+name+":",err));
+   }catch(err){ console.warn("Admin "+name+":",err); }
+ });
 }
 
 document.addEventListener("grabzone:orders-updated",()=>{ if(typeof loadDashboardAnalytics==="function") loadDashboardAnalytics(); });
@@ -951,6 +956,9 @@ function switchTab(tab){
  /* Every section loader is guarded: if it throws (expired session, API error,
     missing table) the panel shows the real message instead of going blank. */
  if(tab === "billboards" && typeof loadBillboardManager === "function") gzTabRun(tab, loadBillboardManager);
+ if(tab === "notices" && typeof loadNotices === "function") gzTabRun(tab, loadNotices);
+ if(tab === "products" && typeof loadProducts === "function") gzTabRun(tab, loadProducts);
+ if(tab === "orders" && typeof gzLoadOrders === "function") gzTabRun(tab, gzLoadOrders);
  if(tab === "growth") gzTabRun(tab, gzLoadGrowth);
  if(tab === "flash-sales") gzTabRun(tab, gzLoadFlashSales);
  if(tab === "drops") gzTabRun(tab, gzLoadDrops);
