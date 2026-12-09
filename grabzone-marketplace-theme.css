@@ -56,6 +56,9 @@
 /* ---------- product cards ------------------------------------------------- */
 .mp-page .mp-products {
   gap: clamp(14px, 1.6vw, 20px) !important;
+  /* every row gets the height of the tallest card, so no row can disagree */
+  grid-auto-rows: 1fr !important;
+  align-items: stretch;
 }
 
 .mp-page .mp-product {
