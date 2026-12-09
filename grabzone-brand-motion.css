@@ -295,3 +295,126 @@ body.gzm-on.gzm-reduced [data-gzm-reveal].gzm-in {
 body.gzm-on.gzm-reduced #gzmTicker .gzm-ticker-track {
   animation: none !important;
 }
+
+/* ======================================================================
+   v2 — scroll choreography (masked headings, image wipes, mega type,
+   hero parallax, scroll-velocity skew)
+   ====================================================================== */
+
+/* masked word reveal for section headings */
+body.gzm-on .gzm-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+body.gzm-on .gzm-mask > span {
+  display: inline-block;
+  transform: translate3d(0, 110%, 0);
+  transition: transform 0.95s var(--gzm-ease);
+  transition-delay: var(--gzm-word-delay, 0ms);
+  will-change: transform;
+}
+
+body.gzm-on .gzm-mask.gzm-in > span {
+  transform: translate3d(0, 0, 0);
+}
+
+/* image wipe reveal */
+body.gzm-on .product-image,
+body.gzm-on .gz-home-brand-banner {
+  overflow: hidden;
+}
+
+body.gzm-on .product-image img,
+body.gzm-on .gz-home-brand-banner img,
+body.gzm-on .gz-home-brand-banner {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.05s var(--gzm-ease);
+}
+
+body.gzm-on [data-gzm-wipe]:not(.gzm-in) img,
+body.gzm-on [data-gzm-wipe]:not(.gzm-in) {
+  clip-path: inset(0 0 100% 0);
+}
+
+/* mega scrolling type behind the collection */
+body.gzm-on .shop-section {
+  position: relative;
+  isolation: isolate;
+}
+
+#gzmMegaType {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  height: clamp(60px, 9vw, 150px);
+  opacity: 0.5;
+}
+
+#gzmMegaType .gzm-mega-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+#gzmMegaType span {
+  font-size: clamp(64px, 11vw, 168px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--gzm-ink) 16%, transparent);
+}
+
+body.gzm-on.gzm-scrolled #gzmMegaType .gzm-mega-track {
+  transform: translate3d(calc(var(--gzm-mega, 0) * 1px), 0, 0);
+}
+
+/* hero visual parallax */
+body.gzm-on [data-gzm-parallax] {
+  will-change: transform;
+}
+
+/* scroll-velocity skew, only on the big decorative type */
+body.gzm-on #gzmMegaType .gzm-mega-track {
+  transform: translate3d(calc(var(--gzm-mega, 0) * 1px), 0, 0)
+    skewY(calc(var(--gzm-vel, 0) * 0.35deg));
+}
+
+/* intensity: motion=subtle softens distance, never removes it */
+body.gzm-on.gzm-subtle [data-gzm-reveal] {
+  --gzm-travel: 10px;
+  transform: translate3d(0, 10px, 0);
+}
+
+body.gzm-on.gzm-subtle .gzm-mask > span {
+  transform: translate3d(0, 70%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.gzm-on .gzm-mask > span {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  body.gzm-on [data-gzm-wipe] img,
+  body.gzm-on [data-gzm-wipe],
+  body.gzm-on .product-image img,
+  body.gzm-on .gz-home-brand-banner {
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  #gzmMegaType {
+    display: none;
+  }
+}
