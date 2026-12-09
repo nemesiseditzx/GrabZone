@@ -207,12 +207,17 @@ body.gzm-on .gz-billboard img {
 /* ======================================================================
    BRANDS — arch-fronted rail
    ====================================================================== */
-body.gzm-on .gz-home-brands-section {
+body.gzm-on .gz-home-brands-section,
+body.gzm-on #gzHomeReferenceMarketplace {
   /* width: auto, not a fixed 1440px — with `margin: 0 auto` a wider-than-parent
      box produces negative side margins and drifts the whole block off the rail
      (it sat at 39px instead of 46px) */
   width: 100% !important;
-  max-width: var(--gz-max) !important;
+  min-width: 0 !important;
+  /* min(100%, …) clamps against the parent's content box: the element was
+     resolving to 1440px inside a 1425px parent, which turned `margin:auto` into
+     -7.5px on both sides and knocked the block off the shared rail. */
+  max-width: min(100%, var(--gz-max)) !important;
   margin: 0 auto !important;
   padding: clamp(30px, 4vw, 64px) var(--gz-pad) !important;
   background: transparent !important;
