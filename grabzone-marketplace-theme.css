@@ -104,6 +104,9 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  /* reserve the second line even when the name is short, so cards in one row
+     never disagree about height */
+  min-height: 2.7em;
 }
 
 .mp-page .mp-price-row {
