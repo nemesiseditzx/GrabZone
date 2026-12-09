@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>GrabZone Admin</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="/admin-v2.css?v=20261208-a1">
+</head>
+<body>
+
+<!-- ============================== login ============================== -->
+<div id="gate" class="gate">
+  <div class="gate-card">
+    <div class="gate-brand">
+      <span class="gate-mark">G</span>
+      <div>
+        <strong>GrabZone</strong>
+        <small>Admin Console</small>
+      </div>
+    </div>
+
+    <h1>Sign in.</h1>
+    <p class="gate-sub">Manage orders, inventory, vendors and the storefront from one place.</p>
+
+    <form id="gateForm" autocomplete="on">
+      <label>
+        <span>Email</span>
+        <input id="gateEmail" name="email" type="email" inputmode="email"
+               autocomplete="username" required placeholder="you@grabzone.tech">
+      </label>
+      <label>
+        <span>Password</span>
+        <input id="gatePassword" name="password" type="password"
+               autocomplete="current-password" required placeholder="••••••••">
+      </label>
+      <button id="gateSubmit" type="submit">Sign in</button>
+      <p id="gateMsg" class="gate-msg" role="status"></p>
+    </form>
+
+    <p class="gate-foot">Need the storefront? <a href="/">Back to grabzone.tech</a></p>
+  </div>
+</div>
+
+<!-- ============================== app ============================== -->
+<div id="app" class="app" hidden>
+
+  <aside class="side">
+    <div class="side-brand">
+      <span class="side-mark">G</span>
+      <div>
+        <strong>GrabZone</strong>
+        <small>Admin</small>
+      </div>
+    </div>
+
+    <nav class="side-nav" id="sideNav">
+      <a href="#/dashboard" data-view="dashboard"><i>▤</i><span>Dashboard</span></a>
+      <a href="#/orders" data-view="orders"><i>▦</i><span>Orders</span><b id="navOrders"></b></a>
+      <a href="#/products" data-view="products"><i>▩</i><span>Products</span><b id="navProducts"></b></a>
+      <a href="#/vendors" data-view="vendors"><i>◫</i><span>Vendors</span><b id="navVendors"></b></a>
+      <a href="#/customers" data-view="customers"><i>☺</i><span>Customers</span><b id="navCustomers"></b></a>
+      <a href="#/content" data-view="content"><i>✎</i><span>Content</span></a>
+      <a href="#/settings" data-view="settings"><i>⚙</i><span>Settings</span></a>
+    </nav>
+
+    <div class="side-foot">
+      <a href="/" target="_blank" rel="noopener">View storefront ↗</a>
+      <button id="signOut" type="button">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="sideToggle" class="icon-btn" type="button" aria-label="Toggle menu">☰</button>
+        <h1 id="viewTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="search">
+          <input id="globalSearch" type="search" placeholder="Search products, orders…" aria-label="Search">
+        </div>
+        <span id="userChip" class="user-chip">—</span>
+      </div>
+    </header>
+
+    <section id="view" class="view" aria-live="polite"></section>
+  </main>
+
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="/config.js"></script>
+<script src="/d1-client.js?v=20261204rewardadmin-tokenfix1"></script>
+<script src="/admin-v2.js?v=20261208-a1"></script>
+</body>
+</html>
