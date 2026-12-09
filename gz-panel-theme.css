@@ -271,6 +271,7 @@ body.gz-theme .gz-section {
    vertical and beside the content at every width; below 560px it collapses to
    icons only instead of stacking. */
 body.gz-theme .layout {
+  display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: flex-start !important;
