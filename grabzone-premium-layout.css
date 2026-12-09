@@ -214,6 +214,16 @@ body.gzm-on .gz-home-brands-section {
   background: transparent !important;
 }
 
+/* The legacy inner wrapper carried its own max-width and padding, which put the
+   whole brand block 33px right of every other section. Kill the extra inset so
+   all sections share one left rail. */
+body.gzm-on .gz-home-brands-inner {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
 body.gzm-on .gz-home-brands-head {
   display: flex !important;
   align-items: flex-end;
@@ -483,11 +493,21 @@ body.gzm-on .shop-section nav .active {
    HOW TO ORDER — numbered tickets
    ====================================================================== */
 body.gzm-on .how-section {
-  max-width: var(--gz-max);
-  margin: 0 auto !important;
-  padding: clamp(34px, 4.4vw, 76px) var(--gz-pad) !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: clamp(34px, 4.4vw, 76px) 0 !important;
   background: var(--gz-cream-deep) !important;
-  border-radius: clamp(20px, 2.4vw, 36px);
+  border-radius: 0;
+}
+
+/* content inside the band keeps the shared left rail */
+body.gzm-on .how-intro,
+body.gzm-on .how-section .steps,
+body.gzm-on .how-order-note {
+  max-width: var(--gz-max);
+  margin-inline: auto !important;
+  padding-inline: var(--gz-pad) !important;
+  width: 100%;
 }
 
 body.gzm-on .how-intro h2 {
@@ -538,11 +558,11 @@ body.gzm-on .step p {
    GRABPOINTS — dark statement band
    ====================================================================== */
 body.gzm-on .gz-points-section {
-  max-width: var(--gz-max);
-  margin: clamp(24px, 3vw, 48px) auto !important;
-  padding: clamp(34px, 4.4vw, 74px) var(--gz-pad) !important;
+  max-width: none !important;
+  margin: clamp(24px, 3vw, 48px) 0 !important;
+  padding: clamp(34px, 4.4vw, 74px) max(var(--gz-pad), calc((100vw - var(--gz-max)) / 2 + var(--gz-pad))) !important;
   background: var(--gz-ink) !important;
-  border-radius: clamp(22px, 2.6vw, 40px);
+  border-radius: 0;
   color: #fff !important;
   display: grid !important;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) !important;
@@ -704,7 +724,7 @@ body.gzm-on .footer-links a:hover {
 
   body.gzm-on .how-section,
   body.gzm-on .gz-points-section {
-    border-radius: 22px;
+    border-radius: 0;
   }
 }
 
