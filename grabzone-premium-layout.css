@@ -109,7 +109,9 @@ body.gzm-on .hero {
   display: grid !important;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
   gap: clamp(24px, 3.4vw, 64px) !important;
-  align-items: center;
+  /* stretch, not center: the promo card has to fill the same height as the
+     copy column or it reads as a small thumbnail next to a tall headline */
+  align-items: stretch !important;
   background: transparent !important;
   overflow: visible !important;
 }
@@ -118,6 +120,7 @@ body.gzm-on .hero-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: 18px;
 }
 
@@ -197,11 +200,28 @@ body.gzm-on .gz-billboard {
   border: 1px solid var(--gz-line) !important;
   box-shadow: var(--gz-shadow) !important;
   background: var(--gz-paper) !important;
-  min-height: 340px;
+  /* the banner was rendering at its natural ~450px while the copy column grew,
+     so it looked like a small thumbnail. It now fills the hero row. */
+  display: flex !important;
+  align-self: stretch !important;
+  height: auto !important;
+  min-height: clamp(420px, 38vw, 560px);
+}
+
+body.gzm-on .gz-billboard .gz-billboard-viewport,
+body.gzm-on .gz-billboard > * {
+  flex: 1 1 auto;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0;
 }
 
 body.gzm-on .gz-billboard img {
   border-radius: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block;
 }
 
 /* ======================================================================

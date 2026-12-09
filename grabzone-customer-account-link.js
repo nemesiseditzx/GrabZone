@@ -1,1 +1,30 @@
-(()=>{'use strict';if(document.querySelector('a[href="/account"],a[href="/account/"]'))return;const header=document.querySelector('header')||document.querySelector('[role="banner"]');if(!header)return;const nav=header.querySelector('nav')||header.querySelector('.nav-links')||header.querySelector('.navbar-nav')||header;const link=document.createElement('a');link.href='/account';link.className='gz-account-entry';link.textContent='My Account';link.setAttribute('aria-label','Open your GrabZone customer account');link.style.cssText='display:inline-flex;align-items:center;justify-content:center;margin-inline:8px;padding:9px 14px;border:1px solid #f47721;border-radius:999px;background:#fff;color:#f47721;font:800 12px/1.2 system-ui;text-decoration:none;white-space:nowrap;';nav.appendChild(link)})();
+(()=>{
+'use strict';
+if(document.querySelector('a[href="/account"],a[href="/account/"]'))return;
+const header=document.querySelector('header')||document.querySelector('[role="banner"]');
+if(!header)return;
+const nav=header.querySelector('nav')||header.querySelector('.nav-links')||header.querySelector('.navbar-nav')||header;
+/* The link used to ship its own white fill and orange border inline, so it read
+   as a permanently selected tab next to the plain nav links. Styling now lives
+   in one stylesheet: neutral by default, pill only on hover/focus/current page. */
+if(!document.getElementById('gz-account-entry-style')){
+  const style=document.createElement('style');
+  style.id='gz-account-entry-style';
+  style.textContent=[
+    '.gz-account-entry{display:inline-flex;align-items:center;justify-content:center;margin-inline:8px;',
+    'padding:8px 12px;border:1px solid transparent;border-radius:999px;background:transparent;color:inherit;',
+    'font:800 12px/1.2 system-ui;text-decoration:none;white-space:nowrap;',
+    'transition:background .18s ease,border-color .18s ease,color .18s ease}',
+    '.gz-account-entry:hover,.gz-account-entry:focus-visible{border-color:#f47721;background:#fff;color:#f47721}',
+    '.gz-account-entry[aria-current="page"]{border-color:#f47721;background:#fff;color:#f47721}'
+  ].join('');
+  document.head.appendChild(style);
+}
+const link=document.createElement('a');
+link.href='/account';
+link.className='gz-account-entry';
+link.textContent='My Account';
+link.setAttribute('aria-label','Open your GrabZone customer account');
+if(location.pathname.replace(/\/index\.html$/,'/').startsWith('/account'))link.setAttribute('aria-current','page');
+nav.appendChild(link);
+})();

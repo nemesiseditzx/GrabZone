@@ -1,0 +1,158 @@
+/* ======================================================================
+   GRABZONE MARKETPLACE — alignment + card language
+   Scoped to .mp-page so it can never leak into the storefront or admin.
+   Loaded last: delete the <link> and the page reverts.
+   ====================================================================== */
+
+.mp-page {
+  --mp-rail: 1440px;
+  --mp-pad: clamp(18px, 3.2vw, 41px);
+  --mp-line: #e7e1d6;
+  --mp-ink: #17191d;
+  --mp-soft: #6b7280;
+  --mp-paper: #fffdf9;
+  --mp-accent: #f47721;
+  --mp-radius: 16px;
+}
+
+/* ---------- one rail for every block: header, title, brands, tools, grid --- */
+.mp-page .mp-title,
+.mp-page .mp-brands,
+.mp-page .mp-tools,
+.mp-page .mp-all {
+  max-width: var(--mp-rail) !important;
+  margin-inline: auto !important;
+  padding-inline: var(--mp-pad) !important;
+  box-sizing: border-box;
+}
+
+.mp-page .mp-title {
+  padding-top: clamp(28px, 4vw, 56px) !important;
+  padding-bottom: clamp(20px, 2.6vw, 34px) !important;
+}
+
+/* ---------- brand cards: keep their own width instead of spreading -------- */
+.mp-page .mp-brands {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 300px)) !important;
+  justify-content: start !important;
+  gap: 18px !important;
+}
+
+.mp-page .mp-brand-card {
+  width: 100%;
+  border-radius: var(--mp-radius) !important;
+  border: 1px solid var(--mp-line);
+  background: var(--mp-paper);
+  overflow: hidden;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.mp-page .mp-brand-card:hover {
+  transform: translateY(-3px);
+  border-color: #d9cfbe;
+  box-shadow: 0 16px 34px -22px rgba(23, 25, 29, .45);
+}
+
+/* ---------- product cards ------------------------------------------------- */
+.mp-page .mp-products {
+  gap: clamp(14px, 1.6vw, 20px) !important;
+}
+
+.mp-page .mp-product {
+  display: flex !important;
+  flex-direction: column;
+  border-radius: var(--mp-radius) !important;
+  border: 1px solid var(--mp-line) !important;
+  background: var(--mp-paper) !important;
+  overflow: hidden;
+  height: 100%;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.mp-page .mp-product:hover {
+  transform: translateY(-4px);
+  border-color: #d9cfbe !important;
+  box-shadow: 0 20px 40px -26px rgba(23, 25, 29, .5);
+}
+
+.mp-page .mp-product-image {
+  aspect-ratio: 1 / 1;
+  background: #f2eee7;
+}
+
+.mp-page .mp-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mp-page .mp-product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px 13px;
+  flex: 1 1 auto;
+}
+
+.mp-page .mp-product-name {
+  color: var(--mp-ink) !important;
+  font-weight: 700;
+  line-height: 1.35;
+  /* two lines, then ellipsis — keeps every card the same height */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mp-page .mp-price-row {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mp-page .mp-vendor {
+  color: var(--mp-soft) !important;
+  font-size: 11.5px;
+}
+
+.mp-page .mp-view {
+  border-radius: 999px !important;
+  border: 1px solid var(--mp-line) !important;
+  background: #fff !important;
+  color: var(--mp-ink) !important;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.mp-page .mp-product:hover .mp-view,
+.mp-page .mp-view:hover {
+  background: var(--mp-accent) !important;
+  border-color: var(--mp-accent) !important;
+  color: #fff !important;
+}
+
+/* ---------- category chips ----------------------------------------------- */
+.mp-page .mp-cat {
+  border-radius: 999px !important;
+  border: 1px solid var(--mp-line) !important;
+  background: var(--mp-paper) !important;
+  color: var(--mp-ink) !important;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.mp-page .mp-cat:hover,
+.mp-page .mp-cat.active {
+  background: var(--mp-accent) !important;
+  border-color: var(--mp-accent) !important;
+  color: #fff !important;
+}
+
+/* ---------- tighter vertical rhythm on small screens --------------------- */
+@media (max-width: 620px) {
+  .mp-page .mp-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
