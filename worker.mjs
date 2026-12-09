@@ -165,7 +165,16 @@ if(!p.returning)return{data:null,count:r.meta?.changes??0};const rows=(await q(e
    if(voIds.length)batch.push(env.DB.prepare("DELETE FROM vendor_order_items WHERE vendor_order_id IN ("+voIds.map(()=>"?").join(",")+")").bind(...voIds));
    batch.push(env.DB.prepare("DELETE FROM vendor_orders WHERE order_id=?").bind(oid));
    batch.push(env.DB.prepare("DELETE FROM order_items WHERE order_id=?").bind(oid));
-   batch.push(env.DB.prepare("DELETE FROM grabpoints_ledger WHERE order_id=?").bind(oid));
+   /* The ledger is a financial audit trail: deleting its rows left every wallet
+      out of sync with its own history (that is where the 132-point drift came
+      from). Reverse the points with a ledger entry instead. */
+   const led=(await q(env,"SELECT phone,COALESCE(SUM(points),0) net FROM grabpoints_ledger WHERE order_id=? GROUP BY phone",[oid])).results||[];
+   for(const lrow of led){
+    const net=Number(lrow.net||0);if(!net||!lrow.phone)continue;
+    const tRev=now();
+    batch.push(env.DB.prepare("INSERT INTO grabpoints_ledger(id,phone,order_id,points,type,created_at,reference,reason,admin_id,balance_after,qualifying_points) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind("REV-"+crypto.randomUUID().replace(/-/g,"").slice(0,16),lrow.phone,null,-net,"reversal",tRev,"order-deleted","Points reversed because the order was deleted",null,null,0));
+    batch.push(env.DB.prepare("UPDATE customer_points SET points=MAX(0,points-?),updated_at=? WHERE phone=?").bind(net,tRev,lrow.phone));
+   }
    batch.push(env.DB.prepare("DELETE FROM orders WHERE id=?").bind(oid));
    await env.DB.batch(batch);deleted++;
   }
