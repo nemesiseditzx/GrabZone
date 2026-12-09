@@ -264,6 +264,86 @@ body.gz-theme .gz-section {
   scroll-margin-top: 90px;
 }
 
+/* --------------------------------------------------------- billboard tab */
+/* billboard-admin.css collapses .gz-bb-layout to one column at max-width:900px,
+   which is why the form and the settings panel appeared stacked ("everything at
+   the bottom") on smaller windows. Keep them side by side down to 700px. */
+body.gz-theme .gz-bb-layout {
+  grid-template-columns: minmax(0, 1.6fr) minmax(268px, 1fr) !important;
+  gap: 16px !important;
+  align-items: start !important;
+}
+
+/* settings column follows the reader instead of ending up far below */
+body.gz-theme .gz-bb-layout > .panel:last-child {
+  position: sticky;
+  top: 88px;
+}
+
+body.gz-theme .gz-bb-form {
+  grid-template-columns: 1fr 1fr !important;
+  gap: 14px !important;
+}
+
+body.gz-theme .gz-bb-form label {
+  font-size: 11px !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gzt-ink-soft) !important;
+}
+
+body.gz-theme .gz-bb-form input,
+body.gz-theme .gz-bb-form textarea,
+body.gz-theme .gz-bb-form select {
+  margin-top: 7px !important;
+}
+
+body.gz-theme .gz-bb-row {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid var(--gzt-glass-line) !important;
+  border-radius: 14px !important;
+  transition: transform 0.2s var(--gzt-ease), box-shadow 0.2s var(--gzt-ease);
+}
+
+body.gz-theme .gz-bb-row:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--gzt-shadow);
+}
+
+body.gz-theme .gz-bb-thumb {
+  border-radius: 10px !important;
+  overflow: hidden;
+  background: rgba(20, 17, 14, 0.06);
+}
+
+body.gz-theme .gz-bb-note {
+  font-size: 11.5px;
+  color: var(--gzt-ink-soft);
+  line-height: 1.5;
+}
+
+/* keep the other two-column sections side by side on smaller windows too */
+@media (min-width: 761px) {
+  body.gz-theme .product-create {
+    grid-template-columns: minmax(0, 1fr) 336px !important;
+  }
+
+  body.gz-theme .gz-analytics-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  body.gz-theme .form-grid,
+  body.gz-theme .toggle-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+@media (max-width: 700px) {
+  body.gz-theme .gz-bb-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  body.gz-theme .gz-bb-layout > .panel:last-child { position: static; }
+  body.gz-theme .gz-bb-form { grid-template-columns: 1fr !important; }
+}
+
 /* --------------------------------------------------------------- motion */
 /* Fail-safe by construction: the default state is fully visible. The class
    only ADDS an entrance animation, so a missed observer can never leave a
