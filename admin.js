@@ -956,7 +956,7 @@ function switchTab(tab){
  /* Every section loader is guarded: if it throws (expired session, API error,
     missing table) the panel shows the real message instead of going blank. */
  if(tab === "billboards" && typeof loadBillboardManager === "function") gzTabRun(tab, loadBillboardManager);
- if(tab === "notices" && typeof loadNotices === "function") gzTabRun(tab, loadNotices);
+ if(tab === "notices" && typeof loadNotices === "function") gzTabRun(tab, async()=>{ await loadNotices(); gzNoticeListHint(); });
  if(tab === "products" && typeof loadProducts === "function") gzTabRun(tab, loadProducts);
  if(tab === "orders" && typeof gzLoadOrders === "function") gzTabRun(tab, gzLoadOrders);
  if(tab === "growth") gzTabRun(tab, gzLoadGrowth);
@@ -989,6 +989,22 @@ function gzTabRun(tab, fn){
    const out=fn();
    if(out&&typeof out.then==="function") out.then(clear).catch(show);
  }catch(err){ show(err); }
+}
+
+/* an empty notice list should say so instead of leaving a blank panel */
+function gzNoticeListHint(){
+ const box=document.getElementById("notices");
+ if(!box)return;
+ const host=box.parentElement;
+ if(!host)return;
+ const existing=host.querySelector(".gz-notice-hint");
+ if((box.innerText||"").trim()){ existing?.remove(); return; }
+ if(existing)return;
+ const p=document.createElement("p");
+ p.className="gz-notice-hint muted";
+ p.style.cssText="margin:12px 0 0;font-size:12.5px;font-weight:700;line-height:1.5";
+ p.textContent="No notices yet — add the first one in the form on the left.";
+ box.insertAdjacentElement("afterend",p);
 }
 
 /* if a panel ends up with nothing to show, say so instead of leaving it blank */
