@@ -507,3 +507,155 @@ body.gz-theme.gz-topbar-scrolled .topbar {
   body.gz-theme .panel { padding: 14px !important; border-radius: 16px !important; }
   body.gz-theme .sidebar { border-radius: 0 !important; }
 }
+
+/* ======================================================================
+   VENDOR SHELL (vendor-dashboard, marketplace-vendor-control)
+   vendor.css ships three stacked design passes with three different rails
+   (34px, 42px, 44px) and three card radii. These rules give the vendor side
+   the same rail, radius and focus language as the admin console.
+   ====================================================================== */
+
+body.gz-theme .gz-main {
+  /* one fluid rail instead of the fixed 44px of the last vendor.css pass */
+  padding: clamp(20px, 3vw, 40px) clamp(14px, 3.2vw, 44px) clamp(48px, 6vw, 72px) !important;
+  max-width: 1480px !important;
+  width: 100% !important;
+  margin-inline: auto !important;
+  min-width: 0;
+}
+
+body.gz-theme .gz-top {
+  padding-inline: clamp(14px, 2.6vw, 32px) !important;
+}
+
+body.gz-theme .gz-layout {
+  grid-template-columns: 238px minmax(0, 1fr) !important;
+}
+
+/* ---------- cards ------------------------------------------------------- */
+body.gz-theme .gz-card,
+body.gz-theme .gz-setting-card,
+body.gz-theme .gz-stat,
+body.gz-theme .gz-product-card,
+body.gz-theme .gz-order-card {
+  border-radius: 18px !important;
+  border: 1px solid rgba(20, 17, 14, 0.09) !important;
+  background: linear-gradient(180deg, #fff, #fffdfa) !important;
+  box-shadow: 0 20px 45px -36px rgba(20, 17, 14, 0.5) !important;
+}
+
+body.gz-theme .gz-product-card:hover,
+body.gz-theme .gz-order-card:hover {
+  border-color: rgba(255, 107, 0, 0.28) !important;
+  box-shadow: 0 26px 55px -34px rgba(20, 17, 14, 0.55) !important;
+  transform: translateY(-2px);
+}
+
+body.gz-theme .gz-stat {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.gz-theme .gz-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 26px 55px -34px rgba(20, 17, 14, 0.55) !important;
+}
+
+/* ---------- headings: Bengali descenders need the extra leading --------- */
+body.gz-theme .gz-head h1,
+body.gz-theme .gz-modal-box .gz-head h2,
+body.gz-theme .gz-card > h2 {
+  line-height: 1.14 !important;
+  padding-bottom: 0.06em;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- controls ---------------------------------------------------- */
+body.gz-theme .gz-btn {
+  border-radius: 999px !important;
+  font-weight: 800;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+body.gz-theme .gz-btn:focus-visible {
+  outline: 2px solid var(--gzt-orange);
+  outline-offset: 2px;
+}
+
+body.gz-theme .gz-field input,
+body.gz-theme .gz-field select,
+body.gz-theme .gz-field textarea,
+body.gz-theme .gz-toolbar input,
+body.gz-theme .gz-toolbar select {
+  border-radius: 12px !important;
+  border-color: rgba(20, 17, 14, 0.14) !important;
+  background: #fff !important;
+}
+
+body.gz-theme .gz-field input:focus,
+body.gz-theme .gz-field select:focus,
+body.gz-theme .gz-field textarea:focus,
+body.gz-theme .gz-toolbar input:focus,
+body.gz-theme .gz-toolbar select:focus {
+  border-color: var(--gzt-orange) !important;
+  box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.14) !important;
+  outline: 0;
+}
+
+body.gz-theme .gz-toolbar {
+  border-radius: 16px !important;
+  border: 1px solid rgba(20, 17, 14, 0.09) !important;
+  background: #fff !important;
+}
+
+/* ---------- side nav ---------------------------------------------------- */
+body.gz-theme .gz-nav button {
+  border-radius: 12px !important;
+  border: 1px solid transparent;
+}
+
+body.gz-theme .gz-nav button.active {
+  border-color: rgba(255, 107, 0, 0.28) !important;
+}
+
+/* ---------- tables (order lists) ---------------------------------------- */
+body.gz-theme .gz-main table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+body.gz-theme .gz-main th {
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gzt-ink-soft);
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(20, 17, 14, 0.1);
+}
+
+body.gz-theme .gz-main td {
+  padding: 11px 12px;
+  border-bottom: 1px solid rgba(20, 17, 14, 0.06);
+  vertical-align: middle;
+}
+
+body.gz-theme .gz-main tbody tr:hover td {
+  background: rgba(255, 107, 0, 0.04);
+}
+
+@media (max-width: 1000px) {
+  body.gz-theme .gz-side {
+    position: sticky !important;
+    top: 76px !important;
+    height: auto !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(20, 17, 14, 0.08) !important;
+  }
+}
+
+@media (max-width: 650px) {
+  body.gz-theme .gz-layout { grid-template-columns: minmax(0, 1fr) !important; }
+  body.gz-theme .gz-main { padding-inline: 13px !important; }
+}
