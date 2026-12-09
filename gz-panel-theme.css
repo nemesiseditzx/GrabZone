@@ -221,15 +221,9 @@ body.gz-theme .gz-btn:active {
   transform: translateY(0) scale(0.985);
 }
 
-body.gz-theme .tab {
-  border-radius: 999px !important;
-  font-weight: 800 !important;
-}
-
-body.gz-theme .tab.active {
-  background: var(--gzt-ink) !important;
-  color: #fff !important;
-}
+/* NOTE: `.tab` is the class of the full-page section panels, not a button —
+   styling `.tab.active` here would repaint the whole section. Nav pills are
+   `.side-link` and are styled above. */
 
 /* visible focus for keyboard users */
 body.gz-theme a:focus-visible,
@@ -271,16 +265,17 @@ body.gz-theme .gz-section {
 }
 
 /* --------------------------------------------------------------- motion */
-body.gz-theme .gzt-reveal {
-  opacity: 0;
-  transform: translate3d(0, 16px, 0);
-  transition: opacity 0.6s var(--gzt-ease), transform 0.6s var(--gzt-ease);
-  transition-delay: var(--gzt-delay, 0ms);
+/* Fail-safe by construction: the default state is fully visible. The class
+   only ADDS an entrance animation, so a missed observer can never leave a
+   panel blank (that is what made Billboard Manager look empty). */
+body.gz-theme .gzt-reveal.gzt-in {
+  animation: gzt-rise 0.6s var(--gzt-ease) both;
+  animation-delay: var(--gzt-delay, 0ms);
 }
 
-body.gz-theme .gzt-reveal.gzt-in {
-  opacity: 1;
-  transform: none;
+@keyframes gzt-rise {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: none; }
 }
 
 body.gz-theme .tab.active {
@@ -297,13 +292,7 @@ body.gz-theme.gz-topbar-scrolled .topbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.gz-theme .gzt-reveal,
-  body.gz-theme .gzt-reveal.gzt-in {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-
+  body.gz-theme .gzt-reveal.gzt-in { animation: none !important; }
   body.gz-theme .tab.active { animation: none !important; }
   body.gz-theme * { transition-duration: 0.01ms !important; }
 }

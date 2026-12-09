@@ -948,12 +948,56 @@ function switchTab(tab){
 
  scrollTo(0,0);
 
- if(tab === "billboards" && typeof loadBillboardManager === "function"){ loadBillboardManager(); }
- if(tab === "growth") gzLoadGrowth();
- if(tab === "flash-sales") gzLoadFlashSales();
- if(tab === "drops") gzLoadDrops();
- if(tab === "loyalty") gzLoadLoyalty();
- if(tab === "funny") gzLoadFunnySettings();
+ /* Every section loader is guarded: if it throws (expired session, API error,
+    missing table) the panel shows the real message instead of going blank. */
+ if(tab === "billboards" && typeof loadBillboardManager === "function") gzTabRun(tab, loadBillboardManager);
+ if(tab === "growth") gzTabRun(tab, gzLoadGrowth);
+ if(tab === "flash-sales") gzTabRun(tab, gzLoadFlashSales);
+ if(tab === "drops") gzTabRun(tab, gzLoadDrops);
+ if(tab === "loyalty") gzTabRun(tab, gzLoadLoyalty);
+ if(tab === "funny") gzTabRun(tab, gzLoadFunnySettings);
+
+ gzTabNotBlank(tab);
+}
+
+/* run a section loader and surface any failure inside the panel */
+function gzTabRun(tab, fn){
+ const panel=document.getElementById("tab-"+tab);
+
+ const clear=()=>panel?.querySelector(".gz-tab-error")?.remove();
+
+ const show=(err)=>{
+   if(!panel)return;
+   clear();
+   const box=document.createElement("div");
+   box.className="gz-tab-error";
+   box.setAttribute("role","alert");
+   box.style.cssText="margin:14px 0;padding:14px 16px;border-radius:12px;border:1px solid rgba(180,35,24,.3);background:rgba(180,35,24,.07);color:#b42318;font-weight:700;font-size:13px;line-height:1.5";
+   box.textContent="This section could not finish loading: "+((err&&err.message)||String(err));
+   panel.prepend(box);
+ };
+
+ try{
+   const out=fn();
+   if(out&&typeof out.then==="function") out.then(clear).catch(show);
+ }catch(err){ show(err); }
+}
+
+/* if a panel ends up with nothing to show, say so instead of leaving it blank */
+function gzTabNotBlank(tab){
+ setTimeout(()=>{
+   const panel=document.getElementById("tab-"+tab);
+   if(!panel||!panel.classList.contains("active"))return;
+   if(panel.querySelector(".gz-tab-error"))return;
+   if((panel.innerText||"").trim().length<24){
+     if(panel.querySelector(".gz-tab-empty"))return;
+     const box=document.createElement("div");
+     box.className="gz-tab-empty";
+     box.style.cssText="margin:14px 0;padding:16px;border-radius:12px;border:1px dashed rgba(20,17,14,.22);color:#55504a;font-weight:700;font-size:13px";
+     box.textContent="Nothing to show in this section yet.";
+     panel.appendChild(box);
+   }
+ },600);
 }
 
 document.addEventListener("click",e=>{
