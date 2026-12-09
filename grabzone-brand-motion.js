@@ -134,7 +134,9 @@
     );
     for (var i = 0; i < list.length; i++) {
       var r = list[i].getBoundingClientRect();
-      if (r.top < VIEW.h * 0.95) list[i].classList.add("gzm-in");
+      /* 1.05, not 0.95: footer rows land just inside the viewport edge and a
+         narrower threshold left them stranded at opacity 0. */
+      if (r.top < VIEW.h * 1.05) list[i].classList.add("gzm-in");
     }
   }
 
