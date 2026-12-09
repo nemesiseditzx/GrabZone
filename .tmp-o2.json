@@ -1,0 +1,36 @@
+[
+  {
+    "results": [
+      {
+        "cid": "user_3MwKPErjodf66Fil3MCcVZ0BxwE",
+        "n": 6,
+        "plen": 11,
+        "plast": "3592"
+      },
+      {
+        "cid": "user_3NDKAcKzMTNUFsGHvsYDMONX244",
+        "n": 1,
+        "plen": 11,
+        "plast": "3592"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "served_by": "v3-prod",
+      "served_by_region": "ENAM",
+      "served_by_colo": "EWR",
+      "served_by_primary": true,
+      "timings": {
+        "sql_duration_ms": 0.3097
+      },
+      "duration": 0.3097,
+      "changes": 0,
+      "last_row_id": 0,
+      "changed_db": false,
+      "size_after": 19890176,
+      "rows_read": 7,
+      "rows_written": 0,
+      "total_attempts": 1
+    }
+  }
+]
