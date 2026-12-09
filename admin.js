@@ -970,6 +970,7 @@ function switchTab(tab){
  if(tab === "funny") gzTabRun(tab, gzLoadFunnySettings);
 
  gzTabNotBlank(tab);
+ gzEnsureActiveTab(tab);
 }
 
 /* hard scroll reset for tab switches (see switchTab) */
@@ -978,12 +979,29 @@ function gzResetAdminScroll(){
    try{ window.scrollTo({top:0,left:0,behavior:"instant"}); }catch(e){ window.scrollTo(0,0); }
    if(document.documentElement) document.documentElement.scrollTop=0;
    if(document.body) document.body.scrollTop=0;
-   ["content","app"].forEach(id=>{ const el=document.getElementById(id); if(el) el.scrollTop=0; });
+   var content=document.querySelector(".content");
+   if(content) content.scrollTop=0;
+   ["app"].forEach(id=>{ var el=document.getElementById(id); if(el) el.scrollTop=0; });
  };
  reset();
  requestAnimationFrame(reset);
  setTimeout(reset,60);
  setTimeout(reset,240);
+}
+
+/* self-heal: if a tab lost its .active class (a loader swapping the DOM can do
+   this), the page would render nothing and look scrolled to the bottom */
+function gzEnsureActiveTab(tab){
+ const fix=()=>{
+   var el=document.getElementById("tab-"+tab);
+   if(el && !el.classList.contains("active")) el.classList.add("active");
+   if(!document.querySelector(".tab.active")){
+     var first=document.querySelector(".tab");
+     if(first) first.classList.add("active");
+   }
+ };
+ fix();
+ setTimeout(fix,300);
 }
 
 /* run a section loader and surface any failure inside the panel */
