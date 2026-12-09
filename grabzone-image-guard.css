@@ -1,0 +1,46 @@
+/* GrabZone image guard — shimmer + fade for product imagery */
+
+.gzi-wrap {
+  position: relative;
+  overflow: hidden;
+  background: #f3eee6;
+}
+
+.gzi-wrap.gzi-pending::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #f3eee6 0%, #faf6f0 42%, #f3eee6 70%);
+  background-size: 220% 100%;
+  animation: gzi-shimmer 1.15s linear infinite;
+  pointer-events: none;
+}
+
+.gzi-wrap.gzi-pending img.gzi-img {
+  opacity: 0;
+}
+
+img.gzi-img {
+  transition: opacity 0.35s ease;
+}
+
+img.gzi-img.gzi-loaded {
+  opacity: 1;
+}
+
+/* the fallback placeholder should never be cropped into a stripe */
+img.gzi-img[src^="data:image/svg"] {
+  object-fit: contain !important;
+  padding: 8%;
+  background: #f3eee6;
+}
+
+@keyframes gzi-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -40% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gzi-wrap.gzi-pending::after { animation: none; }
+  img.gzi-img { transition: none; }
+}
