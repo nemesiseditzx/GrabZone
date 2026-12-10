@@ -904,9 +904,9 @@ async function parentStatus(e,id,forcedStatus,vendorId){
   }
   const agg=(await q(e,'SELECT COUNT(*) n,COALESCE(SUM(shipping_fee),0) shipping FROM vendor_orders WHERE order_id=?',[id])).results?.[0];
   if(Number(agg?.n||0)>0){
-    const o=await one(e,'SELECT subtotal,referral_discount,grabpoints_discount,mystery_discount,rewards_voucher_discount FROM orders WHERE id=?',[id]);
+    const o=await one(e,'SELECT subtotal,discount_amount,referral_discount,grabpoints_discount,mystery_discount,rewards_voucher_discount,vendor_coupon_discount FROM orders WHERE id=?',[id]);
     const ship=Math.max(0,Number(agg.shipping||0));
-    const total=Math.max(0,Number(o?.subtotal||0)+ship-Number(o?.referral_discount||0)-Number(o?.grabpoints_discount||0)-Number(o?.mystery_discount||0)-Number(o?.rewards_voucher_discount||0));
+    const total=Math.max(0,Number(o?.subtotal||0)+ship-orderDiscountTotal(o));
     await e.DB.prepare('UPDATE orders SET status=?,shipping_charge=?,total=?,updated_at=? WHERE id=?').bind(status,ship,total,t,id).run();
   }else{
     await e.DB.prepare('UPDATE orders SET status=?,updated_at=? WHERE id=?').bind(status,t,id).run();
@@ -922,10 +922,23 @@ async function track(req,e,id){const o=await one(e,'SELECT * FROM orders WHERE u
   const resolvedShipping=(Number.isFinite(storedShipping)&&storedShipping>0)?storedShipping:(vendorShipping>0?vendorShipping:0);
   if(resolvedShipping!==storedShipping){
     const subtotal=Number(o.subtotal||0);
-    const discounts=Number(o.referral_discount||0)+Number(o.rewards_voucher_discount||0)+Number(o.mystery_discount||0);
+    const discounts=orderDiscountTotal(o);
     o.shipping_charge=resolvedShipping;
     o.total=Math.max(0,subtotal+resolvedShipping-discounts);
   }
   const statuses=vs.map(v=>String(v.status||'New'));let canonical=o.status||'New';if(statuses.length){if(statuses.every(s=>s==='Delivered'))canonical='Delivered';else if(statuses.every(s=>s==='Cancelled'))canonical='Cancelled';else if(statuses.every(s=>s==='Shipped'))canonical='Shipped';else if(statuses.every(s=>s==='Processing'))canonical='Processing';else if(statuses.every(s=>s==='Confirmed'))canonical='Confirmed';else if(statuses.every(s=>s==='Contacting'))canonical='Contacting';else if(statuses.some(s=>s==='Shipped'))canonical='Shipped';else if(statuses.some(s=>s==='Processing'))canonical='Processing';else if(statuses.some(s=>s==='Confirmed'))canonical='Confirmed';else if(statuses.some(s=>s==='Contacting'))canonical='Contacting';}return json({order:{...o,order_number:o.order_number,tracking_id:o.public_tracking_id,status:canonical},vendors:vs})}
 async function handle(req,e){try{if(req.method==='OPTIONS')return gzPreflight(req,e);const r=await api(req,e);if(r)return gzApplyCors(r,req,e);return legacy.fetch(req,e)}catch(err){console.error('GrabZone vendor marketplace request failed',err);return gzApplyCors(json({error:'Internal server error'},500),req,e)}}
+/* Canonical discount for an order total.
+   discount_amount already folds in the vendor-coupon, rewards-voucher and mystery
+   discounts (see the create_public_order insert in worker.mjs), while GrabPoints are
+   tracked separately, so re-summing the individual columns both omits vendor coupons
+   on current orders and double-counts legacy rows (GZ-0002 stores the same ৳10 in
+   referral_discount and vendor_coupon_discount). Only when discount_amount was never
+   written do we fall back to adding the parts up. */
+export function orderDiscountTotal(row){
+  const stored=Number(row?.discount_amount||0);
+  const points=Number(row?.grabpoints_discount||0);
+  if(stored>0)return stored+points;
+  return Number(row?.referral_discount||0)+Number(row?.rewards_voucher_discount||0)+Number(row?.mystery_discount||0)+Number(row?.vendor_coupon_discount||0)+points;
+}
 export default {fetch:handle};
