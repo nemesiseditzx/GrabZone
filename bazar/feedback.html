@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback & surveys — GrabBazar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/bazar/assets/styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main class="wrap-narrow">
+  <div class="crumbs"><a href="/">Home</a> <span>/</span> <span>Feedback</span></div>
+  <h1 class="page-title">Feedback & surveys</h1>
+  <p class="muted" style="margin-top:8px">Tell us how we did. Every message reaches the team that packs your parcels.</p>
+
+  <div class="card" style="margin-top:22px">
+    <form id="fb-form" style="display:grid;gap:14px">
+      <div class="form-row">
+        <div class="field"><label>Your name</label><input name="name" placeholder="Optional"></div>
+        <div class="field"><label>Phone</label><input name="phone" inputmode="tel" placeholder="Optional — so we can follow up"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Type</label>
+          <select name="type"><option value="feedback">General feedback</option><option value="survey">Survey response</option>
+          <option value="complaint">Complaint</option><option value="suggestion">Product suggestion</option></select></div>
+        <div class="field"><label>How was your experience?</label>
+          <select name="rating"><option value="5">★★★★★ Excellent</option><option value="4">★★★★☆ Good</option>
+          <option value="3" selected>★★★☆☆ Average</option><option value="2">★★☆☆☆ Poor</option><option value="1">★☆☆☆☆ Bad</option></select></div>
+      </div>
+      <div class="field"><label>Your message *</label><textarea name="message" required placeholder="What worked, what didn't, what should we stock next?"></textarea></div>
+      <button class="btn btn-accent" style="justify-self:start">Send feedback</button>
+    </form>
+  </div>
+
+  <h2 style="font-size:22px;margin-top:34px">What customers are saying</h2>
+  <div id="fb-list" style="margin-top:14px"></div>
+</main>
+<div id="site-footer"></div>
+<script src="/bazar/assets/app.js"></script>
+<script>
+(async function () {
+  await GB.boot('feedback');
+  const { $, esc, toast } = GB;
+
+  async function loadRecent() {
+    try {
+      const rows = await GB.api('/api/feedback/recent', { auth: false });
+      $('#fb-list').innerHTML = rows.length ? rows.map((r) => `
+        <div class="review">
+          <div class="avatar">${esc(GB.initials(r.name || 'Guest'))}</div>
+          <div><div class="review-head"><b>${esc(r.name || 'Verified customer')}</b>
+            <span class="stars">${'★★★★★'.slice(0, r.rating)}${'☆☆☆☆☆'.slice(0, 5 - r.rating)}</span>
+            <span class="when">${GB.fmtDate(r.created_at)}</span></div>
+            <p>${esc(r.message)}</p></div>
+        </div>`).join('') : '<p class="muted small">No public feedback yet.</p>';
+    } catch (_) {}
+  }
+  loadRecent();
+
+  $('#fb-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      const d = await GB.api('/api/feedback', { method: 'POST', auth: false, body: {
+        name: f.get('name'), phone: f.get('phone'), type: f.get('type'),
+        rating: Number(f.get('rating')), message: f.get('message')
+      }});
+      toast(d.message || 'Thank you!', 'ok');
+      e.target.reset();
+    } catch (err) { toast(err.message, 'err'); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop — GrabBazar</title>
+<meta name="description" content="Browse every GrabBazar product. Filter by category, brand, price. Cash on delivery across Bangladesh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/bazar/assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%23FF6B00'/><text y='72' x='50' text-anchor='middle' font-size='62' font-family='Inter,sans-serif' font-weight='900' fill='white'>G</text></svg>">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main class="wrap">
+  <div class="crumbs"><a href="/">Home</a> <span>/</span> <span>Shop</span></div>
+  <h1 class="page-title" id="shop-title">Our collection</h1>
+  <p class="muted" style="margin-top:8px;max-width:60ch" id="shop-sub">Every product is checked before dispatch and backed by a 7-day return policy.</p>
+
+  <div class="shop-layout">
+    <!-- FILTERS -->
+    <aside class="filter-panel">
+      <div class="filter-group">
+        <h5>Categories</h5>
+        <div class="filter-list" id="f-cats"></div>
+      </div>
+      <div class="filter-group">
+        <h5>Brands</h5>
+        <div class="filter-list" id="f-brands"></div>
+      </div>
+      <div class="filter-group">
+        <h5>Price (৳)</h5>
+        <div class="range-row">
+          <input type="number" id="f-min" placeholder="Min" min="0">
+          <span class="muted">—</span>
+          <input type="number" id="f-max" placeholder="Max" min="0">
+        </div>
+        <button class="btn btn-primary btn-sm btn-block" style="margin-top:10px" id="f-apply">Apply price</button>
+      </div>
+      <div class="filter-group">
+        <h5>Availability</h5>
+        <div class="filter-list">
+          <label><input type="checkbox" id="f-stock"> In stock only</label>
+          <label><input type="checkbox" id="f-featured"> Featured only</label>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-block" style="margin-top:18px" id="f-reset">Clear all filters</button>
+    </aside>
+
+    <!-- RESULTS -->
+    <section>
+      <div class="toolbar">
+        <div class="count" id="result-count">Loading…</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <select class="select" id="sort">
+            <option value="relevance">Relevance</option>
+            <option value="price_asc">Price: low to high</option>
+            <option value="price_desc">Price: high to low</option>
+            <option value="name">Name: A to Z</option>
+            <option value="newest">Newest first</option>
+            <option value="rating">Top rated</option>
+            <option value="popular">Best selling</option>
+          </select>
+        </div>
+      </div>
+      <div class="product-grid" id="grid"></div>
+      <div class="pagination" id="pager"></div>
+    </section>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+<script src="/bazar/assets/app.js"></script>
+<script>
+(async function () {
+  await GB.boot('shop');
+  const { $, $$, esc } = GB;
+  const params = new URLSearchParams(location.search);
+  const q = { q: params.get('q') || '', category: params.get('category') || '', brand: params.get('brand') || '',
+    min: params.get('min') || '', max: params.get('max') || '', sort: params.get('sort') || 'relevance',
+    page: Number(params.get('page') || 1), in_stock: params.get('in_stock') === '1', featured: params.get('filter') === 'deals' };
+
+  /* filters render */
+  $('#f-cats').innerHTML = `<label><input type="radio" name="cat" value="" ${!q.category ? 'checked' : ''}> All products</label>` +
+    GB.state.categories.map((c) => `<label><input type="radio" name="cat" value="${esc(c.slug)}" ${q.category === c.slug ? 'checked' : ''}> ${esc(c.name)} <span class="muted" style="margin-left:auto;font-size:11px">${c.product_count}</span></label>`).join('');
+  $('#f-brands').innerHTML = `<label><input type="radio" name="brand" value="" ${!q.brand ? 'checked' : ''}> All brands</label>` +
+    GB.state.brands.map((b) => `<label><input type="radio" name="brand" value="${esc(b.slug)}" ${q.brand === b.slug ? 'checked' : ''}> ${esc(b.name)}</label>`).join('');
+  $('#f-min').value = q.min; $('#f-max').value = q.max;
+  $('#f-stock').checked = q.in_stock; $('#f-featured').checked = q.featured;
+  $('#sort').value = q.sort;
+
+  if (q.category) {
+    const c = GB.state.categories.find((x) => x.slug === q.category);
+    if (c) { $('#shop-title').textContent = c.name; document.title = c.name + ' — GrabBazar'; }
+  }
+  if (q.q) { $('#shop-title').textContent = `Results for “${q.q}”`; }
+  if (q.filter === 'deals') { $('#shop-title').textContent = 'Deals & offers'; }
+
+  function buildQuery(page) {
+    const p = new URLSearchParams();
+    if (q.q) p.set('q', q.q);
+    if (q.category) p.set('category', q.category);
+    if (q.brand) p.set('brand', q.brand);
+    if (q.min) p.set('min', q.min);
+    if (q.max) p.set('max', q.max);
+    if (q.sort) p.set('sort', q.sort);
+    if (q.in_stock) p.set('in_stock', '1');
+    if (q.featured) p.set('featured', '1');
+    p.set('page', page || q.page);
+    p.set('limit', 20);
+    return p;
+  }
+
+  async function load(page) {
+    q.page = page || q.page || 1;
+    const p = buildQuery(q.page);
+    history.replaceState(null, '', '/shop.html?' + p.toString());
+    $('#grid').innerHTML = GB.skeletonGrid(8);
+    try {
+      const d = await GB.api('/api/products?' + p.toString(), { auth: false });
+      $('#result-count').innerHTML = `<b>${d.total}</b> products · page ${d.page} of ${d.pages}`;
+      $('#grid').innerHTML = d.items.length ? d.items.map(GB.productCard).join('') :
+        `<div class="empty" style="grid-column:1/-1"><div class="ico">🔍</div><h3>No products found</h3><p>Try clearing filters or searching a different keyword.</p><button class="btn btn-primary btn-sm" style="margin-top:14px" onclick="location.href='/shop.html'">Reset</button></div>`;
+      GB.bindCards($('#grid'));
+      renderPager(d.page, d.pages);
+    } catch (e) { GB.toast(e.message, 'err'); }
+  }
+
+  function renderPager(page, pages) {
+    const box = $('#pager');
+    if (pages <= 1) { box.innerHTML = ''; return; }
+    let html = `<button ${page === 1 ? 'disabled' : ''} data-p="${page - 1}">‹ Prev</button>`;
+    for (let i = 1; i <= pages; i++) {
+      if (pages > 9 && Math.abs(i - page) > 2 && i !== 1 && i !== pages) {
+        if (i === 2 || i === pages - 1) html += `<button disabled>…</button>`;
+        continue;
+      }
+      html += `<button class="${i === page ? 'on' : ''}" data-p="${i}">${i}</button>`;
+    }
+    html += `<button ${page === pages ? 'disabled' : ''} data-p="${page + 1}">Next ›</button>`;
+    box.innerHTML = html;
+    box.querySelectorAll('[data-p]').forEach((b) => b.addEventListener('click', () => {
+      if (!b.disabled) { load(Number(b.dataset.p)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    }));
+  }
+
+  $('#f-cats').addEventListener('change', (e) => { q.category = e.target.value; q.page = 1; load(1); });
+  $('#f-brands').addEventListener('change', (e) => { q.brand = e.target.value; q.page = 1; load(1); });
+  $('#f-apply').addEventListener('click', () => { q.min = $('#f-min').value; q.max = $('#f-max').value; load(1); });
+  $('#f-stock').addEventListener('change', (e) => { q.in_stock = e.target.checked; load(1); });
+  $('#f-featured').addEventListener('change', (e) => { q.featured = e.target.checked; load(1); });
+  $('#sort').addEventListener('change', (e) => { q.sort = e.target.value; load(1); });
+  $('#f-reset').addEventListener('click', () => { location.href = '/shop.html'; });
+
+  load(q.page);
+})();
+</script>
+</body>
+</html>

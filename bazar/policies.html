@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policies — GrabBazar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/bazar/assets/styles.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main class="wrap-narrow">
+  <div class="crumbs"><a href="/">Home</a> <span>/</span> <span>Policies</span></div>
+  <h1 class="page-title">নীতিমালা · Store policies</h1>
+  <p class="muted" style="margin-top:8px">Last updated: today. These policies apply to every order placed on this website.</p>
+
+  <div class="card" style="margin-top:22px" id="policy-body">
+    <h3>1. Orders & confirmation</h3>
+    <p class="small" style="margin-bottom:16px">Every order is verified by phone before dispatch. If we cannot reach you within 3 attempts over 48 hours, the order may be cancelled automatically. Prices shown are final and include no hidden charges beyond the stated delivery fee.</p>
+
+    <h3>2. Cash on Delivery</h3>
+    <p class="small" style="margin-bottom:16px">We currently accept Cash on Delivery only. No advance payment is required. Please keep the exact amount ready when the courier arrives. Delivery charge is <b id="p-delivery">৳130</b> and is free on orders above <b id="p-free">৳3,000</b>.</p>
+
+    <h3>3. Delivery timelines</h3>
+    <p class="small" style="margin-bottom:16px">Inside Dhaka: 2–3 working days. Outside Dhaka: 3–6 working days. Deliveries run Saturday to Thursday. Delays caused by weather, strikes or courier issues will be communicated by phone.</p>
+
+    <h3>4. Returns & exchanges</h3>
+    <p class="small" style="margin-bottom:16px">You may request a return or exchange within <b id="p-return">7</b> days of delivery if the item is unused, unwashed and in its original packaging with tags intact. Inner-wear, cosmetics and opened electronics are non-returnable for hygiene and warranty reasons. Wrong or damaged items are replaced at our cost — send photos within 24 hours of delivery.</p>
+
+    <h3>5. Refunds</h3>
+    <p class="small" style="margin-bottom:16px">Approved refunds are processed via bKash, Nagad or bank transfer within 3–7 working days of the returned item reaching our warehouse. Delivery charges are non-refundable unless the return is due to our error.</p>
+
+    <h3>6. GrabPoints & membership</h3>
+    <p class="small" style="margin-bottom:16px">GrabPoints are a goodwill loyalty currency with no cash value outside this store. Points are credited once per eligible delivered order, calculated on the product subtotal after discounts — never on the delivery charge. Points are void on cancelled or returned orders. We may adjust or expire points in cases of abuse. Redeemed points are non-refundable except when an order is cancelled by us.</p>
+
+    <h3>7. Privacy</h3>
+    <p class="small" style="margin-bottom:16px">We collect only what is needed to fulfil your order: name, phone, address and optionally email. Your data is never sold. Passwords are stored as salted scrypt hashes, never in plain text.</p>
+
+    <h3>8. Product representation</h3>
+    <p class="small" style="margin-bottom:16px">Product images are representative; slight colour variation and measurement tolerances of ±1 inch may occur. Stock counts update in real time — if an item sells out after you order, we will offer an alternative or a full refund.</p>
+
+    <h3>9. Contact</h3>
+    <p class="small">Questions about an order? Call <b id="p-phone">+880 1700-000000</b> or message us on WhatsApp. Our team replies within one working day.</p>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="/bazar/assets/app.js"></script>
+<script>
+(async function () {
+  await GB.boot('policies');
+  const s = GB.state.settings;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('p-delivery', GB.money(s.delivery_charge || 130));
+  set('p-free', GB.money(s.free_delivery_over || 3000));
+  set('p-return', s.return_days || 7);
+  set('p-phone', s.store_phone || '');
+})();
+</script>
+</body>
+</html>

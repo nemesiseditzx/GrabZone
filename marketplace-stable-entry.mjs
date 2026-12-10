@@ -1,6 +1,7 @@
 import googleOAuth from './google-oauth.mjs';
 import { gzApplyCors, gzPreflight } from './cors-policy.mjs'
 import { gzSecure, gzHttpsRedirect, gzRateLimit } from './gz-security.mjs';
+import { bazaarApi } from './bazaar-compat.mjs';
 import legacyApiBridge from './legacy-api-bridge.mjs';
 import legacyWorker from './worker.mjs';
 import app from './admin-vendor-capabilities-wrapper.mjs';
@@ -264,4 +265,4 @@ async function gzFinalize(req,env,res){
     return res;
   }
 }
-export default{async fetch(req,env,ctx){const url=new URL(req.url);const secureRedirect=gzHttpsRedirect(url);if(secureRedirect)return secureRedirect;if(url.hostname.endsWith('.workers.dev')){url.hostname='grabzone.tech';url.protocol='https:';return Response.redirect(url.toString(),302)}if(url.hostname==='www.grabzone.tech'){url.hostname='grabzone.tech';url.protocol='https:';return Response.redirect(url.toString(),301)}const limited=await gzRateLimit(req,env);if(limited)return gzApplyCors(gzSecure(limited),req,env);const res=await gzFinalize(req,env,await gzRoute(req,env,ctx));return gzApplyCors(gzSecure(res),req,env)}};
+export default{async fetch(req,env,ctx){const url=new URL(req.url);const secureRedirect=gzHttpsRedirect(url);if(secureRedirect)return secureRedirect;if(url.hostname.endsWith('.workers.dev')){url.hostname='grabzone.tech';url.protocol='https:';return Response.redirect(url.toString(),302)}if(url.hostname==='www.grabzone.tech'){url.hostname='grabzone.tech';url.protocol='https:';return Response.redirect(url.toString(),301)}const bazaar=await bazaarApi(req,env);if(bazaar)return gzApplyCors(gzSecure(bazaar),req,env);const limited=await gzRateLimit(req,env);if(limited)return gzApplyCors(gzSecure(limited),req,env);const res=await gzFinalize(req,env,await gzRoute(req,env,ctx));return gzApplyCors(gzSecure(res),req,env)}};
