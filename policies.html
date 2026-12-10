@@ -48,6 +48,7 @@ footer{max-width:1180px;margin:auto;padding:22px;border-top:1px solid var(--line
 <link rel="stylesheet" href="/grabzone-customer-apple-nav.css?v=20260927">
 <link rel="stylesheet" href="/grabzone-ui-unified.css?v=20261210-ui3">
 <link rel="stylesheet" href="/grabzone-ui-v2.css?v=20261210-v2">
+<link rel="stylesheet" href="/grabzone-ador.css?v=20261211-ador1">
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -162,4 +163,5 @@ function renderMeta(){const store=POLICY.store_name||C.storeName||'GRABZONE';$('
 async function loadPolicy(){applyTheme();renderMeta();setLanguage(LANG);setupMotion();if(!window.grabzoneD1)return;try{const s=window.grabzoneD1;const [policyResult,siteResult]=await Promise.all([Promise.race([s.from('store_policies').select('*').eq('id',1).maybeSingle(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Policy request timed out')),6000))]),s.from('site_settings').select('logo_url,store_name,whatsapp').eq('id',1).maybeSingle()]);if(policyResult?.data?.enabled!==false){POLICY={...POLICY,...policyResult.data,content:{...POLICY.content,...(policyResult.data.content||{})}}}if(siteResult?.data){POLICY={...POLICY,logo_url:siteResult.data.logo_url||POLICY.logo_url,store_name:siteResult.data.store_name||POLICY.store_name,whatsapp:siteResult.data.whatsapp||POLICY.whatsapp}}applyTheme();renderMeta();setLanguage(LANG)}catch(e){console.warn('Using local policy fallback:',e.message);applyTheme();renderMeta();setLanguage(LANG)}}
 $('bn').onclick=()=>setLanguage('bn');$('en').onclick=()=>setLanguage('en');loadPolicy();
 </script><script src="grabzone-mobile-app-shell.js?v=20260922mobileapp1"></script><script src="/grabzone-ui-motion.js?v=20261210-ui3" defer></script>
+<script src="/grabzone-ador.js?v=20261211-ador1" defer></script>
 </body></html>
