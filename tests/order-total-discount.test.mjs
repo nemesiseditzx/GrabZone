@@ -18,7 +18,12 @@ import { orderDiscountTotal } from "../vendor-marketplace-complete.mjs";
   the coupon amount the next time a vendor touched the order.
 
   GZ-0002 masked it because a legacy write had mirrored the same ৳10 into
-  referral_discount; summing every column there would double-count instead.
+  referral_discount, so summing the columns would double-count that one instead.
+
+  The helper reads discount_amount only, with no fallback: GZ-0007 records
+  referral_discount 10 while discount_amount is 0 and the total is 620 (= 500 + 120),
+  i.e. that discount was never applied - a column sum would cut a payable total by 10
+  on the next status update.
 */
 
 test("current-format coupon order keeps its coupon discount", () => {
@@ -44,10 +49,28 @@ test("GrabPoints sit outside discount_amount and must still count", () => {
   assert.equal(orderDiscountTotal(row), 75);
 });
 
-test("rows without a stored discount_amount fall back to the individual columns", () => {
-  assert.equal(orderDiscountTotal({ subtotal: 1000, referral_discount: 10 }), 10);
-  assert.equal(orderDiscountTotal({ subtotal: 1000, vendor_coupon_discount: 30 }), 30);
-  assert.equal(orderDiscountTotal({ subtotal: 1000 }), 0);
+test("a recorded-but-unapplied discount never reduces the payable total", () => {
+  // GZ-0007: referral_discount 10 recorded, discount_amount 0, total 620 = 500 + 120
+  const gz7 = { subtotal: 500, discount_amount: 0, referral_discount: 10, vendor_coupon_discount: 0, rewards_voucher_discount: 0, mystery_discount: 0, grabpoints_discount: 0 };
+  assert.equal(orderDiscountTotal(gz7), 0, "the column sum would return 10");
+  assert.equal(500 + 120 - orderDiscountTotal(gz7), 620, "GZ-0007 must stay at ৳620");
+});
+
+test("every persisted order recalculates to its stored total", () => {
+  const ORDERS = [
+    ["GZ-0001", 2300, 120, 2420, 0, 0],
+    ["GZ-0002", 5199, 250, 5439, 10, 10],
+    ["GZ-0003", 6049, 250, 6299, 0, 0],
+    ["GZ-0004", 500, 120, 620, 0, 0],
+    ["GZ-0005", 3718, 250, 3968, 0, 0],
+    ["GZ-0006", 500, 120, 620, 0, 0],
+    ["GZ-0007", 500, 120, 620, 0, 10],
+    ["GZ-0008", 1150, 120, 1270, 0, 0],
+  ];
+  for (const [order, subtotal, shipping, total, discount_amount, referral] of ORDERS) {
+    const row = { subtotal, discount_amount, grabpoints_discount: 0, referral_discount: referral };
+    assert.equal(Math.max(0, subtotal + shipping - orderDiscountTotal(row)), total, `${order} must not move`);
+  }
 });
 
 test("no discount can push a total below zero", () => {
@@ -67,5 +90,5 @@ test("parentStatus persists the corrected total", () => {
 test("the tracking page uses the same discount source", () => {
   const src = fs.readFileSync(path.resolve(import.meta.dirname, "..", "track-order.js"), "utf8");
   assert.match(src, /discount_amount/, "track-order must account for discount_amount");
-  assert.match(src, /vendor_coupon_discount/, "track-order must fall back to the vendor coupon column");
+  assert.doesNotMatch(src, /referral_discount\|\|0\)\+Number\(o\.rewards_voucher_discount/, "no column summing left behind");
 });

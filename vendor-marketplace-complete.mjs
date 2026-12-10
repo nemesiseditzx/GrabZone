@@ -929,16 +929,17 @@ async function track(req,e,id){const o=await one(e,'SELECT * FROM orders WHERE u
   const statuses=vs.map(v=>String(v.status||'New'));let canonical=o.status||'New';if(statuses.length){if(statuses.every(s=>s==='Delivered'))canonical='Delivered';else if(statuses.every(s=>s==='Cancelled'))canonical='Cancelled';else if(statuses.every(s=>s==='Shipped'))canonical='Shipped';else if(statuses.every(s=>s==='Processing'))canonical='Processing';else if(statuses.every(s=>s==='Confirmed'))canonical='Confirmed';else if(statuses.every(s=>s==='Contacting'))canonical='Contacting';else if(statuses.some(s=>s==='Shipped'))canonical='Shipped';else if(statuses.some(s=>s==='Processing'))canonical='Processing';else if(statuses.some(s=>s==='Confirmed'))canonical='Confirmed';else if(statuses.some(s=>s==='Contacting'))canonical='Contacting';}return json({order:{...o,order_number:o.order_number,tracking_id:o.public_tracking_id,status:canonical},vendors:vs})}
 async function handle(req,e){try{if(req.method==='OPTIONS')return gzPreflight(req,e);const r=await api(req,e);if(r)return gzApplyCors(r,req,e);return legacy.fetch(req,e)}catch(err){console.error('GrabZone vendor marketplace request failed',err);return gzApplyCors(json({error:'Internal server error'},500),req,e)}}
 /* Canonical discount for an order total.
-   discount_amount already folds in the vendor-coupon, rewards-voucher and mystery
-   discounts (see the create_public_order insert in worker.mjs), while GrabPoints are
-   tracked separately, so re-summing the individual columns both omits vendor coupons
-   on current orders and double-counts legacy rows (GZ-0002 stores the same ৳10 in
-   referral_discount and vendor_coupon_discount). Only when discount_amount was never
-   written do we fall back to adding the parts up. */
+   discount_amount is the discount that was actually applied at checkout: the live
+   create_public_order insert writes vendor coupon + rewards voucher + mystery box into
+   it, and the legacy insert wrote the referral discount into it too. GrabPoints are
+   stored separately and are not part of discount_amount.
+
+   Deliberately NO fallback to the individual columns. Legacy rows exist where
+   referral_discount was recorded but never applied to the total (GZ-0007: ৳500 + ৳120
+   = ৳620 with referral_discount 10 and discount_amount 0), so summing the columns
+   there would silently drop a payable total by ৳10 on the next status update.
+   Recomputation must be a no-op unless shipping actually changed. */
 export function orderDiscountTotal(row){
-  const stored=Number(row?.discount_amount||0);
-  const points=Number(row?.grabpoints_discount||0);
-  if(stored>0)return stored+points;
-  return Number(row?.referral_discount||0)+Number(row?.rewards_voucher_discount||0)+Number(row?.mystery_discount||0)+Number(row?.vendor_coupon_discount||0)+points;
+  return Number(row?.discount_amount||0) + Number(row?.grabpoints_discount||0);
 }
 export default {fetch:handle};
