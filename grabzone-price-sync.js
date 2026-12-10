@@ -41,6 +41,21 @@
       });
     }
     if (span.textContent !== text) span.textContent = text;
+
+    // keep the SAVE badge honest: it was computed from the old headline price
+    var oldEl = priceBox.querySelector(".old");
+    var badge = priceBox.querySelector(".gzp-savings");
+    if (oldEl && badge) {
+      var was = Number(String(oldEl.textContent || "").replace(/[^\d.]/g, ""));
+      var now = Number(String(text).replace(/[^\d.]/g, "").split("-")[0]) || 0;
+      if (was > 0 && now > 0 && was > now) {
+        var save = was - now;
+        var pct = Math.round((save / was) * 100);
+        badge.textContent = "SAVE \u09F3" + save.toLocaleString("en-BD") + " \u00B7 " + pct + "%";
+      } else if (now >= was && was > 0) {
+        badge.remove();
+      }
+    }
     priceBox.dataset.gzPriceSynced = "1";
   }
 

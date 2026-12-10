@@ -4,7 +4,7 @@ body{background:#f6f6f2;color:#111}.wrap{max-width:1180px;margin:auto;padding:28
   <link rel="stylesheet" href="/grabzone-unified-panel-nav.css?v=20260927a">
 
 <link rel="stylesheet" href="/grabzone-dashboard-motion.css?v=20260927motion1">
-<link rel="stylesheet" href="/grabzone-ui-unified.css?v=20261210-ui2">
+<link rel="stylesheet" href="/grabzone-ui-unified.css?v=20261210-ui3">
 </head><body><div class="wrap"><div class="top"><div><div class="kicker">GRABZONE MARKETPLACE</div><h1>Order Control Center</h1><div class="muted">Admin and vendor order data use the same order, status and shipment records.</div></div><a class="btn" href="/vendor-admin.html">Back</a></div><div class="card"><form id="form" class="search"><input id="id" placeholder="Order number, GZ tracking ID or order ID" required><button class="primary">Search Order</button></form></div><div id="result"></div></div><script>
 const $=x=>document.getElementById(x),esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),money=n=>'৳'+Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2});
 const statuses=['New','Contacting','Confirmed','Processing','Shipped','Delivered','Cancelled'];
@@ -21,5 +21,5 @@ document.addEventListener('change',e=>{if(e.target.matches('.status'))saveStatus
 document.addEventListener('click',e=>{const a=e.target.closest('.addShip');if(a){shipmentForm(a.dataset.id,null);return}const x=e.target.closest('.editShip');if(x)shipmentForm(x.dataset.vendor,{id:x.dataset.id,courier:x.dataset.courier,tracking:x.dataset.tracking,url:x.dataset.url,status:x.dataset.status})});
 $('form').onsubmit=e=>{e.preventDefault();load($('id').value.trim())};const q=new URLSearchParams(location.search).get('order_id');if(q){$('id').value=q;load(q)}
 </script>  <script defer src="/grabzone-unified-panel-nav.js?v=20260927a"></script>
-<script src="/grabzone-ui-motion.js?v=20261210-ui2" defer></script>
+<script src="/grabzone-ui-motion.js?v=20261210-ui3" defer></script>
 </body></html>
