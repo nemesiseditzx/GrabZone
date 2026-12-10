@@ -26,7 +26,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com https://fonts.googleapis.com",
-  "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://www.google-analytics.com https://region1.google-analytics.com https://connect.facebook.net https://www.facebook.com https://cloudflareinsights.com",
+  "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://*.protect.clerk.com:* https://www.google-analytics.com https://region1.google-analytics.com https://connect.facebook.net https://www.facebook.com https://cloudflareinsights.com",
   "worker-src 'self' blob:",
   "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://www.facebook.com",
   "form-action 'self'",
