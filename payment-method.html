@@ -51,7 +51,7 @@
 <script src="/grabzone-animation-controller.js?v=20260922full-animation1"></script>
   <link rel="stylesheet" href="grabzone-ui-consistency.css?v=20260923ui">
 <link rel="stylesheet" href="/grabzone-customer-apple-nav.css?v=20260927">
-<link rel="stylesheet" href="/grabzone-ui-unified.css?v=20261210-ui1">
+<link rel="stylesheet" href="/grabzone-ui-unified.css?v=20261210-ui2">
 </head>
 <body>
 <main class="payment-page">
@@ -88,6 +88,6 @@ function applyFavicon(){const logo=safeUrl(SITE.logo_url);if(!logo)return;let f=
 function renderPaymentMethods(methods){const grid=document.getElementById('paymentMethodsGrid');if(!grid)return;const list=(methods||[]).filter(x=>x&&x.enabled!==false&&(String(x.id||'').toLowerCase()==='cod'||/cash\s*on\s*delivery/i.test(String(x.name_en||x.name_bn||x.name||'')))).sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));if(!list.length){grid.innerHTML='<div class="payment-empty">'+esc(FALLBACK[LANG].unavailable)+'</div>';return}grid.innerHTML=list.map(m=>{const name=textFor(m,'name')||'Payment Method';const desc=LANG==='bn'?'Checkout-এ দেখানো সম্পূর্ণ total bill পণ্য হাতে পাওয়ার সময় Cash on Delivery-তে পরিশোধ করবেন। কোনো advance payment বা delivery charge আগে দিতে হবে না।':'Pay the full total shown at checkout by Cash on Delivery when your order arrives. No advance payment or delivery charge is required upfront.';const note=LANG==='bn'?'আগে থেকে কোনো delivery charge, advance fee বা ব্যক্তিগত payment পাঠাবেন না। Checkout-এর total-ই final amount।':'Do not send any delivery charge, advance fee or private payment upfront. The checkout total is the final amount.';const logo=safeUrl(m.logo_url);return `<article class="payment-card"><div class="payment-icon-wrap">${logo?`<img class="payment-logo" src="${esc(logo)}" alt="${esc(name)}">`:`<div class="payment-icon-fallback">${esc(String(name).slice(0,2))}</div>`}</div><h2>${esc(name)}</h2><p>${esc(desc)}</p>${note?`<div class="payment-note"><strong>${esc(FALLBACK[LANG].important)}:</strong> ${esc(note)}</div>`:''}</article>`}).join('')}
 document.addEventListener('DOMContentLoaded',init);
 </script>
-<script src="/grabzone-ui-motion.js?v=20261210-ui1" defer></script>
+<script src="/grabzone-ui-motion.js?v=20261210-ui2" defer></script>
 </body>
 </html>
