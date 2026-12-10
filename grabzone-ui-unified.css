@@ -96,6 +96,31 @@ body.gz-ui-ready .content {
   max-width: min(100%, var(--gz-rail));
 }
 
+/* ---------- price sync output ---------- */
+.gz-price-now {
+  font: inherit;
+  font-weight: 900;
+  letter-spacing: -.01em;
+}
+.gz-vp-price {
+  margin: 14px 0 4px;
+  font-size: 18px;
+  font-weight: 900;
+  text-align: center;
+  color: var(--gz-ink, #16181c);
+}
+
+/* ---------- card corners: the one thing worth forcing ---------- */
+.product-card,
+.mp-product,
+.gz-home-brand-card,
+.gz-p5-card,
+.gz-v2-panel,
+.panel,
+.tile {
+  border-radius: var(--gz-radius) !important;
+}
+
 /* ---------- reduced motion: honour the OS setting ---------- */
 @media (prefers-reduced-motion: reduce) {
   .gz-rev,

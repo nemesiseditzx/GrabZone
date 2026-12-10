@@ -129,6 +129,13 @@
     });
   }
 
+  function paintHeadlineWhenReady(label, tries) {
+    var detail = document.querySelector("#productDetail .detail-price");
+    if (detail) { setHeadline(detail, label); return; }
+    if ((tries || 0) > 40) return;
+    setTimeout(function () { paintHeadlineWhenReady(label, (tries || 0) + 1); }, 120);
+  }
+
   function load() {
     state.productId = productId();
     if (!state.productId) return;
@@ -141,8 +148,7 @@
         state.ready = true;
         var prices = state.variations.map(priceOf).filter(function (n) { return n > 0; });
         var label = headlineFor(prices);
-        var detail = document.querySelector("#productDetail .detail-price");
-        if (label && detail) setHeadline(detail, label);
+        if (label) paintHeadlineWhenReady(label, 0);
         normaliseImages(document);
         watchPickers();
       })

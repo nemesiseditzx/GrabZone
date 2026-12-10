@@ -94,7 +94,7 @@ body{background:#f7f6f3!important}
 <script src="/cart.js?v=20260924-color-swatches-v2"></script>
   
 <link rel="stylesheet" href="/grabzone-dashboard-motion.css?v=20260927motion1">
-<link rel="stylesheet" href="/grabzone-ui-unified.css?v=20261210-ui1">
+<link rel="stylesheet" href="/grabzone-ui-unified.css?v=20261210-ui2">
 </head>
 <body><div id="app"></div>
 <script>
@@ -139,5 +139,5 @@ async function render(v,products){
  async function init(){try{const slug=new URLSearchParams(location.search).get('slug')||location.pathname.match(/^\/store\/([^/]+)/)?.[1]||'';if(!slug)throw Error('Store not selected');const d=await get('/api/marketplace/store?slug='+encodeURIComponent(slug));await render(d.vendor,d.products||[])}catch(e){document.querySelector('#app').innerHTML='<div style="padding:70px 20px;text-align:center;font-family:system-ui"><h2>Store unavailable</h2><p>'+esc(e.message)+'</p><a href="/marketplace" style="color:#f65b0a;font-weight:800">← Marketplace</a></div>';document.querySelector('#app').classList.add('gz-ready')}}
  init()
 })()
-</script><script src="/grabzone-ui-motion.js?v=20261210-ui1" defer></script>
+</script><script src="/grabzone-ui-motion.js?v=20261210-ui2" defer></script>
 </body></html>
