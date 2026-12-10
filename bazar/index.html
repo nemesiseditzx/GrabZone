@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrabBazar — Grab what's trending. Cash on Delivery in Bangladesh.</title>
+<meta name="description" content="GrabBazar — trending gadgets, fashion and home essentials with Cash on Delivery across all 64 districts of Bangladesh. Earn GrabPoints on every delivered order.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/bazar/assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%23FF6B00'/><text y='72' x='50' text-anchor='middle' font-size='62' font-family='Inter,sans-serif' font-weight='900' fill='white'>G</text></svg>">
+</head>
+<body>
+<div id="site-header"></div>
+
+<main>
+  <div class="wrap">
+    <!-- HERO -->
+    <section class="hero" id="hero" aria-label="Featured offers"></section>
+
+    <div class="hero-side">
+      <a class="promo-card" href="/shop.html?filter=deals">
+        <div>
+          <span class="eyebrow" style="color:rgba(255,255,255,.8)">Today's drop</span>
+          <h3 style="margin-top:8px">Up to 33% off<br>trending gadgets</h3>
+        </div>
+        <span class="go">Shop the deals →</span>
+      </a>
+      <a class="promo-card alt" href="/account.html#points">
+        <div>
+          <span class="eyebrow" style="color:rgba(255,255,255,.8)">GrabPoints</span>
+          <h3 style="margin-top:8px">Earn up to 5%<br>back as points</h3>
+        </div>
+        <span class="go">Join rewards →</span>
+      </a>
+    </div>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Cash on Delivery</span><span>64 Districts</span><span>7-Day Return</span><span>GrabPoints Rewards</span><span>Verified Quality</span><span>Fast Dispatch</span>
+        <span>Cash on Delivery</span><span>64 Districts</span><span>7-Day Return</span><span>GrabPoints Rewards</span><span>Verified Quality</span><span>Fast Dispatch</span>
+      </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Shop by category</h2>
+          <p>Everything from borkha and panjabi to power banks and kitchen tools — picked for Bangladeshi homes.</p>
+        </div>
+        <a class="link-more" href="/shop.html">All products →</a>
+      </div>
+      <div class="cat-row" id="home-cats"></div>
+    </section>
+
+    <!-- FEATURED -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Trending right now</h2>
+          <p>Fresh deals · Cash on Delivery · live stock straight from the warehouse.</p>
+        </div>
+        <a class="link-more" href="/shop.html?sort=popular">View all →</a>
+      </div>
+      <div class="product-grid" id="featured-grid"></div>
+    </section>
+
+    <!-- STORES -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>Featured stores</h2>
+          <p>Trusted in-house collections and verified brand partners.</p>
+        </div>
+        <a class="link-more" href="/shop.html">Browse brands →</a>
+      </div>
+      <div class="brand-row" id="brands-row"></div>
+    </section>
+  </div>
+
+  <!-- HOW TO ORDER -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Easy ordering</span>
+          <h2 style="margin-top:8px">Five steps, zero advance payment</h2>
+          <p>From picking a product to earning GrabPoints — the whole flow is simple and transparent.</p>
+        </div>
+        <a class="link-more" href="/payment.html">Delivery & payment →</a>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="alert info" style="margin-top:18px">
+        <b>Remember:</b> the delivery charge is never part of a tier or cashback calculation. If the checkout phone number matches a rewards account, eligible delivered orders credit GrabPoints automatically — no separate join step needed.
+      </div>
+    </div>
+  </section>
+
+  <!-- REWARDS -->
+  <div class="wrap">
+    <section class="section" style="padding-top:34px">
+      <div class="rewards-band">
+        <div>
+          <span class="eyebrow" style="color:var(--orange-2)">GrabBazar rewards</span>
+          <h2 style="margin-top:10px">Earn. Grab. Repeat.</h2>
+          <p>Create your optional rewards account to earn GrabPoints, unlock membership tiers and redeem points on future orders. Points are credited the moment an eligible order is delivered.</p>
+          <div class="tier-row" id="tier-row"></div>
+        </div>
+        <div style="position:relative;z-index:1">
+          <a class="btn btn-accent btn-lg btn-block" href="/account.html#register">Open GrabPoints</a>
+          <a class="btn btn-outline-white btn-lg btn-block" style="margin-top:10px" href="/account.html#points">My rewards</a>
+          <p class="small" style="margin-top:14px;color:rgba(255,255,255,.5)">1 point = ৳0.50 off · minimum 100 points to redeem</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST -->
+    <div class="trustbar">
+      <div><span class="t-ico">🚚</span><span><b>Cash on Delivery</b><span>Pay when it arrives</span></span></div>
+      <div><span class="t-ico">🇧🇩</span><span><b>All 64 districts</b><span>Nationwide network</span></span></div>
+      <div><span class="t-ico">↩</span><span><b>7-day returns</b><span>No-questions exchange</span></span></div>
+      <div><span class="t-ico">🎁</span><span><b>GrabPoints</b><span>Up to 5% cashback</span></span></div>
+    </div>
+  </div>
+
+  <!-- NEW ARRIVALS -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>New arrivals</h2>
+          <p>Just landed in the warehouse.</p>
+        </div>
+        <a class="link-more" href="/shop.html?sort=newest">See what's new →</a>
+      </div>
+      <div class="product-grid" id="new-grid"></div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="/bazar/assets/app.js"></script>
+<script>
+(async function () {
+  await GB.boot('shop');
+  const { $, esc, money, productCard, skeletonGrid, state } = GB;
+
+  /* ---------------------------------------------------------------- hero */
+  const hero = $('#hero');
+  const slides = (state.banners.length ? state.banners : [
+    { title: "Grab what's trending.", subtitle: 'Fresh deals • Cash on Delivery', cta: 'Shop Now', link: '/shop.html' }
+  ]);
+  hero.innerHTML = slides.map((b, i) => `
+    <div class="hero-slide ${i === 0 ? 'on' : ''}">
+      <div class="hero-copy">
+        <span class="hero-kicker">✦ ${esc(state.settings.store_name || 'GrabBazar')} Marketplace</span>
+        <h1>${esc(b.title)}</h1>
+        <p class="lead">${esc(b.subtitle || 'Order directly from the website. Cash on delivery, all over Bangladesh.')}</p>
+        <div class="hero-cta">
+          <a class="btn btn-accent btn-lg" href="${esc(b.link || '/shop.html')}">${esc(b.cta || 'Shop Now')}</a>
+          <a class="btn btn-outline-white btn-lg" href="#how">How it works →</a>
+        </div>
+      </div>
+      ${i === 0 ? '<div class="hero-art" id="hero-art"></div>' : ''}
+    </div>`).join('') +
+    (slides.length > 1 ? `<div class="hero-dots">${slides.map((_, i) => `<button class="${i === 0 ? 'on' : ''}" data-slide="${i}" aria-label="Slide ${i + 1}"></button>`).join('')}</div>` : '');
+
+  if (slides.length > 1) {
+    let idx = 0;
+    const go = (n) => {
+      idx = (n + slides.length) % slides.length;
+      GB.$$('.hero-slide').forEach((s, i) => s.classList.toggle('on', i === idx));
+      GB.$$('.hero-dots button').forEach((b, i) => b.classList.toggle('on', i === idx));
+    };
+    GB.$$('.hero-dots button').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.slide))));
+    setInterval(() => go(idx + 1), 6000);
+  }
+
+  /* ----------------------------------------------------------- categories */
+  $('#home-cats').innerHTML = state.categories.map((c) =>
+    `<a class="chip" href="/shop.html?category=${encodeURIComponent(c.slug)}">${esc(c.icon || '')} ${esc(c.name)} <span class="muted" style="font-size:11px">${c.product_count}</span></a>`
+  ).join('') + `<a class="chip" href="/shop.html" style="background:var(--ink);color:#fff;border-color:var(--ink)">All products →</a>`;
+
+  /* ------------------------------------------------------------- products */
+  $('#featured-grid').innerHTML = skeletonGrid(8);
+  $('#new-grid').innerHTML = skeletonGrid(4);
+  const [feat, fresh] = await Promise.all([
+    GB.api('/api/products?limit=8&sort=popular', { auth: false }),
+    GB.api('/api/products?limit=4&sort=newest', { auth: false })
+  ]);
+  $('#featured-grid').innerHTML = feat.items.map(productCard).join('');
+  $('#new-grid').innerHTML = fresh.items.map(productCard).join('');
+  GB.bindCards($('#featured-grid'));
+  GB.bindCards($('#new-grid'));
+
+  /* ------------------------------------------------------------ hero art */
+  const art = $('#hero-art');
+  if (art) {
+    const tiles = feat.items.slice(0, 3);
+    art.innerHTML = tiles.map((p) => `<div class="tile"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></div>`).join('') +
+      `<div class="float-pill">⚡ <b>${feat.total}</b> products · COD</div>`;
+  }
+
+  /* ---------------------------------------------------------------- brands */
+  $('#brands-row').innerHTML = state.brands.map((b) => `
+    <a class="brand-card" href="/shop.html?brand=${encodeURIComponent(b.slug)}">
+      <div class="brand-mark" style="width:38px;height:38px;font-size:15px">${esc(b.name[0])}</div>
+      <h4>${esc(b.name)}</h4>
+      <span class="count">${b.product_count} products</span>
+      <span class="link-more" style="font-size:12px">View store →</span>
+    </a>`).join('');
+
+  /* ----------------------------------------------------------------- steps */
+  const steps = [
+    ['01', '🛍️', 'Pick your product', 'Browse the shop, check the price and details, then add your picks to the cart.'],
+    ['02', '🧾', 'Complete checkout', 'Give your name, phone, address and any coupon. Use the same phone as your rewards account.'],
+    ['03', '📞', 'Order verification', 'Our team calls to verify your details, then confirms the order.'],
+    ['04', '🚚', 'Delivery', `Delivery charge is ${money(state.settings.delivery_charge || 130)} — separate from product price and never part of cashback.`],
+    ['05', '🎁', 'Earn GrabPoints', 'When an eligible order is delivered, cashback value lands in your account as GrabPoints automatically.']
+  ];
+  $('#steps').innerHTML = steps.map(([n, ico, h, p]) => `
+    <div class="step"><span class="num">${n}</span><span class="ico">${ico}</span><h4>${h}</h4><p>${p}</p></div>`).join('');
+
+  /* ----------------------------------------------------------------- tiers */
+  $('#tier-row').innerHTML = (state.tiers || []).map((t) =>
+    `<div class="tier-pill"><b>${esc(t.name)}</b> · ${t.cashback}% · ${t.min}+ pts</div>`).join('');
+})();
+</script>
+</body>
+</html>
