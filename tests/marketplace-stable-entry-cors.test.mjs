@@ -45,7 +45,7 @@ test('stable Worker applies CORS to the final response from every routed handler
   const entry = await readFile(new URL('../marketplace-stable-entry.mjs', import.meta.url), 'utf8');
   assert.match(entry, /url\.hostname\.endsWith\('\.workers\.dev'\)/);
   assert.match(entry, /url\.hostname='grabzone\.tech'/);
-  assert.match(entry, /const res=await gzFinalize\(req,env,await gzRoute\(req,env,ctx\)\);return gzApplyCors\(res,req,env\)/);
+  assert.match(entry, /const res=await gzFinalize\(req,env,await gzRoute\(req,env,ctx\)\);return gzApplyCors\(gzSecure\(res\),req,env\)/);
 });
 
 test('account clean URL is served by Cloudflare Assets as account.html', async () => {
