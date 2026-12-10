@@ -1,0 +1,339 @@
+/*!
+ * GrabZone — "Atelier" design system (UI v3).
+ * Loaded last, after grabzone-ui-v2.css, on every page.
+ *
+ * Editorial fashion-store direction: ivory canvas, deep charcoal ink, one terracotta
+ * accent, serif display type against a tracked sans UI, thin rules instead of boxes,
+ * rectangular buttons instead of pills, image-forward cards with a slow zoom.
+ *
+ * Only visual properties change — no display/grid rewrites, so every JS hook and the
+ * mobile layout keep working. Data, copy, policy text and routes are untouched.
+ */
+
+:root {
+  --ador-ivory: #faf7f2;
+  --ador-paper: #fffdfa;
+  --ador-ink: #16130f;
+  --ador-ink-2: #4a443c;
+  --ador-ink-3: #8a8177;
+  --ador-line: rgba(22, 19, 15, .12);
+  --ador-line-2: rgba(22, 19, 15, .22);
+  --ador-accent: #b8452a;
+  --ador-accent-2: #d05c3c;
+  --ador-serif: "Playfair Display", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --ador-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --ador-r: 6px;
+  --ador-r-lg: 10px;
+  --ador-ease: cubic-bezier(.2, .7, .3, 1);
+}
+
+/* ================= CANVAS + TYPE ================= */
+:root:root body,
+:root:root body.gz-theme {
+  background: var(--ador-ivory) !important;
+  color: var(--ador-ink) !important;
+  font-family: var(--ador-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+:root:root .header nav a,
+:root:root body.gz-theme .header nav a {
+  font-family: var(--ador-sans) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: .14em !important;
+  text-transform: uppercase;
+}
+:root:root h1,
+:root:root h2,
+:root:root .hero-title,
+:root:root [class*="hero-title"],
+:root:root .gz-v2-head h2 {
+  font-family: var(--ador-serif) !important;
+  font-weight: 500 !important;
+  letter-spacing: -.02em !important;
+  line-height: 1.06 !important;
+  color: var(--ador-ink) !important;
+}
+:root:root h3,
+:root:root h4 {
+  font-family: var(--ador-sans) !important;
+  font-weight: 700 !important;
+  letter-spacing: .01em;
+}
+:root:root p,
+:root:root li,
+:root:root .product-name,
+:root:root td,
+:root:root label {
+  font-family: var(--ador-sans);
+  color: var(--ador-ink-2);
+}
+:root:root .product-name { font-weight: 600 !important; letter-spacing: .005em; }
+:root:root .price { font-family: var(--ador-sans) !important; font-weight: 700 !important; letter-spacing: -.01em; }
+:root:root a { color: var(--ador-ink); }
+
+/* ================= HEADER ================= */
+:root:root .header {
+  height: 72px !important;
+  min-height: 72px !important;
+  max-height: 72px !important;
+  padding: 0 clamp(16px, 3vw, 40px) !important;
+  background: rgba(250, 247, 242, .92) !important;
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  border: 0 !important;
+  border-bottom: 1px solid var(--ador-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  top: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+:root:root body.gz-elev .header {
+  box-shadow: 0 1px 0 var(--ador-line), 0 8px 28px rgba(22, 19, 15, .06) !important;
+}
+:root:root .header .brand-mark img { height: 30px !important; max-height: 30px !important; width: auto !important; }
+:root:root .header .brand-name {
+  font-family: var(--ador-serif) !important;
+  font-size: 19px !important;
+  font-weight: 500 !important;
+  letter-spacing: .16em !important;
+  text-transform: uppercase;
+}
+:root:root .header nav a {
+  font-family: var(--ador-sans) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: .14em !important;
+  text-transform: uppercase;
+  color: var(--ador-ink-2) !important;
+  padding: 10px 12px !important;
+  border-radius: 0 !important;
+  background: none !important;
+  position: relative;
+}
+:root:root .header nav a::after {
+  content: "";
+  position: absolute;
+  left: 12px; right: 12px; bottom: 6px;
+  height: 1px;
+  background: var(--ador-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s var(--ador-ease);
+}
+:root:root .header nav a:hover::after,
+:root:root .header nav a:focus-visible::after { transform: scaleX(1); }
+:root:root .header nav a:hover { color: var(--ador-ink) !important; }
+
+/* ================= BUTTONS ================= */
+:root:root .btn,
+:root:root .dark-btn,
+:root:root .gz-btn,
+:root:root button.dark-btn {
+  font-family: var(--ador-sans) !important;
+  border-radius: var(--ador-r) !important;
+  min-height: 46px !important;
+  padding: 12px 26px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: .16em !important;
+  text-transform: uppercase;
+  box-shadow: none;
+  transition: background-color .3s var(--ador-ease), color .3s var(--ador-ease),
+              border-color .3s var(--ador-ease), transform .3s var(--ador-ease);
+}
+:root:root .btn-dark,
+:root:root .dark-btn {
+  background: var(--ador-ink) !important;
+  color: var(--ador-ivory) !important;
+  border: 1px solid var(--ador-ink) !important;
+}
+@media (hover: hover) {
+  :root:root .btn-dark:hover,
+  :root:root .dark-btn:hover {
+    background: var(--ador-accent) !important;
+    border-color: var(--ador-accent) !important;
+    color: #fff !important;
+    transform: translateY(-1px);
+  }
+}
+:root:root .btn:not(.btn-dark):not(.dark-btn) {
+  background: transparent !important;
+  color: var(--ador-ink) !important;
+  border: 1px solid var(--ador-line-2) !important;
+}
+:root:root .btn:not(.btn-dark):not(.dark-btn):hover {
+  border-color: var(--ador-ink) !important;
+  background: rgba(22, 19, 15, .03) !important;
+}
+
+/* ================= SECTIONS ================= */
+:root:root main > section {
+  padding-block: clamp(34px, 5vw, 76px) !important;
+  border-top: 1px solid var(--ador-line);
+}
+:root:root main > section:first-of-type { border-top: 0; }
+:root:root main > section > h2,
+:root:root main h2 {
+  font-family: var(--ador-serif) !important;
+  font-size: clamp(30px, 3.6vw, 52px) !important;
+  font-weight: 500 !important;
+  letter-spacing: -.02em !important;
+  text-transform: none;
+}
+:root:root :where(.eyebrow, [class*="eyebrow"], .gz-v2-kicker) {
+  font-family: var(--ador-sans) !important;
+  font-size: 10.5px !important;
+  letter-spacing: .22em !important;
+  text-transform: uppercase;
+  color: var(--ador-accent) !important;
+  font-weight: 700 !important;
+}
+
+/* ================= CARDS ================= */
+:root:root .product-card { border-radius: var(--ador-r) !important; }
+:root:root .product-card .product-image {
+  border-radius: var(--ador-r) !important;
+  border: 1px solid var(--ador-line) !important;
+  background: var(--ador-paper) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+:root:root .product-card .product-image img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .9s var(--ador-ease), filter .5s var(--ador-ease);
+}
+@media (hover: hover) {
+  :root:root .product-card:hover .product-image img {
+    transform: scale(1.06);
+    filter: saturate(1.04);
+  }
+  :root:root .product-card:hover .product-image { border-color: var(--ador-line-2) !important; }
+}
+:root:root .mp-product,
+:root:root .panel,
+:root:root .card,
+:root:root .summary-card,
+:root:root .gz-v2-panel,
+:root:root .gz-home-brand-card {
+  border-radius: var(--ador-r) !important;
+  border-color: var(--ador-line) !important;
+  box-shadow: none !important;
+}
+
+/* ================= FORMS ================= */
+:root:root input,
+:root:root select,
+:root:root textarea {
+  font-family: var(--ador-sans) !important;
+  font-size: 14px !important;
+  min-height: 48px;
+  border-radius: var(--ador-r) !important;
+  border: 1px solid var(--ador-line-2) !important;
+  background: var(--ador-paper) !important;
+  color: var(--ador-ink) !important;
+  transition: border-color .25s var(--ador-ease), box-shadow .25s var(--ador-ease);
+}
+:root:root input:focus,
+:root:root select:focus,
+:root:root textarea:focus {
+  border-color: var(--ador-ink) !important;
+  box-shadow: 0 0 0 3px rgba(184, 69, 42, .14) !important;
+  outline: none !important;
+}
+
+/* ================= TABLES ================= */
+:root:root table thead th {
+  background: var(--ador-ivory) !important;
+  font-family: var(--ador-sans) !important;
+  font-size: 10px !important;
+  letter-spacing: .18em !important;
+  text-transform: uppercase;
+  color: var(--ador-ink-3) !important;
+  border-bottom: 1px solid var(--ador-line-2) !important;
+}
+:root:root table tbody tr:hover { background: rgba(184, 69, 42, .045) !important; }
+:root:root table td,
+:root:root table th { border-color: var(--ador-line) !important; }
+
+/* ================= FOOTER / BANDS ================= */
+:root:root footer {
+  background: var(--ador-ink);
+  color: rgba(250, 247, 242, .72);
+  border-top: 0;
+  padding-block: clamp(26px, 4vw, 48px) !important;
+}
+:root:root footer a { color: rgba(250, 247, 242, .86) !important; }
+:root:root footer a:hover { color: #fff !important; }
+
+/* ================= MISC ================= */
+:root:root ::selection { background: rgba(184, 69, 42, .18); color: var(--ador-ink); }
+:root:root .tag,
+:root:root [class*="badge"] {
+  border-radius: 2px !important;
+  font-family: var(--ador-sans) !important;
+  font-size: 9.5px !important;
+  letter-spacing: .14em !important;
+  text-transform: uppercase;
+}
+:root:root ::-webkit-scrollbar { width: 9px; height: 9px; }
+:root:root ::-webkit-scrollbar-thumb {
+  background: rgba(22, 19, 15, .22);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* ================= MOTION (classes applied by grabzone-ador.js) ================= */
+@keyframes ador-rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ador-page {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ador-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+:root:root .ador-hero-in {
+  animation: ador-rise .9s var(--ador-ease) both;
+  animation-delay: var(--ador-delay, 0ms);
+}
+:root:root .ador-wait {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .7s var(--ador-ease), transform .7s var(--ador-ease);
+}
+:root:root .ador-in {
+  opacity: 1 !important;
+  transform: none !important;
+}
+:root:root body.ador-ready > main,
+:root:root body.ador-ready #app,
+:root:root body.ador-ready .content {
+  animation: ador-page .5s var(--ador-ease) both;
+}
+:root:root .ador-ticker {
+  display: flex !important;
+  align-items: center;
+  gap: 48px;
+  white-space: nowrap;
+  animation: ador-marquee 26s linear infinite;
+  will-change: transform;
+}
+:root:root .ador-ticker:hover { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root *,
+  :root:root *::before,
+  :root:root *::after { transition: none !important; animation: none !important; }
+  :root:root .product-card:hover .product-image img { transform: none !important; }
+}
