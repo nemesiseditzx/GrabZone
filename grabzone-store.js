@@ -111,8 +111,18 @@
         head.appendChild(all);
         sec.appendChild(head);
         sec.appendChild(cats);
-        host.parentNode && host.parentNode.insertBefore(sec, host.nextSibling);
+        var shopEl = document.getElementById("shop");
+        if (shopEl && shopEl.parentNode) shopEl.parentNode.insertBefore(sec, shopEl);
+        else if (host.parentNode) host.parentNode.insertBefore(sec, host.nextSibling);
       }
+    }
+
+    /* ---------- 4b. legacy rails ---------- */
+    var brands = document.querySelector(".gz-home-brands-section");
+    var catsSec = document.querySelector(".gz-cats");
+    if (brands && catsSec && brands.parentNode) {
+      brands.parentNode.removeChild(brands);
+      catsSec.parentNode.insertBefore(brands, catsSec.nextSibling);
     }
 
     /* ---------- 5. deals strip ---------- */
@@ -173,6 +183,8 @@
         '<a href="https://www.instagram.com/grabzoneofficial/" target="_blank" rel="noopener">Instagram</a>' +
         '<a href="https://wa.me/qr/AHVETNPRSU53O1" target="_blank" rel="noopener">WhatsApp</a>' +
         '<a href="https://t.me/grabzoneofficial" target="_blank" rel="noopener">Telegram</a></div></div>';
+      var chooser = document.querySelector('.contact-chooser');
+      if (chooser) c.querySelector('.gz-contact-inner').appendChild(chooser);
       main.appendChild(c);
     }
 
