@@ -1,0 +1,112 @@
+/*!
+ * GrabZone unified UI layer — loaded LAST on every page.
+ *
+ * Additive polish only: no layout rewrites, no display overrides. Every rule here is
+ * low-specificity (:where) or opt-in (.gz-rev / .gz-elev), so the page-specific sheets
+ * keep winning and nothing collapses. Motion respects prefers-reduced-motion.
+ */
+
+:root {
+  --gz-radius-sm: 10px;
+  --gz-radius: 16px;
+  --gz-radius-lg: 22px;
+  --gz-shadow-1: 0 1px 2px rgba(16, 22, 29, .06), 0 2px 8px rgba(16, 22, 29, .05);
+  --gz-shadow-2: 0 8px 24px rgba(16, 22, 29, .10), 0 2px 6px rgba(16, 22, 29, .05);
+  --gz-shadow-3: 0 18px 48px rgba(16, 22, 29, .16);
+  --gz-ease: cubic-bezier(.22, .61, .36, 1);
+  --gz-ring: 0 0 0 3px rgba(244, 119, 33, .28);
+  --gz-rail: 1440px;
+  --gz-gutter: clamp(16px, 3.2vw, 41px);
+}
+
+/* ---------- coherent surface treatment ---------- */
+:where(.product-card, .mp-product, .gz-home-brand-card, .card, .panel, .gz-v2-panel,
+       .gz-p5-card, .step, .stat, .gz-stat, .tile) {
+  border-radius: var(--gz-radius);
+  transition: transform .28s var(--gz-ease), box-shadow .28s var(--gz-ease),
+              border-color .28s var(--gz-ease);
+}
+
+@media (hover: hover) {
+  :where(.product-card, .mp-product, .gz-home-brand-card, .gz-p5-card, .tile):hover {
+    transform: translateY(-3px);
+    box-shadow: var(--gz-shadow-2);
+  }
+}
+
+/* ---------- buttons, links, inputs feel alive ---------- */
+:where(button, .btn, .gz-btn, a.btn, input[type="submit"], .dark-btn) {
+  transition: transform .16s var(--gz-ease), box-shadow .24s var(--gz-ease),
+              background-color .24s var(--gz-ease), border-color .24s var(--gz-ease),
+              color .24s var(--gz-ease), opacity .2s linear;
+  will-change: transform;
+}
+:where(button, .btn, .gz-btn, a.btn, .dark-btn):active {
+  transform: translateY(1px) scale(.995);
+}
+:where(button, .btn, .gz-btn, a.btn, .dark-btn):focus-visible,
+:where(a, input, select, textarea):focus-visible {
+  outline: none;
+  box-shadow: var(--gz-ring);
+  border-radius: var(--gz-radius-sm);
+}
+
+:where(input, select, textarea) {
+  transition: border-color .2s var(--gz-ease), box-shadow .2s var(--gz-ease),
+              background-color .2s var(--gz-ease);
+}
+
+:where(a) { transition: color .2s var(--gz-ease), opacity .2s var(--gz-ease); }
+
+/* ---------- images stop popping in ---------- */
+:where(img) {
+  transition: opacity .35s var(--gz-ease), filter .35s var(--gz-ease);
+}
+
+/* ---------- sticky header gets elevation once you scroll ---------- */
+body.gz-elev :where(header, .header, .site-header, .gz-header) {
+  box-shadow: 0 6px 20px rgba(16, 22, 29, .10);
+  transition: box-shadow .3s var(--gz-ease);
+}
+
+/* ---------- scroll reveal (opt-in via .gz-rev) ---------- */
+.gz-rev {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .6s var(--gz-ease), transform .6s var(--gz-ease);
+}
+.gz-rev.gz-rev-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- page fade ---------- */
+@keyframes gz-ui-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+body.gz-ui-ready > main,
+body.gz-ui-ready #app,
+body.gz-ui-ready .content {
+  animation: gz-ui-fade .38s var(--gz-ease) both;
+}
+
+/* ---------- shared rail for the header/footer band ---------- */
+:where(body > header .container, body > header > .inner, .site-header .container) {
+  max-width: min(100%, var(--gz-rail));
+}
+
+/* ---------- reduced motion: honour the OS setting ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .gz-rev,
+  .gz-rev.gz-rev-in,
+  body.gz-ui-ready > main,
+  body.gz-ui-ready #app,
+  body.gz-ui-ready .content {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  :where(button, .btn, .card, .product-card, .mp-product, img) { transition: none !important; }
+}
