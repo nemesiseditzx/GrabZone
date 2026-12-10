@@ -39,8 +39,8 @@ function product(row, categoriesById) {
   return {
     id: row.id,
     name: row.name,
-    slug: row.slug || row.id,
-    price: Number(row.price || 0),
+    slug: row.id,
+    price: Number(row.sale_price ?? row.price ?? 0),
     old_price: row.old_price != null ? Number(row.old_price) : null,
     image_url: row.image_url || "",
     category: cat,
@@ -118,7 +118,7 @@ export async function bazaarApi(req, env) {
 
     const rows = await all(
       env,
-      `SELECT id,name,slug,price,old_price,image_url,category,category_id,vendor_id,description,tag,published
+      `SELECT id,name,price,sale_price,old_price,image_url,category,category_id,vendor_id,description,tag,published,stock
        FROM products WHERE COALESCE(published,1)=1 ORDER BY created_at DESC LIMIT ?`,
       [limit]
     );
@@ -137,9 +137,9 @@ export async function bazaarApi(req, env) {
     const id = decodeURIComponent(m[1]);
     const rows = await all(
       env,
-      `SELECT id,name,slug,price,old_price,image_url,category,category_id,vendor_id,description,tag,published
-       FROM products WHERE id=? OR slug=? LIMIT 1`,
-      [id, id]
+      `SELECT id,name,price,sale_price,old_price,image_url,category,category_id,vendor_id,description,tag,published,stock
+       FROM products WHERE id=? LIMIT 1`,
+      [id]
     );
     if (!rows.length) return json({ error: "Product not found" }, 404);
     const base = product(rows[0], {});
