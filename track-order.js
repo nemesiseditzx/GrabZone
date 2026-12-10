@@ -74,7 +74,7 @@
    const socialFooter=[['Facebook / Messenger','messenger'],['Instagram','instagram'],['WhatsApp','whatsapp']].map(([label,key])=>{const href=safeExternalLink(invoiceSiteSettings[key]);return href?'<a class="gz-invoice-social-link gz-social-'+key+'" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+socialIcons[key]+'<span>'+label+'</span></a>':''}).filter(Boolean).join('');
    const qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data='+encodeURIComponent(pointsUrl);
    const sum=Number(o.subtotal||0),shipping=Number(o.shipping_charge||0);
-   const discount=Number(o.referral_discount||0)+Number(o.rewards_voucher_discount||0)+Number(o.mystery_discount||0);
+   const discount=Number(o.discount_amount||0)+Number(o.grabpoints_discount||0);
    const total=Number(o.total||0);
    const money=n=>'৳'+Number(n||0).toLocaleString('en-BD');
    const bar=(id,value)=>'<div class="gz-invoice-barcode"><svg id="'+id+'" role="img" aria-label="Barcode '+esc(value)+'"></svg><small>'+esc(value)+'</small></div>';
