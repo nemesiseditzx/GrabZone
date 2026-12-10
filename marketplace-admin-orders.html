@@ -8,6 +8,7 @@ body{background:#f6f6f2;color:#111}.wrap{max-width:1180px;margin:auto;padding:28
 <link rel="stylesheet" href="/grabzone-ui-unified.css?v=20261210-ui3">
 <link rel="stylesheet" href="/grabzone-ui-v2.css?v=20261210-v2">
 <link rel="stylesheet" href="/grabzone-ador.css?v=20261211-ador1">
+<link rel="stylesheet" href="/grabzone-grabbazar.css?v=20261211-gb1">
 </head><body><div class="wrap"><div class="top"><div><div class="kicker">GRABZONE MARKETPLACE</div><h1>Order Control Center</h1><div class="muted">Admin and vendor order data use the same order, status and shipment records.</div></div><a class="btn" href="/vendor-admin.html">Back</a></div><div class="card"><form id="form" class="search"><input id="id" placeholder="Order number, GZ tracking ID or order ID" required><button class="primary">Search Order</button></form></div><div id="result"></div></div><script>
 const $=x=>document.getElementById(x),esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),money=n=>'৳'+Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2});
 const statuses=['New','Contacting','Confirmed','Processing','Shipped','Delivered','Cancelled'];
