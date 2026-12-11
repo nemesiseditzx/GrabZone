@@ -7,7 +7,7 @@
   "use strict";
 
   var CART_KEY = "grabzone_cart_v2";
-  var state = { products: [], categories: [], q: "", cat: "", sort: "new", cart: [] };
+  var state = { products: [], categories: [], q: "", cat: "", sort: "relevance", cart: [] };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -86,8 +86,8 @@
       if (q && String(p.name || "").toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
-    if (state.sort === "low") out.sort(function (a, b) { return priceOf(a).now - priceOf(b).now; });
-    else if (state.sort === "high") out.sort(function (a, b) { return priceOf(b).now - priceOf(a).now; });
+    if (state.sort === "price-low") out.sort(function (a, b) { return priceOf(a).now - priceOf(b).now; });
+    else if (state.sort === "price-high") out.sort(function (a, b) { return priceOf(b).now - priceOf(a).now; });
     else if (state.sort === "name") out.sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
     return out;
   }
@@ -187,9 +187,11 @@
       var f = s.closest("form");
       if (f) f.addEventListener("submit", function (e) { e.preventDefault(); state.q = s.value.trim(); paintGrid(); });
     }
-    var so = $("#sortSelect");
+    var so = $("#gzProductSort");
     if (so) so.addEventListener("change", function () { state.sort = so.value; paintGrid(); });
   }
+
+  window.GrabZoneCart = { open: openDrawer, close: closeDrawer, count: cartCount, total: cartTotal };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

@@ -11,6 +11,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/gz-ui.css?v=1">
 <link rel="icon" href="/favicon.png">
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1625544792515582');fbq('track','PageView');
+</script>
 </head>
 <body>
 
@@ -35,7 +40,7 @@
       <button class="search-btn" type="submit">Search</button>
     </form>
     <div class="header-actions">
-      <a class="act" href="/account">👤 <span>Account</span></a>
+      <a class="act" id="gzHeaderProfile" href="/account?mode=sign-in">👤 <span>Account</span></a>
       <a class="act" href="/track-order">📦 <span>Track</span></a>
       <button class="act cart-btn" data-open-cart type="button">🛒 <span>Cart</span> <i class="cart-count" style="display:none">0</i></button>
     </div>
@@ -65,6 +70,7 @@
           <div class="hero-cta">
             <a class="btn btn-primary" href="#products">এখনই শপ করুন</a>
             <a class="btn btn-ghost" href="/track-order">অর্ডার ট্র্যাক</a>
+            <a id="gzPublicPointsCheck" class="btn btn-dark" href="/account?tab=grabpoints">🎁 Open GrabPoints</a>
           </div>
           <ul class="trust">
             <li>ক্যাশ অন ডেলিভারি</li>
@@ -87,15 +93,15 @@
     </div>
   </section>
 
-  <section class="section" id="products" style="padding-top:0">
+  <section class="section" id="shop" style="padding-top:0"><span id="products"></span>
     <div class="wrap">
       <div class="section-head"><div><h2>আজকের পণ্য</h2><p>নতুন যোগ হওয়া ও জনপ্রিয় পণ্য</p></div></div>
       <div class="toolbar">
         <span class="count" id="resultCount">লোড হচ্ছে…</span>
-        <select class="sort" id="sortSelect" aria-label="Sort">
-          <option value="new">নতুন আগে</option>
-          <option value="low">দাম: কম → বেশি</option>
-          <option value="high">দাম: বেশি → কম</option>
+        <select class="sort" id="gzProductSort" aria-label="Sort">
+          <option value="relevance">নতুন আগে</option>
+          <option value="price-low">দাম: কম → বেশি</option>
+          <option value="price-high">দাম: বেশি → কম</option>
           <option value="name">নাম অনুযায়ী</option>
         </select>
       </div>
@@ -139,6 +145,13 @@
     </div>
   </section>
 </main>
+
+<nav id="gzMobileBottomNav" aria-label="Mobile">
+  <a href="/">🏠 <span>Home</span></a>
+  <a href="#shop">🛍 <span>Shop</span></a>
+  <a href="#cart" onclick="window.GrabZoneCart?.open?.();return false;">🛒 <span>Cart</span></a>
+  <a href="/account">👤 <span>Profile</span></a>
+</nav>
 
 <footer class="footer">
   <div class="wrap">
