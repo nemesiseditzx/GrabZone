@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/gz-ui.css?v=1">
+<link rel="stylesheet" href="/gz-ui.css?v=2">
 <link rel="icon" href="/favicon.png">
 <!-- Meta Pixel -->
 <script>
@@ -17,7 +17,7 @@
 fbq('init','1625544792515582');fbq('track','PageView');
 </script>
 </head>
-<body>
+<body data-page="home">
 
 <div class="announce" aria-hidden="true">
   <div class="announce-track">
@@ -106,6 +106,7 @@ fbq('init','1625544792515582');fbq('track','PageView');
         </select>
       </div>
       <div class="grid" id="grid"></div>
+      <div class="load-more"><button id="loadMore" type="button">আরও পণ্য দেখুন</button></div>
     </div>
   </section>
 
@@ -184,6 +185,6 @@ fbq('init','1625544792515582');fbq('track','PageView');
 </aside>
 
 <script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
-<script src="/gz-ui.js?v=1" defer></script>
+<script src="/gz-ui.js?v=2" defer></script>
 </body>
 </html>

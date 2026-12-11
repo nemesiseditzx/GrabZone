@@ -67,5 +67,5 @@ test('storefront script parses and marketplace catalogue is the homepage primary
 test('homepage and product page refresh the fixed storefront script cache', async () => {
   const product = await readFile(new URL('../product.html', import.meta.url), 'utf8');
   assert.ok(index.includes('/gz-ui.js?v='), 'home no longer loads the legacy store bundle');
-  assert.ok(product.includes('store.js?v=20261210-gzd1'));
+  assert.ok(product.includes('/gz-ui.js?v='), 'product page loads the single new bundle');
 });

@@ -71,9 +71,10 @@ test('product gallery supports accessible full-size image preview with keyboard 
 
 test('product detail layout adapts for mobile and tablet widths', () => {
   const productPage = readFileSync(new URL('../product.html', import.meta.url), 'utf8');
-  assert.match(productPage, /@media\(max-width:700px\)[\s\S]*?\.detail-grid\{grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(productPage, /@media\(min-width:701px\) and \(max-width:1000px\)/);
-  assert.match(productPage, /scroll-snap-type:x proximity/);
+  const uiCss = readFileSync(new URL('../gz-ui.css', import.meta.url), 'utf8');
+  assert.match(productPage, /data-page="product"/);
+  assert.match(productPage, /id="pdp"/);
+  assert.match(uiCss, /@media \(max-width: 900px\)[\s\S]*?\.pdp \{ grid-template-columns: 1fr; \}/);
 });
 
 test('product gallery exposes thumbnail labels and selected state to assistive technology', () => {

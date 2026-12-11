@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>কার্ট — GrabZone</title>
+<meta name="description" content="আপনার কার্ট ও চেকআউট।">
+<meta name="theme-color" content="#f7f3ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/gz-ui.css?v=2">
+<link rel="icon" href="/favicon.png">
+</head>
+<body data-page="cart">
+
+<div class="announce" aria-hidden="true"><div class="announce-track">
+<span>🚚 সারা বাংলাদেশে <b>ক্যাশ অন ডেলিভারি</b></span><span>↺ সহজ রিটার্ন</span><span>★ প্রতিটি অর্ডারে <b>GrabPoints</b></span>
+<span>🚚 সারা বাংলাদেশে <b>ক্যাশ অন ডেলিভারি</b></span><span>↺ সহজ রিটার্ন</span><span>★ প্রতিটি অর্ডারে <b>GrabPoints</b></span>
+</div></div>
+
+<header class="header"><div class="wrap header-in">
+  <a class="brand" href="/"><span class="brand-mark">G</span>GrabZone</a>
+  <form class="search" role="search" action="/marketplace" method="get">
+    <input id="searchInput" type="search" name="q" placeholder="পণ্য খুঁজুন…" autocomplete="off" aria-label="Search products">
+    <button class="search-btn" type="submit">Search</button>
+  </form>
+  <div class="header-actions">
+    <a class="act" id="gzHeaderProfile" href="/account?mode=sign-in">👤 <span>Account</span></a>
+    <a class="act" href="/track-order">📦 <span>Track</span></a>
+    <button class="act cart-btn" data-open-cart type="button">🛒 <span>Cart</span> <i class="cart-count" style="display:none">0</i></button>
+  </div>
+</div></header>
+
+<nav class="nav" aria-label="Primary"><div class="wrap" style="display:flex;gap:2px">
+  <a href="/">হোম</a><a href="/marketplace">মার্কেটপ্লেস</a><a class="on" href="/cart">কার্ট</a>
+  <a href="/track-order">ট্র্যাক অর্ডার</a><a href="/account">GrabPoints</a><a href="/policies">পলিসি</a>
+</div></nav>
+
+<main>
+  <div class="wrap"><div class="page-title"><h1>আপনার কার্ট</h1><p>পণ্য যাচাই করে চেকআউট করুন</p></div>
+    <div class="cart-page"><div id="cartLines"></div>
+      <div class="cart-summary"><div class="dline"><span>সাবটোটাল</span><span id="cartSub">৳0</span></div>
+        <div class="dline" style="font-size:11.5px"><span>ডেলিভারি চার্জ চেকআউটে</span></div>
+        <div class="dline total"><span>মোট</span><span id="cartTotal">৳0</span></div>
+        <a class="btn btn-primary" style="width:100%" href="/checkout">চেকআউট করুন</a>
+        <a class="btn btn-ghost" style="width:100%;margin-top:8px;color:#12100e;border-color:rgba(18,16,14,.2)" href="/marketplace">আরও শপিং</a></div></div></div>
+</main>
+
+<footer class="footer"><div class="wrap">
+  <div class="footer-grid">
+    <div class="footer-brand"><a class="brand" href="/"><span class="brand-mark">G</span>GrabZone</a>
+      <p>বাংলাদেশের অনলাইন শপ — ক্যাশ অন ডেলিভারি, সহজ রিটার্ন আর প্রতিটি অর্ডারে GrabPoints।</p></div>
+    <div class="footer-col"><h4>শপ</h4><a href="/marketplace">মার্কেটপ্লেস</a><a href="/">হোম</a><a href="/cart">কার্ট</a></div>
+    <div class="footer-col"><h4>সহায়তা</h4><a href="/track-order">ট্র্যাক অর্ডার</a><a href="/policies">রিটার্ন পলিসি</a><a href="/policies">ডেলিভারি</a></div>
+    <div class="footer-col"><h4>অ্যাকাউন্ট</h4><a href="/account">আমার অ্যাকাউন্ট</a><a href="/account">GrabPoints</a><a href="/vendor">ভেন্ডর</a></div>
+  </div>
+  <div class="footer-base"><span>© <span id="yr">2026</span> GrabZone — All rights reserved.</span><span>ক্যাশ অন ডেলিভারি · বাংলাদেশ</span></div>
+</div></footer>
+
+<nav id="gzMobileBottomNav" aria-label="Mobile">
+  <a href="/">🏠 <span>Home</span></a><a href="/marketplace">🛍 <span>Shop</span></a>
+  <a href="#cart" onclick="window.GrabZoneCart?.open?.();return false;">🛒 <span>Cart</span></a>
+  <a href="/account">👤 <span>Profile</span></a>
+</nav>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="drawer-head"><h3>আপনার কার্ট</h3><button class="drawer-close" id="drawerClose" type="button">✕</button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <div class="dline"><span>সাবটোটাল</span><span id="drawerSub">৳0</span></div>
+    <div class="dline total"><span>মোট</span><span id="drawerTotal">৳0</span></div>
+    <a class="btn btn-primary" style="width:100%" href="/cart">কার্ট দেখুন</a>
+  </div>
+</aside>
+
+<script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+<script src="/gz-ui.js?v=2" defer></script>
+</body></html>
