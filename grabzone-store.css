@@ -300,3 +300,20 @@ footer.gz-footer { background: #fffdfa; border-top: 1px solid rgba(18,16,14,.10)
 :root:root .product-card .product-name { font-size: 13.5px !important; font-weight: 600 !important; }
 :root:root .product-card .price { font-size: 15px !important; }
 :root:root #products { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important; }
+
+/* hero must span the page in two columns, like the reference */
+:root:root .gz-hero-section { display: block !important; width: 100% !important; max-width: none !important; }
+:root:root .gz-hero {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr) !important;
+  width: 100% !important;
+  max-width: 1340px !important;
+  margin: 0 auto !important;
+  gap: clamp(20px, 3vw, 44px) !important;
+}
+:root:root .gz-hero .gz-hero-copy { min-width: 0 !important; max-width: none !important; }
+:root:root .gz-hero .gz-hero-art { min-width: 0 !important; }
+:root:root .gz-hero-title { font-size: clamp(28px, 3.4vw, 46px) !important; }
+@media (max-width: 1024px) {
+  :root:root .gz-hero { grid-template-columns: 1fr !important; }
+}
