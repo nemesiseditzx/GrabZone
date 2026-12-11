@@ -254,3 +254,49 @@ footer.gz-footer { background: #fffdfa; border-top: 1px solid rgba(18,16,14,.10)
 .gz-hero-art img, .gz-hero-art .gz-billboard { max-height: 520px; object-fit: contain; }
 .gz-home-brands-section { padding-block: clamp(20px, 3vw, 34px) !important; }
 .contact-chooser { margin-top: 22px; width: 100%; }
+
+/* ===== match the reference storefront exactly ===== */
+/* 1. hero is a dark rounded panel, like theirs */
+:root:root .gz-hero-section { padding: clamp(14px, 2vw, 26px) clamp(14px, 3vw, 40px) 0 !important; }
+:root:root .gz-hero {
+  background: #12100e !important;
+  color: #f7f3ec !important;
+  border-radius: 24px !important;
+  padding: clamp(22px, 3vw, 40px) !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  align-items: center !important;
+  overflow: hidden;
+}
+:root:root .gz-hero .gz-hero-title,
+:root:root .gz-hero h1 { color: #fff !important; }
+:root:root .gz-hero .gz-hero-copy > p { color: rgba(247, 243, 236, .74) !important; }
+:root:root .gz-hero .gz-eyebrow { color: #ffa14a !important; }
+:root:root .gz-hero .gz-trust li { color: rgba(247, 243, 236, .78) !important; }
+:root:root .gz-hero .gz-trust li::before { background: #ff6b00 !important; }
+:root:root .gz-hero .btn-dark { background: #ff6b00 !important; border-color: #ff6b00 !important; color: #fff !important; }
+:root:root .gz-hero .btn:not(.btn-dark) { background: transparent !important; color: #f7f3ec !important; border-color: rgba(247, 243, 236, .28) !important; }
+:root:root .gz-hero-art img,
+:root:root .gz-hero-art .gz-billboard { border-radius: 16px !important; max-height: 420px !important; object-fit: cover; }
+
+/* 2. single-row 69px header */
+:root:root .header.gz-header { height: 69px !important; min-height: 69px !important; max-height: 69px !important; }
+:root:root .gz-head-top { padding: 6px clamp(14px, 3vw, 40px) !important; gap: clamp(10px, 2vw, 22px) !important; }
+:root:root .gz-nav { padding: 0 clamp(14px, 3vw, 40px) 6px !important; }
+:root:root .gz-nav a { padding: 4px 10px !important; font-size: 12px !important; }
+:root:root .gz-search input { min-height: 38px !important; }
+:root:root .gz-search .gz-search-btn { min-height: 38px; }
+
+/* 3. compact white card, square media */
+:root:root .product-card {
+  background: #fff !important;
+  border: 1px solid rgba(18, 16, 14, .10) !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+:root:root .product-card .product-image { aspect-ratio: 1 / 1 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+:root:root .product-card .product-info,
+:root:root .product-card > .product-info { padding: 12px 13px 14px !important; }
+:root:root .product-card .product-name { font-size: 13.5px !important; font-weight: 600 !important; }
+:root:root .product-card .price { font-size: 15px !important; }
+:root:root #products { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important; }
